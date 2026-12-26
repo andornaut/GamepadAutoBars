@@ -11,7 +11,7 @@ files["SteamSkillMapper"] = {
 		"GamepadActionBarEditFrame", "GamepadMainActionBarFrame", "GetActionInfo", "GetActionText", "GetCursorInfo", "GetFileIDFromPath",
 		"GetMacroIndexByName", "GetMacroInfo", "GetNumMacros", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
 		"HasMultiCastActionBar", "InCombatLockdown", "IsMounted", "NUM_BAG_SLOTS", "PickupAction",
-		"PickupMacro", "PlaceAction", "SetOverrideBinding", "SetOverrideBindingClick", "SetOverrideBindingSpell",
+		"PickupMacro", "PlaceAction", "SetOverrideBinding", "SetOverrideBindingClick", "SetOverrideBindingSpell", "strtrim",
 		"Settings", "SettingsPanel", "SmartNavigation", "SmartNavigation_MarkFrameIgnored",
 		"SmartNavigation_SetCustomCursorAnchorPointForFrame", "UIParent", "UnitClass", "UnitExists", "UnitLevel", "hooksecurefunc",
 	},

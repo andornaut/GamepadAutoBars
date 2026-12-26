@@ -102,7 +102,7 @@ Groups with the same source share it: the first group takes four actions, and th
 
 ### Gamepad bar editor
 
-While WoW's gamepad bar editor is open, the top of the screen shows the action bars behind the gamepad bars. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. When you close the editor, those bars take the order of the gamepad bars:
+While WoW's gamepad bar editor is open, the top of the screen shows the action bars behind the gamepad bars. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. To move an action, drag its picture to another button of any of these bars with the mouse, or press the right pad on the picture and then on the other button. The gamepad bars follow at once. An action dropped outside the bars is removed, as on WoW's own bars. When you close the editor, those bars take the order of the gamepad bars:
 
 - An action moved to an empty button goes next to the others, and the gap that it left closes
 - An action moved to another group moves to that group's action bar

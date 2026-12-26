@@ -207,7 +207,7 @@ function tests.commands_update_their_macros_unless_edited()
 		SteamSkillMapperDB = { macros = { Assist = last and { icon = last[1], text = last[2] } } }
 		game.login()
 		local _, newIcon, newText = GetMacroInfo("Assist")
-		equal(name .. " " .. newIcon .. newText, name .. " " .. expected[1] .. expected[2])
+		equal(name .. " " .. newIcon .. newText, name .. " " .. expected[1] .. expected[2] .. "\n")
 	end
 end
 
@@ -221,7 +221,7 @@ function tests.a_macro_edited_after_an_update_stays()
 	end
 	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
 	game.runTimers()
-	equal(select(3, GetMacroInfo("Assist")), "/mine")
+	equal(select(3, GetMacroInfo("Assist")), "/mine\n")
 end
 
 function tests.pet_commands_are_for_classes_with_a_pet()
@@ -532,6 +532,42 @@ function tests.editor_shows_the_bars_behind_the_gamepad_bars()
 	game.edit(function() end)
 	equal(pictures(game), "Action Bar 1: icon 11 icon 12, Action Bar 2: icon 1 icon 2 icon 3 icon 4 icon 5 "
 		.. "icon 6 icon 7 icon 8, Action Bar 3:, Action Bar 4:, Form or stance bar: icon 91")
+end
+
+function tests.moving_a_picture_moves_the_action_on_its_bar()
+	local game = wow.new()
+	put(game, BAR1, 11, 12, 13)
+	game.login()
+	game.edit(function()
+		game.mayEditBars = true
+		-- A change in the editor that is not applied yet: A and X swap.
+		local a, x = wow.GAMEPAD_SLOT + LAYERS.RT + A - 1, wow.GAMEPAD_SLOT + LAYERS.RT + X - 1
+		game.actions[a], game.actions[x] = game.actions[x], game.actions[a]
+		game.fire("ACTIONBAR_SLOT_CHANGED", a)
+		equal(pictures(game), "Action Bar 1: icon 12 icon 11 icon 13, Action Bar 2:, Action Bar 3:, Action Bar 4:")
+		local first, second, third = game.SteamSkillMapperPicture1_1, game.SteamSkillMapperPicture1_2,
+			game.SteamSkillMapperPicture1_3
+		first:OnDragStart()
+		equal(game.cursor[2], 12)
+		-- Placing on another action takes that one, which then goes to the first button.
+		third:OnReceiveDrag()
+		equal(game.cursor[2], 13)
+		first:OnClick()
+		equal(game.cursor, nil)
+		equal(bar(game, BAR1, 3), "13 11 12")
+		equal(group(game, "RT", LETTERS), "13 11 12 -")
+		-- The picture is bright on its new button at once, without another change of an action bar.
+		equal(pictures(game), "Action Bar 1: icon 13 icon 11 icon 12, Action Bar 2:, Action Bar 3:, Action Bar 4:")
+		-- Nothing moves while the editor holds an action, or in combat.
+		game.editor.activeMode = "PLACE_OR_CLEAR_HELD_ACTION"
+		second:OnDragStart()
+		equal(game.cursor, nil)
+		game.editor.activeMode, game.inCombat = nil, true
+		second:OnDragStart()
+		equal(game.cursor, nil)
+		game.inCombat = false
+	end)
+	equal(bar(game, BAR1, 3), "13 11 12")
 end
 
 function tests.changes_without_the_editor_never_reach_the_normal_bars()

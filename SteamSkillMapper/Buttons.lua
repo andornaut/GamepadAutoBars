@@ -2,7 +2,8 @@
 local _, ns = ...
 
 -- The WoW Forever layout in Steam sends these keys. The addon cannot see the pads themselves.
-local SELECT_KEY, MODE_KEY = "CTRL-F11", "CTRL-SHIFT-F12"
+ns.SELECT_KEY = "CTRL-F11"
+local MODE_KEY = "CTRL-SHIFT-F12"
 ns.BUTTONS = {
 	{ id = "a", key = "[", name = "A without a trigger", default = "TARGETMOUSEOVER", onScreen = 4 },
 	{ id = "y", key = "NUMPADMULTIPLY", name = "Y without a trigger", default = "JUMP", onScreen = 2 },
@@ -121,7 +122,7 @@ function ns.ApplyButtons()
 	end
 	pending = nil
 	ClearOverrideBindings(frame)
-	SetOverrideBinding(frame, true, SELECT_KEY, "TARGETMOUSEOVER")
+	SetOverrideBinding(frame, true, ns.SELECT_KEY, "TARGETMOUSEOVER")
 	SetOverrideBindingClick(frame, true, MODE_KEY, modeButton:GetName())
 	for _, button in ipairs(ns.BUTTONS) do
 		if button.onScreen then

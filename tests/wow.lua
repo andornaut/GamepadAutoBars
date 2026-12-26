@@ -173,7 +173,7 @@ local function GetInterface(game, frames, timers, editor)
 		print = function(text) table.insert(game.printed, text) end,
 		CreateFrame = function(_, name, parent)
 			local frame = Widget()
-			if parent == editor then
+			if parent == editor and not name then
 				game.editorBars = frame
 			end
 			frame.parent, frame.shown = parent, true
@@ -268,10 +268,11 @@ local function GetBars(game)
 		GetMacroInfo = function(name)
 			for _, macro in ipairs(game.macros) do
 				if macro.name == name then
-					return name, macro.icon, macro.text
+					return name, macro.icon, macro.text .. "\n"
 				end
 			end
 		end,
+		strtrim = function(text) return (text:gsub("^%s+", ""):gsub("%s+$", "")) end,
 		GetFileIDFromPath = function(path) return path end,
 		UnitClass = function() return "", game.class end,
 		Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120 } },
@@ -435,6 +436,7 @@ function wow.new()
 	local frames, timers = {}, {}
 	local editor = Widget()
 	game.onScreen = CreateOnScreenButtons()
+	game.editor = editor
 	AddControls(game, frames, timers, editor)
 	for _, globals in ipairs({
 		GetInterface(game, frames, timers, editor), GetBars(game), GetOptions(game), GetItems(game), GetSpells(game),

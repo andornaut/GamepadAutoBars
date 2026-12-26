@@ -36,6 +36,7 @@ local function Refresh(command)
 	local made, wanted = SteamSkillMapperDB.macros, GetWanted(command)
 	local last = made[command.name]
 	local _, icon, text = GetMacroInfo(command.name)
+	text = strtrim(text) -- WoW ends the text with a line break.
 	if last and icon == last.icon and text == last.text and (icon ~= wanted.icon or text ~= wanted.text) then
 		EditMacro(GetMacroIndexByName(command.name), nil, command.icon, command.text)
 		made[command.name] = wanted

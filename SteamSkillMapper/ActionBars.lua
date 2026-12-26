@@ -44,6 +44,7 @@ local STANCE_CVAR = "GamepadStanceBarOverride"
 local frame = CreateFrame("Frame")
 local scheduled, waiting
 local lastFills, hasEdits -- What each fill wrote, and whether WoW's gamepad bar editor was open since
+local isMoving -- Whether an action is being moved between the pictures of the action bars
 local reported, requested = {}, {}
 
 -- Every chat message goes through this, so that all name the addon.
@@ -249,9 +250,11 @@ local function HasActions()
 end
 
 -- Action bars cannot change in combat, and a held action must not be dropped. WoW's gamepad bar editor holds an action
--- without the cursor, so everything waits until it closes.
+-- without the cursor, so everything waits until it closes, except for a move between the pictures.
 local function IsBlocked()
-	return InCombatLockdown() or GetCursorInfo() ~= nil or GamepadActionBarEditFrame:IsShown()
+	local editor = GamepadActionBarEditFrame
+	return InCombatLockdown() or GetCursorInfo() ~= nil or editor.activeMode == "PLACE_OR_CLEAR_HELD_ACTION"
+		or editor:IsShown() and not isMoving
 end
 
 -- Fills the groups that the filter accepts, and remembers the result unless a source was still loading.
@@ -299,6 +302,9 @@ end
 local function Update()
 	scheduled = nil
 	waiting = IsBlocked()
+	if not waiting then
+		isMoving = false
+	end
 	-- Empty bars everywhere mean that WoW has not loaded them yet.
 	if waiting or not HasActions() then
 		return
@@ -330,6 +336,34 @@ local function Update()
 		FillGroups((C_ActionBar.GetBonusBarIndex() - 1) * ns.BUTTONS_PER_BAR + 1,
 			function(group) return group.isStanceBar end,
 			function(_, position) return stance + position - 1 end)
+	end
+	ns.UpdatePictures()
+end
+
+-- Takes the action that a slot of a normal bar will hold onto the cursor, or places the cursor's action there. The
+-- changes made in the editor so far are applied first, so that they and the move cannot undo each other. Until then the
+-- action is still in the slot named by from.
+function ns.MoveAction(slot, from)
+	if GetCursorInfo() then
+		if not InCombatLockdown() then
+			PlaceAction(slot)
+			isMoving = true
+			Update()
+		end
+		return
+	end
+	local action = from and Read(from) or {}
+	isMoving = true
+	if IsBlocked() then
+		isMoving = false
+		return
+	end
+	hasEdits = true
+	Update()
+	-- The slot holds another action now if a change was undone.
+	if action.kind and IsSame(Read(slot), action) then
+		PickupAction(slot)
+		isMoving = true
 	end
 end
 
