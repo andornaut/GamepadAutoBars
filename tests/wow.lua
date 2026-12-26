@@ -64,6 +64,7 @@ local function AddControls(game, frames, timers, editor)
 	function game.choose(option, label)
 		local row = game.options[option]
 		local first = row.text
+		row.show()
 		repeat
 			row.onClick(row.Button)
 			assert(row.text == label or row.text ~= first, option .. " does not offer " .. label)
@@ -238,9 +239,19 @@ local function GetOptions(game)
 		CreateSettingsListSectionHeaderInitializer = function() return {} end,
 		CreateSettingsButtonInitializer = function(name, text, onClick, _, addSearchTags)
 			assert(addSearchTags ~= nil, "WoW requires this argument")
-			local initializer = { data = { buttonText = text } }
-			local row = { onClick = onClick, text = text, GetElementData = function() return initializer end }
-			row.Button = { SetText = function(_, value) row.text = value end }
+			local row = { text = text }
+			row.Button = {
+				SetText = function(_, value) row.text = value end,
+				RegisterForClicks = function(_, ...) row.clicks = table.concat({ ... }, " ") end,
+			}
+			local initializer = {
+				data = { buttonText = text },
+				InitFrame = function(_, shown) shown.onClick = onClick end,
+				Resetter = function(_, hidden) hidden.onClick = nil end,
+			}
+			function row.GetElementData() return initializer end
+			function row.show() initializer:InitFrame(row) end
+			function row.hide() initializer:Resetter(row) end
 			game.options[name] = row
 			return initializer
 		end,

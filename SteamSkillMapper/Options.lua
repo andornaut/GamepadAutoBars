@@ -16,6 +16,19 @@ end
 -- actions and blame the addon.
 local steps = {} -- The choice of each step button, by its initializer
 
+-- WoW reuses the rows for its own options, so they take right clicks only while they show a choice of ours.
+local function AllowRightClicks(initializer)
+	local InitFrame, Resetter = initializer.InitFrame, initializer.Resetter
+	function initializer.InitFrame(self, row)
+		InitFrame(self, row)
+		row.Button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	end
+	function initializer.Resetter(self, row)
+		row.Button:RegisterForClicks("LeftButtonUp")
+		Resetter(self, row)
+	end
+end
+
 -- Each choice is a saved value and its label.
 local function CreateStepButton(name, choices, db, key, default, onChange, tooltip)
 	local function GetIndex()
@@ -31,11 +44,13 @@ local function CreateStepButton(name, choices, db, key, default, onChange, toolt
 		db[key] = value
 		initializer.data.buttonText = choices[GetIndex()][2]
 	end
-	initializer = CreateSettingsButtonInitializer(name, choices[GetIndex()][2], function(widget)
-		Choose(choices[GetIndex() % #choices + 1][1])
+	initializer = CreateSettingsButtonInitializer(name, choices[GetIndex()][2], function(widget, mouseButton)
+		local step = mouseButton == "RightButton" and -1 or 1
+		Choose(choices[(GetIndex() - 1 + step) % #choices + 1][1])
 		widget:SetText(initializer.data.buttonText)
 		onChange()
-	end, "Press for the next choice. " .. tooltip, true)
+	end, "Press for the next choice, or right-click for the previous one. " .. tooltip, true)
+	AllowRightClicks(initializer)
 	steps[initializer] = { Choose = Choose, default = default }
 	return initializer
 end

@@ -153,6 +153,27 @@ function tests.every_choice_offers_its_default()
 	assert(count == 17, count .. " choices")
 end
 
+function tests.right_click_goes_back_and_ends_with_the_row()
+	local game = wow.new()
+	game.login()
+	local row = game.options["LT + A, X, Y, B"]
+	local first = row.text
+	row.show()
+	assert(row.clicks == "LeftButtonUp RightButtonUp")
+	row.onClick(row.Button, "LeftButton")
+	assert(row.text ~= first)
+	row.onClick(row.Button, "RightButton")
+	assert(row.text == first)
+	local seen = 0
+	repeat
+		row.onClick(row.Button, "RightButton")
+		seen = seen + 1
+	until row.text == first or seen > 50
+	assert(seen > 1 and seen <= 50, "going back does not wrap around")
+	row.hide()
+	assert(row.clicks == "LeftButtonUp")
+end
+
 function tests.records_blocked_actions_unless_unticked()
 	local game = wow.new()
 	game.login()
