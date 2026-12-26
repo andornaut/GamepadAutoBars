@@ -186,6 +186,8 @@ make lint     # luacheck, Prettier, markdownlint and shellcheck
 make package  # build dist/GamepadAutoBars-<version>.zip (requires zip)
 ```
 
+`npm install` adds a commit hook that formats the staged files with Prettier.
+
 The [tests](./tests) run the addon against a [stand-in for WoW's API](./tests/wow.lua). After changing a Lua file in the AddOns folder, enter `/reload` in WoW. A new file or a change to the `.toc` needs a restart.
 
 The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 TGA version. WoW skips pixels when it shrinks a larger one, which makes the icon in the addon list noisy:
