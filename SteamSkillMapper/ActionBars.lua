@@ -1,4 +1,4 @@
--- Fills the gamepad bars from the sources that the options name. The normal bars never change.
+-- Fills the gamepad bars from the sources that the options name.
 local _, ns = ...
 
 -- Positions on a gamepad bar: 1 to 4 are D-pad left, up, right, down, and 5 to 8 are X, Y, B, A.
@@ -36,13 +36,14 @@ local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")
 local scheduled, waiting
+local lastFills, hasEdits -- What each fill wrote, and whether WoW's gamepad bar editor was open since
 local reported, requested = {}, {}
 
 local function Say(text)
 	print("Steam Skill Mapper: " .. text)
 end
 
-local function Read(slot)
+function ns.Read(slot)
 	local kind, id, subtype = GetActionInfo(slot)
 	if not kind then
 		return {}
@@ -51,7 +52,7 @@ local function Read(slot)
 	return { kind = kind, id = id, subtype = subtype, macro = kind == "macro" and GetActionText(slot) or nil }
 end
 
-local function IsSame(a, b)
+function ns.IsSame(a, b)
 	if a.kind ~= b.kind then
 		return false
 	end
@@ -60,6 +61,8 @@ local function IsSame(a, b)
 	end
 	return a.id == b.id and (a.subtype == b.subtype or not a.subtype or not b.subtype)
 end
+
+local Read, IsSame = ns.Read, ns.IsSame
 
 local function PickupFlyout(id)
 	local bank = Enum.SpellBookSpellBank.Player
@@ -125,31 +128,40 @@ end
 
 -- Skips empty buttons: a button's place on the keyboard means nothing on a gamepad.
 local function ReadBar(first, tradeNames)
-	local db, actions = SteamSkillMapperCharDB, {}
+	local db, actions, before = SteamSkillMapperCharDB, {}, {}
 	for slot = first, first + BUTTONS_PER_BAR - 1 do
 		local action = Read(slot)
+		before[slot] = action
 		local isTrade = action.kind == "spell" and tradeNames[C_Spell.GetSpellName(action.id)]
 		if action.kind and not (db.skipTrade and isTrade) and not (db.skipItems and action.kind == "item") then
+			action.slot = slot
 			table.insert(actions, action)
 		end
 	end
-	return actions
+	return actions, before
 end
 
--- Returns a function that takes the next action from a source. It returns nil while the source is still loading.
+-- Returns a function that takes the next action from a source, which returns nil while the source is still loading, and
+-- a record of the fill for ns.ApplyEdits.
 local function CreateReader(firstOfBar1)
 	local tradeSkills, tradeNames = ns.GetTradeSkills()
 	local lists, taken = {}, {}
+	local fill = { cells = {}, bars = {}, classAbilities = {} }
 	local function Take(source)
 		if not lists[source] then
 			if source == "CLASS" then
 				lists.CLASS = ns.GetClassAbilities()
+				for _, ability in pairs(lists.CLASS) do
+					table.insert(fill.classAbilities, ability)
+				end
 			elseif source == "TRADE" then
 				lists.TRADE = tradeSkills
 			elseif source == "CONSUMABLES" then
 				lists.CONSUMABLES = ns.GetConsumables()
 			else
-				lists[source] = ReadBar(source == "BAR1" and firstOfBar1 or BARS[source], tradeNames)
+				local before
+				lists[source], before = ReadBar(source == "BAR1" and firstOfBar1 or BARS[source], tradeNames)
+				fill.bars[source] = { name = "Action Bar " .. source:sub(4), actions = lists[source], before = before }
 			end
 			if not lists[source] then
 				return nil
@@ -157,6 +169,9 @@ local function CreateReader(firstOfBar1)
 		end
 		taken[source] = (taken[source] or 0) + 1
 		local action = lists[source][taken[source]]
+		if action then
+			action.shown = true
+		end
 		if action or source ~= "CLASS" then
 			return action or {}
 		end
@@ -170,28 +185,33 @@ local function CreateReader(firstOfBar1)
 		end
 		repeat
 			action = Take("BAR3")
-		until not action.kind or not IsClassAbility(action)
+			action.hidden = action.kind and IsClassAbility(action)
+		until not action.hidden
 		return action
 	end
-	return Take
+	return Take, fill
 end
 
-local function FillGroup(group, take, getSlot)
+-- Returns false while the source is still loading.
+local function FillGroup(group, take, fill, getSlot)
 	local source = SteamSkillMapperCharDB.sources[group.id]
 	if source == "MANUAL" then
-		return
+		return true
 	end
 	for _, position in ipairs(group.positions) do
 		local action = take(source)
 		if not action then
-			return
+			return false
 		end
+		local slot = getSlot(position)
 		local key = action.kind and action.kind .. tostring(action.macro or action.id)
-		if not WriteWithBackup(getSlot(position), action) and not reported[key] then
+		if not WriteWithBackup(slot, action) and not reported[key] then
 			reported[key] = true
 			Say(("one action for %s cannot be copied to the gamepad."):format(group.name))
 		end
+		table.insert(fill.cells, { slot = slot, source = source, action = action, actual = Read(slot) })
 	end
+	return true
 end
 
 local function HasActions()
@@ -205,14 +225,33 @@ local function HasActions()
 	return false
 end
 
--- Action bars cannot change in combat, and a held action must not be dropped.
+-- Action bars cannot change in combat, and a held action must not be dropped. WoW's gamepad bar editor holds an action
+-- without the cursor, so everything waits until it closes.
 local function IsBlocked()
-	return InCombatLockdown() or GetCursorInfo() ~= nil
+	return InCombatLockdown() or GetCursorInfo() ~= nil or GamepadActionBarEditFrame:IsShown()
+end
+
+-- Fills the groups that the filter accepts, and remembers the result unless a source was still loading.
+local function Fill(firstOfBar1, isIncluded, getSlot)
+	local take, fill = CreateReader(firstOfBar1)
+	local isComplete = true
+	for _, group in ipairs(ns.GROUPS) do
+		if isIncluded(group) then
+			isComplete = FillGroup(group, take, fill, function(position) return getSlot(group, position) end) and isComplete
+		end
+	end
+	for _, cell in ipairs(fill.cells) do
+		cell.bar = fill.bars[cell.source == "CLASS" and "BAR3" or cell.source]
+	end
+	if isComplete then
+		table.insert(lastFills, fill)
+	end
 end
 
 local function Sync()
 	scheduled = nil
 	if not SteamSkillMapperCharDB.sync then
+		lastFills, hasEdits = nil, false
 		return
 	end
 	waiting = IsBlocked()
@@ -220,10 +259,17 @@ local function Sync()
 	if waiting or not HasActions() then
 		return
 	end
-	local take = CreateReader(BARS.BAR1)
-	for _, group in ipairs(ns.GROUPS) do
-		FillGroup(group, take, function(position) return GetGamepadSlot(group.first + position) end)
+	if hasEdits then
+		for _, fill in ipairs(lastFills or {}) do
+			local problem = ns.ApplyEdits(fill)
+			if problem then
+				Say("that change was undone: " .. problem)
+			end
+		end
 	end
+	lastFills, hasEdits = {}, false
+	Fill(BARS.BAR1, function() return true end,
+		function(group, position) return GetGamepadSlot(group.first + position) end)
 	-- In a form or stance, its own bar takes the place of the RT bar, as it does for Action Bar 1.
 	if not SteamSkillMapperCharDB.stanceBar then
 		SteamSkillMapperCharDB.stanceBar = C_CVar.GetCVar(STANCE_CVAR)
@@ -232,12 +278,8 @@ local function Sync()
 	local stance = C_ActionBar.HasBonusActionBar()
 		and C_GamepadUI.GetFirstGamepadActionBarStorageSlotIndexForActiveStance()
 	if stance then
-		take = CreateReader((C_ActionBar.GetBonusBarIndex() - 1) * BUTTONS_PER_BAR + 1)
-		for _, group in ipairs(ns.GROUPS) do
-			if group.isStanceBar then
-				FillGroup(group, take, function(position) return stance + position - 1 end)
-			end
-		end
+		Fill((C_ActionBar.GetBonusBarIndex() - 1) * BUTTONS_PER_BAR + 1, function(group) return group.isStanceBar end,
+			function(_, position) return stance + position - 1 end)
 	end
 end
 
@@ -295,6 +337,10 @@ frame:SetScript("OnEvent", function(_, event, slot)
 			"SPELLS_CHANGED", "UPDATE_SHAPESHIFT_FORMS", "UPDATE_MULTI_CAST_ACTIONBAR" }) do
 			frame:RegisterEvent(name)
 		end
+		GamepadActionBarEditFrame:HookScript("OnHide", function()
+			hasEdits = true
+			ns.ScheduleSync()
+		end)
 	elseif event == "PLAYER_REGEN_ENABLED" or event == "CURSOR_CHANGED" then
 		if waiting then
 			ns.ScheduleSync()

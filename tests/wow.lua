@@ -11,6 +11,8 @@ local function Widget()
 	function widget.GetScript(self, name) return rawget(self, name) end
 	function widget.CreateTexture() return Widget() end
 	function widget.GetWidth() return 140 end
+	function widget.HookScript(self, name, handler) rawset(self, name, handler) end
+	function widget.IsShown(self) return rawget(self, "shown") or false end
 	return setmetatable(widget, { __index = function() return noop end })
 end
 
@@ -45,7 +47,7 @@ function wow.new()
 	-- Logs in and lets the addon settle.
 	function game.login()
 		local ns = {}
-		for _, file in ipairs({ "Consumables", "Skills", "ActionBars", "Buttons", "Options" }) do
+		for _, file in ipairs({ "Consumables", "Skills", "ActionBars", "Edits", "Buttons", "Options" }) do
 			assert(loadfile("SteamSkillMapper/" .. file .. ".lua"))("SteamSkillMapper", ns)
 		end
 		game.fire("PLAYER_LOGIN")
@@ -64,8 +66,21 @@ function wow.new()
 
 	local function Edit(slot)
 		assert(not game.inCombat, "an action bar changed in combat")
-		assert(slot >= GAMEPAD_SLOT, "a normal action bar changed")
+		assert(slot >= GAMEPAD_SLOT or game.mayEditBars, "a normal action bar changed")
 		game.writes = game.writes + 1
+	end
+
+	-- Opens WoW's gamepad bar editor, makes changes and closes it.
+	local editor = Widget()
+	function game.edit(change)
+		editor.shown = true
+		change()
+		game.fire("BAG_UPDATE_DELAYED")
+		game.runTimers()
+		editor.shown, game.mayEditBars = false, true
+		editor.OnHide(editor)
+		game.runTimers()
+		game.mayEditBars = false
 	end
 
 	local onScreen = {}
@@ -104,6 +119,7 @@ function wow.new()
 		UnitLevel = function() return game.level end,
 		UnitExists = function() return false end,
 		Minimap = Widget(),
+		GamepadActionBarEditFrame = editor,
 		SlashCmdList = {},
 		NUM_BAG_SLOTS = 0,
 

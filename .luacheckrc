@@ -6,7 +6,7 @@ files["SteamSkillMapper"] = {
 	read_globals = {
 		"C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
 		"C_Timer", "ClearCursor", "ClearOverrideBindings", "CreateFrame", "CreateSettingsButtonInitializer",
-		"CreateSettingsListSectionHeaderInitializer", "Dismount", "Enum", "GameTooltip", "GamepadActionBarBindingUtil",
+		"CreateSettingsListSectionHeaderInitializer", "Dismount", "Enum", "GameTooltip", "GamepadActionBarBindingUtil", "GamepadActionBarEditFrame",
 		"GamepadMainActionBarFrame", "GetActionInfo", "GetActionText", "GetCursorInfo", "GetCursorPosition",
 		"GetMacroIndexByName", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
 		"HasMultiCastActionBar", "InCombatLockdown", "IsMounted", "Minimap", "NUM_BAG_SLOTS", "PickupAction",

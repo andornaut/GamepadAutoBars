@@ -15,7 +15,7 @@ Steam Skill Mapper is a World of Warcraft Forever addon and Steam Input layout t
 - [Configurable](#configuration): point each group of four buttons at any source, per character
 - [Right pad](#controls) as a mouse, where one tap or press selects and two use
 - [Rebindable](#buttons) A, Y and back buttons
-- Never changes your normal action bars or adds bars to the screen
+- Move an action in WoW's [gamepad bar editor](#gamepad-bar-editor), and it moves on your action bar too. Nothing else changes your action bars
 
 ## Installation
 
@@ -79,6 +79,16 @@ Each group of four buttons takes its actions from one [source](#sources):
 Actions go to <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, or to D-pad up, right, down, left. Empty buttons on a bar are skipped, so only the order matters.
 
 Groups with the same source share it: the first group takes four actions, and the next continues where it stopped.
+
+### Gamepad bar editor
+
+When you close WoW's gamepad bar editor, the action bars behind the gamepad bars take the same order:
+
+- An action moved to an empty button goes next to the others, and the gap that it left closes
+- An action moved to another group moves to that group's action bar
+- An action removed from a gamepad bar is removed from its action bar
+
+Only groups that show an action bar keep changes. Moving an action from a bar to consumables, class abilities or trade skills is undone.
 
 ## Configuration
 

@@ -38,8 +38,8 @@ local function CreateOptions()
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Gamepad bars, for this character"))
 	local copySetting = AddCheckbox("sync", "Fill the gamepad bars", true,
-		"Fills each group below from its source, in order and without gaps. Changes made on the gamepad bars are "
-		.. "overwritten. The normal action bars never change.")
+		"Fills each group below from its source, in order and without gaps. If you move an action in WoW's gamepad bar "
+		.. "editor, it moves on the action bar too.")
 	for _, group in ipairs(ns.GROUPS) do
 		layout:AddInitializer(CreateStepButton(group.name, ns.SOURCES, SteamSkillMapperCharDB.sources, group.id,
 			ns.ScheduleSync, "Groups with the same source share it: the first takes four abilities, the next takes the "

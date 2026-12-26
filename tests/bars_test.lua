@@ -191,6 +191,119 @@ function tests.restore_puts_the_earlier_bars_back()
 	equal(game.cvars.GamepadStanceBarOverride, "1")
 end
 
+-- Lists the first slots of a normal bar.
+local function bar(game, first, count)
+	local positions = {}
+	for position = 1, count do
+		positions[position] = position
+	end
+	return group(game, nil, positions, first)
+end
+
+-- Moves actions between gamepad buttons as WoW's editor does. Each move is { layer, position, layer, position }.
+local function edit(game, ...)
+	local moves = { ... }
+	game.edit(function()
+		for _, move in ipairs(moves) do
+			local from = wow.GAMEPAD_SLOT + LAYERS[move[1]] + move[2] - 1
+			local to = move[3] and wow.GAMEPAD_SLOT + LAYERS[move[3]] + move[4] - 1
+			local held = game.actions[from]
+			game.actions[from] = to and game.actions[to] or nil
+			if to then
+				game.actions[to] = held
+			end
+		end
+	end)
+end
+
+local A, X, Y, B, LEFT = LETTERS[1], LETTERS[2], LETTERS[3], LETTERS[4], DPAD[4]
+
+function tests.editor_swap_reorders_the_normal_bar_in_place()
+	local game = wow.new()
+	put(game, BAR1, 11, false, 12, { "companion", 1 }, 13)
+	game.login()
+	edit(game, { "RT", A, "RT", B })
+	equal(bar(game, BAR1, 6), "13 - 12 companion:1 11 -")
+	equal(group(game, "RT", LETTERS), "13 12 - 11")
+end
+
+function tests.editor_move_to_an_empty_button_closes_the_gap()
+	local game = wow.new()
+	put(game, BAR1, 11, 12, 13, 14)
+	game.login()
+	edit(game, { "RT", A, "RT", LEFT })
+	equal(bar(game, BAR1, 5), "12 13 14 11 -")
+	equal(group(game, "RT", LETTERS), "12 13 14 11")
+	equal(group(game, "RT", DPAD), "- - - -")
+end
+
+function tests.editor_move_between_bars_moves_later_actions_along()
+	local game = wow.new()
+	put(game, BAR1, 11, 12, 13)
+	put(game, BAR2, 61, 62)
+	game.login()
+	edit(game, { "RT", A, "LT", Y })
+	equal(bar(game, BAR1, 4), "- 12 13 -")
+	equal(bar(game, BAR2, 4), "61 62 11 -")
+	edit(game, { "RT", X, "LT", LEFT })
+	equal(group(game, "LT", LETTERS), "61 62 11 13")
+end
+
+function tests.editor_move_to_a_bar_with_a_full_end_moves_as_little_as_possible()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	put(game, BAR2, false, 61)
+	put(game, BAR2 + 11, 62)
+	game.login()
+	edit(game, { "RT", A, "LT", LEFT })
+	equal(bar(game, BAR2, 12), "- 61 - - - - - - - - 62 11")
+end
+
+function tests.editor_keeps_actions_that_the_gamepad_does_not_show()
+	local game = wow.new()
+	put(game, BAR1, 1, 2, 3, 4, 5, 6, 7, 8, 9, { "item", 5 })
+	game.items = { [5] = { 0, "", 1 } }
+	game.login()
+	edit(game, { "RT", A })
+	equal(bar(game, BAR1, 10), "- 2 3 4 5 6 7 8 9 item:5")
+	equal(group(game, "RT", LETTERS), "2 3 4 5")
+end
+
+function tests.editor_changes_that_would_lose_an_action_are_undone()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22)
+	game.login()
+	edit(game, { "RT", A, "none", LEFT })
+	equal(bar(game, BAR1, 3), "11 12 -")
+	equal(group(game, "RT", LETTERS), "11 12 - -")
+	equal(group(game, "none", DPAD), "- - - -")
+	game.edit(function() game.actions[wow.GAMEPAD_SLOT + LAYERS.both + LEFT - 1] = { "spell", 99 } end)
+	equal(bar(game, BAR4, 2), "99 -")
+end
+
+function tests.editor_reorders_the_bar_behind_class_abilities()
+	local game = wow.new()
+	game.hasTotems = true
+	put(game, TOTEMS, 71, 72)
+	put(game, BAR3, 71, 31, 32)
+	game.login()
+	equal(group(game, "both", LETTERS), "71 72 31 32")
+	edit(game, { "both", Y, "both", B })
+	equal(bar(game, BAR3, 4), "71 32 31 -")
+	equal(group(game, "both", LETTERS), "71 72 32 31")
+end
+
+function tests.changes_without_the_editor_never_reach_the_normal_bars()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	local ns = game.login()
+	game.actions[wow.GAMEPAD_SLOT + LAYERS.RT + A - 1] = nil
+	ns.ScheduleSync()
+	game.runTimers()
+	equal(group(game, "RT", LETTERS), "11 12 - -")
+end
+
 local ITEMS = {
 	[118] = { 1, "Restores 70 to 90 health.", 5 },
 	[929] = { 1, "Restores 280 to 360 health.", 12 },
