@@ -236,11 +236,11 @@ local function GetBars(game)
 		GetNumMacros = function() return #game.macros, 0 end,
 		CreateMacro = function(name, icon, text)
 			assert(not game.inCombat, "a macro was created in combat")
-			table.insert(game.macros, { name = name, icon = "Interface\\Icons\\" .. icon, text = text })
+			table.insert(game.macros, { name = name, icon = icon, text = text })
 		end,
 		EditMacro = function(index, _, icon, text)
 			assert(not game.inCombat, "a macro changed in combat")
-			game.macros[index].icon, game.macros[index].text = "Interface\\Icons\\" .. icon, text
+			game.macros[index].icon, game.macros[index].text = icon, text
 		end,
 		GetMacroInfo = function(name)
 			for _, macro in ipairs(game.macros) do
@@ -250,7 +250,14 @@ local function GetBars(game)
 			end
 		end,
 		strtrim = function(text) return (text:gsub("^%s+", ""):gsub("%s+$", "")) end,
-		GetFileIDFromPath = function(path) return path end,
+		-- Pictures of addons have numbers below zero, and none before WoW restarts.
+		GetFileIDFromPath = function(path)
+			if game.fileIDs[path] == nil then
+				game.fileCount = game.fileCount + 1
+				game.fileIDs[path] = path:find("AddOns") and -game.fileCount or 1000 + game.fileCount
+			end
+			return game.fileIDs[path] or nil
+		end,
 		UnitClass = function() return "", game.class end,
 		Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120 } },
 		ClearOverrideBindings = function() game.bindings = {} end,
@@ -396,7 +403,7 @@ local wow = { GAMEPAD_SLOT = GAMEPAD_SLOT, STANCE_SLOT = STANCE_SLOT }
 
 function wow.new()
 	local game = {
-		macros = { { name = "Heal" } }, class = "SHAMAN",
+		macros = { { name = "Heal" } }, class = "SHAMAN", fileIDs = {}, fileCount = 0,
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", InputDeviceInterfaceStyle = "1" },

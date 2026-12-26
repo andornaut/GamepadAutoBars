@@ -195,6 +195,8 @@ rsvg-convert -w 1024 media/icon.svg \
   | convert - -resize 64x64 -alpha set -orient TopLeft -depth 8 -compress none GamepadAutoBars/Icon.tga
 ```
 
+The pictures of the commands are drawn in [`media/commands`](./media/commands) and converted the same way into [`GamepadAutoBars/Commands`](./GamepadAutoBars/Commands). The pet commands have the icons of WoW's pet bar.
+
 ### Releasing
 
 Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive, creates the GitHub Release and uploads the same archive to CurseForge.

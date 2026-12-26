@@ -178,6 +178,8 @@ function tests.groups_can_use_other_bars_or_be_left_alone()
 	equal(group(game, "RT", DPAD), "- - - -")
 end
 
+local ASSIST_PICTURE = "Interface\\AddOns\\GamepadAutoBars\\Commands\\Assist"
+
 function tests.commands_become_macros_once()
 	local game = wow.new()
 	put(game, BAR1, 11)
@@ -192,13 +194,16 @@ function tests.commands_become_macros_once()
 end
 
 function tests.commands_update_their_macros_unless_edited()
-	local icon = "Interface\\Icons\\Ability_Hisek_Aim"
+	local OLD, MINE, QUESTION_MARK, OURS = 1, 2, 134400, "ours"
 	for name, case in pairs({
 		-- The macro, what the addon last gave it, and the icon and text to expect.
-		["from an older version"] = { { "old", "/old" }, { "old", "/old" }, { icon, "/assist" } },
-		["with an edited text"] = { { "old", "/mine" }, { "old", "/old" }, { "old", "/mine" } },
-		["with an edited icon"] = { { "mine", "/old" }, { "old", "/old" }, { "mine", "/old" } },
-		["that the addon did not make"] = { { "old", "/old" }, nil, { "old", "/old" } },
+		["from an older version"] = { { OLD, "/old" }, { OLD, "/old" }, { OURS, "/assist" } },
+		["with an edited text"] = { { OLD, "/mine" }, { OLD, "/old" }, { OLD, "/mine" } },
+		["with an edited icon"] = { { MINE, "/old" }, { OLD, "/old" }, { MINE, "/old" } },
+		["that the addon did not make"] = { { OLD, "/old" }, nil, { OLD, "/old" } },
+		["with the number of an earlier start"] = { { -50, "/assist" }, { -60, "/assist" }, { OURS, "/assist" } },
+		["with a question mark"] = { { QUESTION_MARK, "/assist" }, { -60, "/assist" }, { OURS, "/assist" } },
+		["without an icon"] = { { nil, "/assist" }, { -60, "/assist" }, { OURS, "/assist" } },
 	}) do
 		local game = wow.new()
 		put(game, BAR1, 11)
@@ -207,8 +212,17 @@ function tests.commands_update_their_macros_unless_edited()
 		GamepadAutoBarsDB = { macros = { Assist = last and { icon = last[1], text = last[2] } } }
 		game.login()
 		local _, newIcon, newText = GetMacroInfo("Assist")
-		equal(name .. " " .. newIcon .. newText, name .. " " .. expected[1] .. expected[2] .. "\n")
+		local icon = expected[1] == OURS and game.fileIDs[ASSIST_PICTURE] or expected[1]
+		equal(name .. " " .. newIcon .. newText, name .. " " .. icon .. expected[2] .. "\n")
 	end
+end
+
+function tests.a_picture_that_wow_does_not_know_yet_is_a_question_mark()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	game.fileIDs[ASSIST_PICTURE] = false
+	game.login()
+	equal(select(2, GetMacroInfo("Assist")), 134400)
 end
 
 function tests.a_macro_edited_after_an_update_stays()

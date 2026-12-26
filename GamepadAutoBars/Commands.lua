@@ -2,33 +2,43 @@
 -- short because the buttons show them.
 local _, ns = ...
 
--- The first four are the defaults for the top, right, bottom and left button. The pet icons are those of WoW's pet bar.
+-- The first four are the defaults for the top, right, bottom and left button. The pet icons are those of WoW's pet bar,
+-- and the others are our own pictures.
+local OURS, WOWS = "Interface\\AddOns\\GamepadAutoBars\\Commands\\", "Interface\\Icons\\"
 local COMMANDS = {
 	-- Selects the target of your target.
-	{ name = "Assist", icon = "Ability_Hisek_Aim", text = "/assist" },
+	{ name = "Assist", icon = OURS .. "Assist", text = "/assist" },
 	-- WoW numbers the party without you.
-	{ name = "Party 1", icon = "INV_Misc_GroupLooking", text = "/target party1" },
-	{ name = "Focus", icon = "Ability_Hunter_MasterMarksman", text = "/focus" },
-	{ name = "Self", icon = "INV_Misc_GroupLooking", text = "/target player" },
+	{ name = "Party 1", icon = OURS .. "Party1", text = "/target party1" },
+	{ name = "Focus", icon = OURS .. "Focus", text = "/focus" },
+	{ name = "Self", icon = OURS .. "Self", text = "/target player" },
 	-- Follows the player you have selected.
-	{ name = "Follow", icon = "INV_Boots_Cloth_03", text = "/follow" },
+	{ name = "Follow", icon = OURS .. "Follow", text = "/follow" },
 }
 local PET_COMMANDS = {
-	{ name = "Pet Attack", icon = "Ability_GhoulFrenzy", text = "/petattack" },
-	{ name = "Pet Follow", icon = "Ability_Tracking", text = "/petfollow" },
-	{ name = "Pet Passive", icon = "Ability_Seal", text = "/petpassive" },
-	{ name = "Pet Stay", icon = "Spell_Nature_TimeStop", text = "/petstay" },
-	{ name = "Pet Defensive", icon = "Ability_Defend", text = "/petdefensive" },
-	{ name = "Pet Assist", icon = "Ability_Hunter_Pet_Assist", text = "/petassist" },
+	{ name = "Pet Attack", icon = WOWS .. "Ability_GhoulFrenzy", text = "/petattack" },
+	{ name = "Pet Follow", icon = WOWS .. "Ability_Tracking", text = "/petfollow" },
+	{ name = "Pet Passive", icon = WOWS .. "Ability_Seal", text = "/petpassive" },
+	{ name = "Pet Stay", icon = WOWS .. "Spell_Nature_TimeStop", text = "/petstay" },
+	{ name = "Pet Defensive", icon = WOWS .. "Ability_Defend", text = "/petdefensive" },
+	{ name = "Pet Assist", icon = WOWS .. "Ability_Hunter_Pet_Assist", text = "/petassist" },
 }
 ns.COMMAND_PLACES = 4
 local PET_CLASSES = { HUNTER = true, WARLOCK = true }
 local LOADING_SECONDS = 5
+local QUESTION_MARK = 134400
 
 local areMacrosLoaded, isWaiting, isFullReported
 
+-- WoW finds a new picture only when it starts. Until then the macro has a question mark.
 local function GetWanted(command)
-	return { icon = GetFileIDFromPath("Interface\\Icons\\" .. command.icon), text = command.text }
+	return { icon = GetFileIDFromPath(command.icon) or QUESTION_MARK, text = command.text }
+end
+
+-- WoW numbers the pictures of addons below zero, and not the same way each time it starts. Such a number, or none, is
+-- not an icon that the user chose.
+local function IsPictureLost(icon)
+	return not icon or icon <= 0 or icon == QUESTION_MARK
 end
 
 -- Brings an existing macro up to date, unless it differs from what the addon last gave it: then the user edited it.
@@ -37,8 +47,9 @@ local function Refresh(command)
 	local last = made[command.name]
 	local _, icon, text = GetMacroInfo(command.name)
 	text = strtrim(text) -- WoW ends the text with a line break.
-	if last and icon == last.icon and text == last.text and (icon ~= wanted.icon or text ~= wanted.text) then
-		EditMacro(GetMacroIndexByName(command.name), nil, command.icon, command.text)
+	local isUnedited = last and text == last.text and (icon == last.icon or IsPictureLost(icon))
+	if isUnedited and (icon ~= wanted.icon or text ~= wanted.text) then
+		EditMacro(GetMacroIndexByName(command.name), nil, wanted.icon, wanted.text)
 		made[command.name] = wanted
 	elseif icon == wanted.icon and text == wanted.text then
 		made[command.name] = wanted
@@ -54,8 +65,9 @@ local function Create(command)
 		end
 		return false
 	end
-	CreateMacro(command.name, command.icon, command.text)
-	GamepadAutoBarsDB.macros[command.name] = GetWanted(command)
+	local wanted = GetWanted(command)
+	CreateMacro(command.name, wanted.icon, wanted.text)
+	GamepadAutoBarsDB.macros[command.name] = wanted
 	return true
 end
 
