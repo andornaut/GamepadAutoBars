@@ -321,7 +321,7 @@
 						}
 						"settings"
 						{
-							"haptic_intensity"		"0"
+							"haptic_intensity"		"1"
 							"interruptable"		"0"
 						}
 					}
@@ -403,6 +403,89 @@
 		"mode"		"scrollwheel"
 		"inputs"
 		{
+			"click"
+			{
+				"activators"
+				{
+					"Start_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_CONTROL"
+							"binding"		"key_press F11"
+						}
+						"settings"
+						{
+							"haptic_intensity"		"1"
+							"interruptable"		"0"
+						}
+					}
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mouse_button LEFT"
+						}
+						"settings"
+						{
+							"haptic_intensity"		"0"
+						}
+					}
+					"Double_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mouse_button RIGHT"
+						}
+						"settings"
+						{
+							"double_tap_time"		"250"
+							"haptic_intensity"		"0"
+						}
+					}
+				}
+			}
+			"touch"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mouse_button LEFT"
+						}
+						"settings"
+						{
+							"haptic_intensity"		"0"
+						}
+					}
+					"Double_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mouse_button RIGHT"
+						}
+						"settings"
+						{
+							"haptic_intensity"		"0"
+							"double_tap_time"		"250"
+						}
+					}
+					"Long_Press"
+					{
+						"bindings"
+						{
+							"binding"		"controller_action empty_binding"
+						}
+						"settings"
+						{
+							"haptic_intensity"		"0"
+							"long_press_time"		"200"
+						}
+					}
+				}
+			}
 			"scroll_clockwise"
 			{
 				"activators"

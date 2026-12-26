@@ -74,7 +74,7 @@ Replace both the addon folder and the layout file, then restart WoW and Steam.
 | <kbd>X</kbd>, <kbd>B</kbd>          | WoW's own: interact or attack, and back              |
 | <kbd>LB</kbd>, <kbd>RB</kbd>        | WoW's own: target friends, target enemies            |
 | Right pad                           | Move the mouse. Tap or press to select, twice to use |
-| Left pad                            | Swipe up or down to zoom                             |
+| Left pad                            | Swipe up or down to zoom. Tap or press as above      |
 | <kbd>L4</kbd>                       | Escape                                               |
 | <kbd>R4</kbd>                       | Map                                                  |
 | <kbd>L5</kbd>                       | [Travel](#buttons)                                   |
@@ -152,14 +152,14 @@ Travel is a random favorite mount if you can ride one, else Travel Form or Ghost
 
 - The bars and buttons cannot change in combat. Changes apply when it ends
 - The addon turns off WoW's "Interact on Left Click" once per account, and again after you reset WoW's Controls options to their defaults. With it on, a single click also uses the target
-- The layout turns pad haptics off. Haptics, sensitivity and tap timing are set in Steam
+- Pressing a pad gives a light click, and the layout turns off all other pad haptics. Haptics, sensitivity and tap timing are set in Steam
 - WoW blocks addons from making <kbd>Y</kbd> jump, so the layout sends a key along with <kbd>A</kbd> and <kbd>Y</kbd>. In WoW's menus those keys still act, so <kbd>Y</kbd> can also make you jump
 
 ### Keys sent by the layout
 
 | Control                                     | Key                                                                                              |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Right pad, on press                         | <kbd>Ctrl</kbd>+<kbd>F11</kbd>                                                                   |
+| Either pad, on press                        | <kbd>Ctrl</kbd>+<kbd>F11</kbd>                                                                   |
 | <kbd>A</kbd> without a trigger or bumper    | <kbd>A</kbd> and <kbd>[</kbd>                                                                    |
 | <kbd>Y</kbd> without a trigger or bumper    | <kbd>Y</kbd> and <kbd>Numpad \*</kbd>                                                            |
 | <kbd>L4</kbd>                               | <kbd>Esc</kbd>                                                                                   |
