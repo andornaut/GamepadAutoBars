@@ -29,7 +29,7 @@ ns.SOURCES = {
 	{ "BAR8", "Action Bar 8" },
 	{ "CLASS", "Class, then Bar 3" },
 	{ "TRADE", "Trade skills" },
-	{ "CONSUMABLES", "Potions and food" },
+	{ "CONSUMABLES", "Consumables" },
 	{ "MANUAL", "Leave as it is" },
 }
 local STANCE_CVAR = "GamepadStanceBarOverride"
@@ -286,6 +286,7 @@ frame:SetScript("OnEvent", function(_, event, slot)
 		for _, group in ipairs(ns.GROUPS) do
 			db.sources[group.id] = db.sources[group.id] or group.default
 		end
+		db.consumableOrder = db.consumableOrder or { unpack(ns.DEFAULT_CONSUMABLE_ORDER) }
 		if db.skipTrade == nil then
 			db.skipTrade, db.skipItems = true, false
 		end

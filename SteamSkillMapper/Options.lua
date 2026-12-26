@@ -53,6 +53,12 @@ local function CreateOptions()
 		end
 	end, "Stops filling and puts back what the gamepad bars held before.", true))
 
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Consumables, in order of preference"))
+	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
+		layout:AddInitializer(CreateStepButton(name, ns.CONSUMABLE_GROUPS, SteamSkillMapperCharDB.consumableOrder, index,
+			ns.ScheduleSync, "Earlier choices get a button first. A group that is not chosen is not used."))
+	end
+
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Buttons"))
 	for _, button in ipairs(ns.BUTTONS) do
 		layout:AddInitializer(CreateStepButton(button.name, ns.GetButtonChoices(button), SteamSkillMapperDB, button.id,

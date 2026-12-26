@@ -200,22 +200,48 @@ local ITEMS = {
 	[5512] = { 0, "Instantly restores 100 life.", 1 },
 	[4540] = { 5, "Restores 61 health over 18 sec. Must remain seated while eating.", 1 },
 	[159] = { 5, "Restores 151 mana over 18 sec. Must remain seated while drinking.", 1 },
-	[9] = { 2, "Increases maximum health by 50.", 1 },
+	[9] = { 2, "Increases maximum health by 50 for 60 min.", 1 },
+	[3012] = { 4, "Increases the target's Agility by 5 for 30 min.", 10 },
+	[7] = { 8, "Throws a snowball.", 1 },
 }
 
-local function consumables(level, ...)
+local function consumables(level, bags, presses)
 	local game = wow.new()
-	game.items, game.bags, game.level = ITEMS, { ... }, level
+	game.items, game.bags, game.level = ITEMS, bags, level
 	put(game, BAR1, 11)
 	game.login()
+	for _, option in ipairs(presses or {}) do
+		game.press(option)
+	end
 	return (group(game, "none", DPAD):gsub("item:", ""))
 end
 
-function tests.dpad_holds_the_best_usable_consumables()
-	equal(consumables(14, 118, 929, 5512, 1251, 2455, 159, 9), "5512 2455 159 929")
-	equal(consumables(5, 118, 929), "- - - 118")
-	equal(consumables(60, 118, 3928, 1251, 5512, 4540), "5512 1251 4540 3928")
-	equal(consumables(14), "- - - -")
+-- Results list D-pad up, right, down and left.
+function tests.dpad_puts_potions_at_the_sides_food_on_top_and_drink_below()
+	equal(consumables(14, { 118, 929, 2455, 4540, 159, 9 }), "4540 2455 159 929")
+end
+
+function tests.dpad_prefers_a_bandage_to_food()
+	equal(consumables(14, { 929, 1251, 2455, 4540, 159 }), "1251 2455 159 929")
+	equal(consumables(14, { 1251, 2455, 4540, 159 }), "4540 2455 159 1251")
+end
+
+function tests.dpad_skips_items_above_the_level_and_weaker_potions()
+	equal(consumables(5, { 118, 929 }), "- - - 118")
+	equal(consumables(60, { 118, 3928, 1251, 5512, 4540 }), "5512 1251 4540 3928")
+	equal(consumables(14, {}), "- - - -")
+end
+
+function tests.dpad_fills_what_is_left_with_scrolls_and_elixirs_then_other_items()
+	equal(consumables(14, { 7, 3012, 929 }), "3012 7 - 929")
+end
+
+function tests.dpad_follows_the_chosen_order_of_groups()
+	local bags = { 929, 1251, 2455, 4540, 159, 3012 }
+	-- The 2nd choice becomes food and drink, so nothing chooses bandages.
+	equal(consumables(14, bags, { "2nd choice" }), "4540 2455 159 929")
+	-- The 1st choice becomes scrolls and elixirs, so nothing chooses potions.
+	equal(consumables(14, bags, { "1st choice", "1st choice", "1st choice" }), "3012 4540 159 1251")
 end
 
 return tests

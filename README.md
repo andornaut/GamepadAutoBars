@@ -11,7 +11,7 @@ Steam Skill Mapper is a World of Warcraft Forever addon and Steam Input layout t
 
 - Fills WoW's own [gamepad bars](#gamepad-bars) from your action bars, in order and without gaps
 - [Class abilities](#sources): totems, forms, stances and auras, without putting them on a bar
-- [Trade skills](#sources) and the best [potions, bandages, food and drink](#potions-and-food) in your bags
+- [Trade skills](#sources) and the best [potions, bandages, food and drink](#consumables) in your bags
 - [Configurable](#configuration): point each group of four buttons at any source, per character
 - [Right pad](#controls) as a mouse, where one tap or press selects and two use
 - [Rebindable](#buttons) A, Y and back buttons
@@ -70,7 +70,7 @@ Each group of four buttons takes its actions from one [source](#sources):
 
 | Group                                   | Default source                                          |
 | --------------------------------------- | ------------------------------------------------------- |
-| D-pad                                   | Potions and food                                        |
+| D-pad                                   | Consumables                                             |
 | <kbd>RT</kbd> + letters, then D-pad     | Action Bar 1. A form or stance uses its own bar instead |
 | <kbd>LT</kbd> + letters, then D-pad     | Action Bar 2                                            |
 | <kbd>LT</kbd> + <kbd>RT</kbd> + letters | Class abilities, then Action Bar 3                      |
@@ -93,7 +93,7 @@ Open the options with `/ssm` or the minimap button.
 | Action Bar 1 to 8 | The actions on that bar. A bar that WoW does not show works too                                                 |
 | Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left |
 | Trade skills      | Skills that act on the world, such as Fishing, then profession windows                                          |
-| Potions and food  | The best usable [items in your bags](#potions-and-food)                                                         |
+| Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
 
 "Skip trade skills on bars" (on by default) and "Skip items on bars" (off by default) apply to every action bar source.
@@ -126,14 +126,20 @@ Travel is a random favorite mount if you can ride one, else Travel Form or Ghost
 
 While the addon is on, it uses these keys, except <kbd>Esc</kbd>, in place of anything you bound to them.
 
-### Potions and food
+### Consumables
 
-The D-pad takes items in this order. A direction left empty takes any remaining item.
+"1st choice" to "5th choice" in the options set which group gets a button first. By default:
 
-| D-pad            | First available of                         |
-| ---------------- | ------------------------------------------ |
-| Left, then up    | Healing potion, healthstone, bandage, food |
-| Right, then down | Mana potion, drink                         |
+| Choice | Group               | Contents                         | D-pad              |
+| ------ | ------------------- | -------------------------------- | ------------------ |
+| 1st    | Potions             | Best healing potion, mana potion | Left, right        |
+|        |                     | Healthstone                      | Left, else up      |
+| 2nd    | Bandages            | Best bandage                     | Left, else up      |
+| 3rd    | Food and drink      | Best food, drink                 | Up, down           |
+| 4th    | Scrolls and elixirs | Items that last for minutes      | Any free direction |
+| 5th    | Other items         | Any other consumable             | Any free direction |
+
+When its direction is taken, an item goes to any free one. "Nothing" leaves a choice out, and a group that is not chosen is not used.
 
 Items are recognized by their English descriptions, so this source stays empty or incomplete in other languages.
 
