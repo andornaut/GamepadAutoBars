@@ -17,4 +17,5 @@ ActionBars.lua
 Edits.lua
 EditorBars.lua
 Buttons.lua
+Page.lua
 Options.lua

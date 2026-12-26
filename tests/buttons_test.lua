@@ -95,6 +95,7 @@ end
 
 function tests.a_choice_changes_a_button_after_combat()
 	local game = wow.new()
+	game.cvars.InputDeviceInterfaceStyle = "0"
 	game.login()
 	game.inCombat = true
 	game.choose("R4 (upper right back button)", "Bags")
@@ -106,72 +107,128 @@ end
 
 local function ChangeOneOfEach(game)
 	game.choose("LT + A, X, Y, B", "Action Bar 3")
-	game.choose("Consumables, 1st choice", "Other items")
+	game.choose("Consumables: 1st choice", "Other items")
 	game.choose("R4 (upper right back button)", "Bags")
 	assert(SteamSkillMapperDB.sources.ltLetters == "BAR3")
 	assert(SteamSkillMapperDB.consumableOrder[1] == "OTHER")
 	assert(game.bindings["CTRL-F12"] == "OPENALLBAGS")
 end
 
+local function GetTexts(game)
+	local texts = {}
+	for _, dropdown in ipairs(game.dropdowns()) do
+		texts[dropdown.title] = dropdown.text
+	end
+	return texts
+end
+
 local function AssertDefaults(game, texts)
+	game.runTimers()
 	assert(SteamSkillMapperDB.sources.ltLetters == "BAR2")
 	assert(SteamSkillMapperDB.consumableOrder[1] == "POTIONS")
+	assert(SteamSkillMapperDB.fill == true)
 	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
-	for name, text in pairs(texts) do
-		assert(game.options[name].text == text, name .. " shows " .. game.options[name].text)
+	for title, text in pairs(GetTexts(game)) do
+		assert(texts[title] == text, title .. " shows " .. text)
 	end
 end
 
-function tests.wows_defaults_reset_the_choices_and_their_texts()
+function tests.a_second_press_resets_the_options()
 	local game = wow.new()
 	game.login()
-	local texts = {}
-	for name, row in pairs(game.options) do
-		texts[name] = row.text
-	end
-	local function Category(id)
-		return { GetID = function() return id end, GetName = function() return "" end }
-	end
+	local texts, button = GetTexts(game), game.option("All of these options")
 	ChangeOneOfEach(game)
-	game.trigger("Settings.CategoryDefaulted", Category(8))
-	assert(SteamSkillMapperDB.sources.ltLetters == "BAR3", "another category's defaults changed ours")
-	game.trigger("Settings.CategoryDefaulted", Category(7))
-	AssertDefaults(game, texts)
-	ChangeOneOfEach(game)
-	game.trigger("Settings.Defaulted")
+	game.tick("Fill the gamepad bars", false)
+	button:OnClick()
+	button:OnLeave()
+	button:OnClick()
+	assert(SteamSkillMapperDB.sources.ltLetters == "BAR3", "a press before leaving the button counted")
+	button:OnClick()
 	AssertDefaults(game, texts)
 end
 
-function tests.every_choice_offers_its_default()
+function tests.wows_reset_of_all_options_resets_ours()
 	local game = wow.new()
 	game.login()
-	local count = 0
-	for name, row in pairs(game.options) do
-		game.choose(name, row.text)
-		count = count + 1
-	end
-	assert(count == 25, count .. " choices")
+	local texts = GetTexts(game)
+	ChangeOneOfEach(game)
+	game.page:OnDefault()
+	AssertDefaults(game, texts)
 end
 
-function tests.right_click_goes_back_and_ends_with_the_row()
+function tests.every_dropdown_offers_its_default()
 	local game = wow.new()
 	game.login()
-	local row = game.options["LT + A, X, Y, B"]
-	local first = row.text
-	row.show()
-	assert(row.clicks == "LeftButtonUp RightButtonUp")
-	row.onClick(row.Button, "LeftButton")
-	assert(row.text ~= first)
-	row.onClick(row.Button, "RightButton")
-	assert(row.text == first)
-	local seen = 0
-	repeat
-		row.onClick(row.Button, "RightButton")
-		seen = seen + 1
-	until row.text == first or seen > 50
-	assert(seen > 1 and seen <= 50, "going back does not wrap around")
-	row.hide()
-	assert(row.clicks == "LeftButtonUp")
+	for _, dropdown in ipairs(game.dropdowns()) do
+		game.choose(dropdown.title, dropdown.text)
+	end
+	assert(#game.dropdowns() == 25, #game.dropdowns() .. " dropdowns")
+end
+
+function tests.the_gamepad_cursor_enters_the_list_and_comes_back()
+	local game = wow.new()
+	game.login()
+	local dropdown = game.option("LT + A, X, Y, B")
+	game.page:Show()
+	dropdown:OnClick()
+	assert(game.cursorIn == "list" and game.cursorOn.text == "Action Bar 2")
+	game.listed()["Action Bar 5"]:OnClick()
+	assert(game.cursorIn == "window" and next(game.listed()) == nil)
+	dropdown:OnClick()
+	assert(game.cursorIn == "list")
+	assert(dropdown.text == "Action Bar 5" and game.cursorOn.text == "Action Bar 5")
+	assert(game.cursorOn.parent.SmartNavigationCloseHandler() == true, "B also leaves the page")
+	assert(game.cursorIn == "window" and next(game.listed()) == nil)
+	assert(SteamSkillMapperDB.sources.ltLetters == "BAR5")
+end
+
+function tests.the_list_closes_for_combat_a_click_elsewhere_and_the_page()
+	for name, close in pairs({
+		combat = function(game) game.fire("PLAYER_REGEN_DISABLED") end,
+		click = function(game) game.fire("GLOBAL_MOUSE_DOWN") end,
+		page = function(game)
+			game.page:Hide()
+			game.page:Show()
+		end,
+	}) do
+		local game = wow.new()
+		game.login()
+		game.page:Show()
+		game.option("LT + D-pad"):OnClick()
+		assert(next(game.listed()), name)
+		close(game)
+		assert(next(game.listed()) == nil, name .. " leaves the list open")
+	end
+end
+
+function tests.the_dropdowns_leave_the_gamepad_cursor_alone_in_mouse_mode()
+	local game = wow.new()
+	game.cvars.InputDeviceInterfaceStyle = "0"
+	game.login()
+	game.choose("LT + D-pad", "Action Bar 7") -- The stand-in fails if the cursor moves
+	assert(game.cursorIn == nil)
+end
+
+function tests.in_combat_only_the_mouse_opens_a_dropdown()
+	for style, isOpen in pairs({ ["0"] = true, ["1"] = false }) do
+		local game = wow.new()
+		game.cvars.InputDeviceInterfaceStyle = style
+		game.login()
+		game.inCombat = true
+		game.page:Show()
+		game.option("LT + D-pad"):OnClick()
+		assert((next(game.listed()) ~= nil) == isOpen, style)
+	end
+end
+
+function tests.entering_the_page_selects_an_option_that_shows()
+	local game = wow.new()
+	game.login()
+	SettingsPanel:FocusContainer()
+	assert(game.cursorOn == nil, "the page was not open")
+	game.page:Show()
+	SettingsPanel:FocusContainer()
+	assert(game.cursorOn == "first option")
 end
 
 function tests.records_blocked_actions_unless_unticked()

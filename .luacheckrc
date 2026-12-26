@@ -7,15 +7,16 @@ files["SteamSkillMapper"] = {
 	read_globals = {
 		"CONTROLS_LABEL", "Constants", "C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_InputInterfaceStyle", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
 		"C_Timer", "ClearCursor", "ClearOverrideBindings", "CreateFrame", "CreateMacro",
-		"CreateSettingsButtonInitializer", "CreateSettingsListSectionHeaderInitializer", "Dismount", "Enum", "EventRegistry", "GamepadActionBarBindingUtil",
+		"CreateAnchor", "Dismount", "Enum", "EventRegistry", "GameTooltip", "GamepadActionBarBindingUtil",
 		"GamepadActionBarEditFrame", "GamepadMainActionBarFrame", "GetActionInfo", "GetActionText", "GetCursorInfo",
 		"GetMacroIndexByName", "GetNumMacros", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
 		"HasMultiCastActionBar", "InCombatLockdown", "IsMounted", "NUM_BAG_SLOTS", "PickupAction",
 		"PickupMacro", "PlaceAction", "SetOverrideBinding", "SetOverrideBindingClick", "SetOverrideBindingSpell",
-		"Settings", "SettingsPanel", "UIParent", "UnitClass", "UnitExists", "UnitLevel", "hooksecurefunc",
+		"Settings", "SettingsPanel", "SmartNavigation", "SmartNavigation_MarkFrameIgnored",
+		"SmartNavigation_SetCustomCursorAnchorPointForFrame", "UIParent", "UnitClass", "UnitExists", "UnitLevel", "hooksecurefunc",
 	},
 }
 files["tests"] = {
 	globals = { "SteamSkillMapperCharDB", "SteamSkillMapperDB" },
-	read_globals = { "SlashCmdList", "SteamSkillMapper_OpenOptions" },
+	read_globals = { "SettingsPanel", "SlashCmdList", "SteamSkillMapper_OpenOptions" },
 }

@@ -24,7 +24,24 @@ local function Widget()
 		return text
 	end
 	function widget.HookScript(self, name, handler) rawset(self, name, handler) end
+	function widget.SetText(self, value) rawset(self, "text", value) end
+	function widget.SetChecked(self, value) rawset(self, "checked", value) end
+	function widget.GetChecked(self) return rawget(self, "checked") end
 	function widget.IsShown(self) return rawget(self, "shown") or false end
+	function widget.IsVisible(self)
+		local parent = rawget(self, "parent")
+		return self:IsShown() and (not parent or parent:IsVisible())
+	end
+	function widget.SetShown(self, value)
+		local wasShown = self:IsShown()
+		rawset(self, "shown", value)
+		local handler = rawget(self, value and "OnShow" or "OnHide")
+		if handler and value ~= wasShown then
+			handler(self)
+		end
+	end
+	function widget.Show(self) self:SetShown(true) end
+	function widget.Hide(self) self:SetShown(false) end
 	return setmetatable(widget, { __index = function() return noop end })
 end
 
@@ -51,7 +68,7 @@ local function AddControls(game, frames, timers, editor)
 	function game.login()
 		local ns = {}
 		for _, file in ipairs({ "Consumables", "Skills", "Commands", "ActionBars", "Edits", "EditorBars", "Buttons",
-			"Options" }) do
+			"Page", "Options" }) do
 			assert(loadfile("SteamSkillMapper/" .. file .. ".lua"))("SteamSkillMapper", ns)
 		end
 		game.fire("PLAYER_LOGIN")
@@ -60,15 +77,48 @@ local function AddControls(game, frames, timers, editor)
 		return ns
 	end
 
-	-- Presses the button that an option shows until it shows the label.
-	function game.choose(option, label)
-		local row = game.options[option]
-		local first = row.text
-		row.show()
-		repeat
-			row.onClick(row.Button)
-			assert(row.text == label or row.text ~= first, option .. " does not offer " .. label)
-		until row.text == label
+	-- Finds an option by its name, with its section if others share the name.
+	function game.option(name)
+		local found
+		for _, frame in ipairs(frames) do
+			local title = rawget(frame, "title")
+			if title and (title == name or title:sub(-#name - 2) == ": " .. name) then
+				assert(not found, "two options are named " .. name)
+				found = frame
+			end
+		end
+		return assert(found, "no option is named " .. name)
+	end
+
+	-- Every option with a list of choices.
+	function game.dropdowns()
+		local dropdowns = {}
+		for _, frame in ipairs(frames) do
+			if rawget(frame, "choices") then
+				table.insert(dropdowns, frame)
+			end
+		end
+		return dropdowns
+	end
+
+	-- The choices in the open list, by their text.
+	function game.listed()
+		local listed = {}
+		for _, frame in ipairs(frames) do
+			if rawget(frame, "value") and frame:IsVisible() then
+				listed[frame.text] = frame
+			end
+		end
+		return listed
+	end
+
+	function game.choose(name, label)
+		local dropdown = game.option(name)
+		game.page:Show()
+		dropdown:OnClick()
+		local item = assert(game.listed()[label], name .. " does not offer " .. label)
+		item:OnClick()
+		assert(dropdown.text == label, name .. " shows " .. dropdown.text)
 		game.runTimers()
 	end
 
@@ -81,8 +131,10 @@ local function AddControls(game, frames, timers, editor)
 	end
 
 	-- Ticks or unticks a checkbox.
-	function game.tick(option, value)
-		game.checkboxes[option]:SetValue(value)
+	function game.tick(name, value)
+		local checkbox = game.option(name)
+		checkbox:SetChecked(value)
+		checkbox:OnClick()
 		game.runTimers()
 	end
 
@@ -124,6 +176,7 @@ local function GetInterface(game, frames, timers, editor)
 			if parent == editor then
 				game.editorBars = frame
 			end
+			frame.parent, frame.shown = parent, true
 			frame.events = {}
 			frame.RegisterEvent = function(_, event) frame.events[event] = true end
 			frame.GetName = function() return name end
@@ -233,45 +286,35 @@ local function GetBars(game)
 	}
 end
 
--- WoW's options window.
+-- WoW's options window and its gamepad cursor.
 local function GetOptions(game)
+	local function AssertMayMove()
+		assert(game.cvars.InputDeviceInterfaceStyle == "1", "the gamepad cursor moved without gamepad mode")
+		assert(not game.inCombat, "the gamepad cursor moved in combat")
+	end
+	local window = Widget()
 	return {
-		CreateSettingsListSectionHeaderInitializer = function(name)
-			game.heading = name
-			return {}
-		end,
-		CreateSettingsButtonInitializer = function(name, text, onClick, _, addSearchTags)
-			assert(addSearchTags ~= nil, "WoW requires this argument")
-			local row = { text = text }
-			row.Button = {
-				SetText = function(_, value) row.text = value end,
-				RegisterForClicks = function(_, ...) row.clicks = table.concat({ ... }, " ") end,
-			}
-			local initializer = {
-				data = { buttonText = text },
-				InitFrame = function(_, shown) shown.onClick = onClick end,
-				Resetter = function(_, hidden) hidden.onClick = nil end,
-			}
-			function row.GetElementData() return initializer end
-			function row.show() initializer:InitFrame(row) end
-			function row.hide() initializer:Resetter(row) end
-			-- Sections share the names of some rows.
-			local isShared = name:find(" choice$") or ("Top Right Bottom Left"):find(name, 1, true)
-			name = isShared and game.heading .. ", " .. name or name
-			assert(not game.options[name], "two options are named " .. name)
-			game.options[name] = row
-			return initializer
-		end,
-		SettingsPanel = {
-			GetSettingsList = function()
-				return { ScrollBox = { ForEachFrame = function(_, callback)
-					callback({ GetElementData = function() return {} end }) -- A heading has no button
-					for _, row in pairs(game.options) do
-						callback(row)
-					end
-				end } }
+		GameTooltip = Widget(),
+		SettingsPanel = window,
+		CreateAnchor = function(...) return { ... } end,
+		SmartNavigation = {
+			HandlePanelOpen = function(_, frame)
+				AssertMayMove()
+				game.cursorIn = frame == window and "window" or "list"
+			end,
+			SetTargetButtonForFrame = function(_, _, button)
+				AssertMayMove()
+				game.cursorOn = button
+			end,
+			UpdateParent = AssertMayMove,
+			GetCurrentButton = function() return game.cursorOn end,
+			SelectTopLeftButton = function()
+				AssertMayMove()
+				game.cursorOn = "first option"
 			end,
 		},
+		SmartNavigation_MarkFrameIgnored = AssertMayMove,
+		SmartNavigation_SetCustomCursorAnchorPointForFrame = AssertMayMove,
 		CONTROLS_LABEL = "Controls",
 		EventRegistry = {
 			RegisterCallback = function(_, event, callback)
@@ -280,21 +323,10 @@ local function GetOptions(game)
 			end,
 		},
 		Settings = {
-			RegisterVerticalLayoutCategory = function()
-				return { GetID = function() return 7 end }, { AddInitializer = function(_, initializer) assert(initializer) end }
+			RegisterCanvasLayoutCategory = function(page)
+				game.page = page
+				return { GetID = function() return 7 end }
 			end,
-			RegisterAddOnSetting = function(_, variable, key, db, kind, name, default)
-				assert(type(db[key]) == kind and type(default) == kind, name)
-				assert(not game.onChange[variable], "two settings share " .. variable)
-				local setting = { name = name, default = default, SetValue = function(_, value)
-					db[key] = value
-					game.onChange[variable]()
-				end }
-				return setting
-			end,
-			SetOnValueChangedCallback = function(variable, callback) game.onChange[variable] = callback end,
-			CreateCheckbox = function(_, setting) game.checkboxes[setting.name] = setting end,
-			VarType = { Boolean = "boolean" },
 			RegisterAddOnCategory = noop,
 			OpenToCategory = function(id) game.opened = id end,
 		},
@@ -385,7 +417,7 @@ function wow.new()
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1", InputDeviceInterfaceStyle = "1" },
-		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {}, options = {}, checkboxes = {}, onChange = {},
+		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}

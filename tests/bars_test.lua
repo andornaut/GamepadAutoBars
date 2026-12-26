@@ -200,7 +200,7 @@ function tests.pet_commands_are_for_classes_with_a_pet()
 		game.login()
 		game.choose("LT + D-pad", "Pet commands")
 		equal(group(game, "LT", DPAD), expected)
-		game.choose("Pet commands, Top", "Pet Stay")
+		game.choose("Pet commands: Top", "Pet Stay")
 		equal(SteamSkillMapperDB.petCommands[1], "Pet Stay")
 	end
 end
@@ -209,8 +209,8 @@ function tests.commands_stay_at_their_places()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	game.login()
-	game.choose("Commands, Top", "Follow")
-	game.choose("Commands, Right", "Nothing")
+	game.choose("Commands: Top", "Follow")
+	game.choose("Commands: Right", "Nothing")
 	equal(group(game, "LT", DPAD), "macro:Follow - macro:Focus macro:Self")
 	-- A, X, Y, B are the bottom, left, top and right button. A second group shows the same commands.
 	game.choose("LT + A, X, Y, B", "Commands")
@@ -542,12 +542,12 @@ end
 
 function tests.dpad_prefers_mana_to_health_and_drink_to_food()
 	-- Three scrolls and elixirs leave only the left direction.
-	local buffs, order = { 3012, 9, 8 }, { ["Consumables, 1st choice"] = "Scrolls and elixirs" }
+	local buffs, order = { 3012, 9, 8 }, { ["Consumables: 1st choice"] = "Scrolls and elixirs" }
 	local function WithBuffs(...)
 		return { buffs[1], buffs[2], buffs[3], ... }
 	end
 	equal(consumables(14, WithBuffs(4540, 159), order):match("%S+$"), "159")
-	order["Consumables, 2nd choice"] = "Potions"
+	order["Consumables: 2nd choice"] = "Potions"
 	equal(consumables(14, WithBuffs(929, 2455), order):match("%S+$"), "2455")
 end
 
@@ -569,9 +569,9 @@ end
 function tests.dpad_follows_the_chosen_order_of_groups()
 	local bags = { 929, 1251, 2455, 4540, 159, 3012 }
 	-- The 2nd choice becomes food and drink, so nothing chooses bandages.
-	equal(consumables(14, bags, { ["Consumables, 2nd choice"] = "Food and drink" }), "4540 2455 159 929")
+	equal(consumables(14, bags, { ["Consumables: 2nd choice"] = "Food and drink" }), "4540 2455 159 929")
 	-- The 1st choice becomes scrolls and elixirs, so nothing chooses potions.
-	equal(consumables(14, bags, { ["Consumables, 1st choice"] = "Scrolls and elixirs" }), "3012 4540 159 1251")
+	equal(consumables(14, bags, { ["Consumables: 1st choice"] = "Scrolls and elixirs" }), "3012 4540 159 1251")
 end
 
 return tests

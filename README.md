@@ -116,7 +116,7 @@ Holding <kbd>View</kbd> switches between Gamepad (Alpha) mode and WoW's mouse an
 
 ## Configuration
 
-Open the options with `/ssm` or from the addon menu by the minimap. They apply to every character on the account. Press a button there for its next choice, or right-click it for the previous one. WoW's "Defaults" button resets everything on the page.
+Open the options with `/ssm` or from the addon menu by the minimap. They apply to every character on the account. "Reset to defaults" at the bottom resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 

@@ -38,6 +38,10 @@ mountButton:SetScript("OnClick", function()
 	end
 end)
 
+function ns.IsGamepadMode()
+	return C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad
+end
+
 -- Switches between Gamepad (Alpha) mode and the mouse and keyboard, as the checkbox in WoW's options does.
 local modeButton = CreateFrame("Button", "SteamSkillMapperModeButton")
 modeButton:SetScript("OnClick", function()
@@ -46,8 +50,7 @@ modeButton:SetScript("OnClick", function()
 		return
 	end
 	local modes = Enum.InputDeviceInterfaceType
-	local isGamepad = C_InputInterfaceStyle.GetCurrentStyle() == modes.Gamepad
-	C_CVar.SetCVar(MODE_CVAR, tostring(isGamepad and modes.Mkb or modes.Gamepad))
+	C_CVar.SetCVar(MODE_CVAR, tostring(ns.IsGamepadMode() and modes.Mkb or modes.Gamepad))
 end)
 
 local function HasMount()
