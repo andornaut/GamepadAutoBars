@@ -67,7 +67,7 @@ local function Index(commands)
 			defaults[index] = command.name
 		end
 	end
-	table.insert(choices, { "NONE", "Nothing" })
+	table.insert(choices, { "NONE", "None" })
 	return byName, choices, defaults
 end
 

@@ -174,6 +174,8 @@ function tests.groups_can_use_other_bars_or_be_left_alone()
 	equal(group(game, "RT", DPAD), "146 - - -")
 	change(game, function() SteamSkillMapperDB.sources.rtDpad, game.actions[BAR6] = "MANUAL", nil end)
 	equal(group(game, "RT", DPAD), "146 - - -")
+	game.choose("RT + D-pad", "None")
+	equal(group(game, "RT", DPAD), "- - - -")
 end
 
 function tests.commands_become_macros_once()
@@ -210,7 +212,7 @@ function tests.commands_stay_at_their_places()
 	put(game, BAR1, 11)
 	game.login()
 	game.choose("Commands: Top", "Follow")
-	game.choose("Commands: Right", "Nothing")
+	game.choose("Commands: Right", "None")
 	equal(group(game, "LT", DPAD), "macro:Follow - macro:Focus macro:Self")
 	-- A, X, Y, B are the bottom, left, top and right button. A second group shows the same commands.
 	game.choose("LT + A, X, Y, B", "Commands")

@@ -7,7 +7,7 @@ ns.CONSUMABLE_KINDS = {
 	{ "FOOD", "Food and drink" },
 	{ "BUFFS", "Scrolls and elixirs" },
 	{ "OTHER", "Other items" },
-	{ "NONE", "Nothing" },
+	{ "NONE", "None" },
 }
 ns.DEFAULT_CONSUMABLE_ORDER = { "POTIONS", "BANDAGES", "FOOD", "BUFFS", "OTHER" }
 

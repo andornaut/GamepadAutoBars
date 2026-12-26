@@ -35,6 +35,7 @@ ns.SOURCES = {
 	{ "CONSUMABLES", "Consumables" },
 	{ "COMMANDS", "Commands" },
 	{ "PET", "Pet commands" },
+	{ "NONE", "None" },
 	{ "MANUAL", "Leave as it is" },
 }
 ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = true, logProblems = true }
@@ -178,6 +179,8 @@ local function CreateReader(firstOfBar1)
 			return ns.GetCommands()
 		elseif source == "PET" then
 			return ns.GetPetCommands()
+		elseif source == "NONE" then
+			return {}
 		end
 		local first = source == "BAR1" and firstOfBar1 or BARS[source]
 		local actions, before = ReadBar(first, tradeNames)

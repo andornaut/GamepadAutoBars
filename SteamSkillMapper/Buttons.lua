@@ -11,7 +11,7 @@ ns.BUTTONS = {
 	{ id = "r5", key = "SHIFT-F12", name = "R5 (lower right back button)", default = "OPENALLBAGS" },
 }
 local ACTIONS = {
-	{ "NONE", "Nothing" },
+	{ "NONE", "None" },
 	{ "TOGGLEWORLDMAP", "Map" },
 	{ "OPENALLBAGS", "Bags" },
 	{ "TRAVEL", "Travel" },

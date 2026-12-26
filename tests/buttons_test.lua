@@ -165,14 +165,14 @@ function tests.every_dropdown_offers_its_default()
 	assert(#game.dropdowns() == 25, #game.dropdowns() .. " dropdowns")
 end
 
-function tests.choices_are_alphabetical_with_the_one_that_turns_off_last()
+function tests.choices_are_alphabetical_with_none_and_leave_as_it_is_last()
 	local game = wow.new()
 	game.login()
 	for _, dropdown in ipairs(game.dropdowns()) do
 		local choices = dropdown.choices
-		local last = choices[#choices][2]
-		assert(last == "Nothing" or last == "Leave as it is", dropdown.title .. " ends with " .. last)
-		for index = 2, #choices - 1 do
+		local count = #choices - (choices[#choices][2] == "Leave as it is" and 1 or 0)
+		assert(choices[count][2] == "None", dropdown.title .. " has " .. choices[count][2] .. " last")
+		for index = 2, count - 1 do
 			assert(choices[index - 1][2] < choices[index][2], dropdown.title .. ": " .. choices[index][2])
 		end
 	end

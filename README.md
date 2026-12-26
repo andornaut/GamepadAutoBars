@@ -130,9 +130,10 @@ Open the options with `/ssm` or from the addon menu by the minimap. They apply t
 | Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                |
 | Commands          | Assist (your target's target), party 1 (the first other member), set focus, target yourself, follow target      |
 | Pet commands      | Attack, follow, passive, stay, defensive and assist. Only for hunters and warlocks                              |
+| None              | Empty buttons                                                                                                   |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
 
-Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "Nothing" leaves it empty. By default these are Assist, Party 1, Focus and Self, and for pets Attack, Follow, Passive and Stay. Every character can set the pet commands, but only hunters and warlocks get them on their buttons. The addon creates those that are missing when a group uses them. You can edit them, or delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
+Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Assist, Party 1, Focus and Self, and for pets Attack, Follow, Passive and Stay. Every character can set the pet commands, but only hunters and warlocks get them on their buttons. The addon creates those that are missing when a group uses them. You can edit them, or delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
@@ -181,7 +182,7 @@ While the addon is on, it uses these keys, except <kbd>Esc</kbd>, in place of an
 | 4th    | Scrolls and elixirs | Items that last for minutes      | Any free direction |
 | 5th    | Other items         | Any other consumable             | Any free direction |
 
-When its direction is taken, an item goes to any free one. When there are too few, mana potions come before healing potions, and drink before food. "Nothing" leaves a choice out, and a kind that is not chosen is not used.
+When its direction is taken, an item goes to any free one. When there are too few, mana potions come before healing potions, and drink before food. "None" leaves a choice out, and a kind that is not chosen is not used.
 
 Items are recognized by their English descriptions, so this source stays empty or incomplete in other languages.
 

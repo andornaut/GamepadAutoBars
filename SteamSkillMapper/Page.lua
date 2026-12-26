@@ -149,13 +149,14 @@ function ns.AddCheckbox(name, db, key, default, onChange, tooltip)
 	AddRow(checkbox, name, tooltip)
 end
 
--- By label, with the choices that turn something off last.
-local LAST = { NONE = true, MANUAL = true }
+-- By label, with None and Leave as it is last.
+local LAST = { NONE = 1, MANUAL = 2 }
 local function Sort(choices)
 	local sorted = { unpack(choices) }
 	table.sort(sorted, function(a, b)
-		if LAST[a[1]] ~= LAST[b[1]] then
-			return LAST[b[1]] == true
+		local lastA, lastB = LAST[a[1]] or 0, LAST[b[1]] or 0
+		if lastA ~= lastB then
+			return lastA < lastB
 		end
 		return a[2] < b[2]
 	end)
