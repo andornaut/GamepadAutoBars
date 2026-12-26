@@ -6,7 +6,7 @@ source "${checkout}/tests/container/stock"
 action=${1:-check}
 case "${action}" in check|lint|test) ;; *) exit 2 ;; esac
 stock_begin "${checkout}"
-lua_image=steam-skill-mapper-lua
+lua_image=steamskillmapper-lua
 docker build --quiet --tag "${lua_image}" "${checkout}/tests/container" >/dev/null
 if [[ ${action} != lint ]]; then
     stock_run "${lua_image}" -- lua5.1 tests/run.lua
