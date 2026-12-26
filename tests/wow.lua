@@ -20,6 +20,7 @@ local function Widget()
 	function widget.CreateFontString()
 		local text = Widget()
 		function text.SetText(self, value) rawset(self, "text", value) end
+		function text.GetStringHeight() return 12 end
 		table.insert(widget.regions, text)
 		return text
 	end

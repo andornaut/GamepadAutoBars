@@ -118,7 +118,7 @@ Items are recognized by their English descriptions, so this source stays empty o
 
 ## Steam Controller
 
-This part is optional and off by default. It needs a 2026 Steam Controller and Steam.
+This part is optional and off by default. It needs a 2026 Steam Controller and the WoW Forever layout in Steam. The addon cannot add the layout to Steam or check that it is in use, and without it these options do nothing.
 
 ### Set up the Steam layout
 
@@ -137,7 +137,7 @@ This part is optional and off by default. It needs a 2026 Steam Controller and S
    | From Steam, as a game that you added   | That game's controller settings. The layout is active only in WoW |
    | Outside Steam, such as from Battle.net | Settings, Controller, Desktop Layout                              |
 
-1. In WoW, enter `/gab` and tick "Use the Steam layout"
+1. In WoW, enter `/gab` and tick "Enable Steam layout"
 
 To check that it works, press <kbd>R4</kbd>: the map opens. If it does not, choose the layout in Steam again. When an update changes the layout file, copy it again and restart Steam.
 

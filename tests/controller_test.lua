@@ -18,7 +18,7 @@ function tests.the_checkbox_turns_everything_on_and_off()
 	local game = wow.new()
 	game.login()
 	assert(game.option("Hold View").enabled == false)
-	game.tick("Use the Steam layout", true)
+	game.tick("Enable Steam layout", true)
 	assert(game.option("Hold View").enabled == true)
 	for key, action in pairs({
 		["CTRL-F11"] = "TARGETMOUSEOVER",
@@ -31,7 +31,7 @@ function tests.the_checkbox_turns_everything_on_and_off()
 	}) do
 		assert(game.bindings[key] == action, key)
 	end
-	game.tick("Use the Steam layout", false)
+	game.tick("Enable Steam layout", false)
 	assert(next(game.bindings) == nil)
 end
 

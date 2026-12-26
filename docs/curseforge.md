@@ -27,7 +27,7 @@ This part is off until you set it up, because it needs a layout in Steam:
    - Linux Flatpak: `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/controller_base/templates/`
 3. Restart Steam
 4. Choose the "WoW Forever" template. If you start WoW from Steam, choose it in that game's controller settings. If you start WoW from Battle.net, choose it in Settings, Controller, Desktop Layout
-5. In WoW, enter `/gab` and tick "Use the Steam layout"
+5. In WoW, enter `/gab` and tick "Enable Steam layout"
 
 To check it, press R4: the map opens. If it does not, choose the template again.
 

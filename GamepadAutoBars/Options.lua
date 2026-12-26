@@ -1,6 +1,8 @@
 -- The options, opened with /gab or from WoW's addon menu. Loads last: the other files set the defaults it shows.
 local _, ns = ...
 local category
+local LAYOUT_URL = "https://github.com/andornaut/GamepadAutoBars/blob/main/GamepadAutoBars/SteamLayout/"
+	.. "controller_neptune_wow_forever.vdf"
 
 -- WoW's own log of what it blocks an addon from doing, in Logs/taint.log. WoW forgets this setting on /reload, and
 -- turning it on again empties the file, so only quitting keeps a record.
@@ -51,11 +53,19 @@ local function AddOptions()
 	AddPlaces("Pet commands", ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS)
 
 	ns.AddHeading("Steam Controller")
-	AddCheckbox("steam", "Use the Steam layout", function()
+	ns.AddText("These options need the WoW Forever layout in Steam. This addon cannot add it to Steam or check that "
+		.. "it is in use, and without it they do nothing.\n\n"
+		.. "1. Save the layout file in Steam's controller_base/templates folder\n"
+		.. "2. Restart Steam\n"
+		.. "3. Choose the \"WoW Forever\" template in Steam's controller settings\n"
+		.. "4. Tick \"Enable Steam layout\"")
+	ns.AddLink("Layout file", LAYOUT_URL, "Click the link, press Ctrl+C and paste it in a web browser. The same file is "
+		.. "in this addon's SteamLayout folder.")
+	AddCheckbox("steam", "Enable Steam layout", function()
 		ns.ApplyController()
 		ns.UpdateRows()
-	end, "For the 2026 Steam Controller. Tick this after you choose the WoW Forever layout in Steam. In gamepad mode, one "
-		.. "left click in the world then only selects, and dragging with the left button does not turn the camera.")
+	end, "Makes the pads and the buttons below work with the layout. In gamepad mode, one left click in the world then "
+		.. "only selects, and dragging with the left button does not turn the camera.")
 	for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
 		ns.AddDropdown(button.name, ns.CONTROLLER_ACTIONS, db, button.id, button.default, ns.ApplyController,
 			"Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.", function() return db.steam end)
