@@ -92,7 +92,7 @@ local function CreateOptions()
 		AddStepButton(group.name, ns.SOURCES, SteamSkillMapperDB.sources, group.id, group.default,
 			ns.ScheduleUpdate, "Rows with the same choice share it: the upper row takes the first four actions, the lower "
 			.. "row the next four. Class means totems, forms, stances or auras. Commands means targeting: your target's "
-			.. "target, the first other party member, focus, follow and yourself.")
+			.. "target, the first other party member, focus, yourself and follow.")
 	end
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
 		"Leaves out Cooking, Fishing and the like.")

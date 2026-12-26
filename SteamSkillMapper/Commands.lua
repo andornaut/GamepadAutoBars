@@ -9,10 +9,9 @@ local COMMANDS = {
 	-- WoW numbers the party without you.
 	{ name = "Party 1", icon = "INV_Misc_GroupLooking", text = "/target party1" },
 	{ name = "Focus", icon = "Ability_Hunter_MasterMarksman", text = "/focus" },
+	{ name = "Target Self", icon = "Spell_Holy_PowerWordShield", text = "/target player" },
 	-- Follows the player you have selected.
 	{ name = "Follow", icon = "Ability_Rogue_Sprint", text = "/follow" },
-	-- Not a default, because WoW's gamepad mode has a button for it.
-	{ name = "Target Self", icon = "Spell_Holy_PowerWordShield", text = "/target player" },
 }
 local PET_COMMANDS = {
 	{ name = "Pet Attack", icon = "Ability_GhoulFrenzy", text = "/petattack" },
