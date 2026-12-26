@@ -1,5 +1,5 @@
--- Shows the action bars behind the gamepad bars while WoW's gamepad bar editor is open. WoW hides its own then. The
--- pictures follow each change as it is made. Moving one moves the action on its bar. They cannot be used.
+-- Shows all action bars while WoW's gamepad bar editor is open. WoW hides its own then. The pictures follow each change
+-- as it is made. Moving one moves the action on its bar. They cannot be used.
 local _, ns = ...
 
 local ICON_SIZE, GAP, LABEL_WIDTH, PADDING = 32, 4, 140, 12
@@ -56,7 +56,7 @@ function ns.UpdatePictures()
 	if not GamepadActionBarEditFrame:IsShown() then
 		return
 	end
-	local bars = ns.GetFilledBars()
+	local bars = ns.GetBars()
 	for index, bar in ipairs(bars) do
 		rows[index] = rows[index] or CreateRow(index)
 		UpdateRow(rows[index], bar)

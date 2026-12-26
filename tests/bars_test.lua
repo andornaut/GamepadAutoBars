@@ -517,7 +517,7 @@ function tests.editor_reorders_the_bar_behind_class_abilities()
 	equal(group(game, "both", LETTERS), "71 72 32 31")
 end
 
--- Lists the pictures that are not dimmed, by bar.
+-- Lists the pictures that are not dimmed, by bar. Leaves out bars without any.
 local function pictures(game)
 	local rows = {}
 	for _, region in ipairs(game.editorBars.regions) do
@@ -527,7 +527,13 @@ local function pictures(game)
 			rows[#rows] = rows[#rows] .. " " .. region.texture
 		end
 	end
-	return table.concat(rows, ", ")
+	local bright = {}
+	for _, row in ipairs(rows) do
+		if row:sub(-1) ~= ":" then
+			table.insert(bright, row)
+		end
+	end
+	return table.concat(bright, ", ")
 end
 
 function tests.editor_pictures_follow_each_change()
@@ -549,11 +555,11 @@ function tests.editor_pictures_follow_each_change()
 		game.actions[slot] = nil
 		See()
 		equal(shown, "Action Bar 1: icon 2 icon 3 icon 4 icon 5 icon 6 icon 7 icon 8 icon 9, Action Bar 2: icon 61, "
-			.. "Action Bar 3: icon 71 icon 31, Action Bar 4:")
+			.. "Action Bar 3: icon 71 icon 31")
 		game.actions[wow.GAMEPAD_SLOT + LAYERS.LT + LEFT - 1] = { "spell", 1 }
 		See()
 		equal(shown, "Action Bar 1: icon 2 icon 3 icon 4 icon 5 icon 6 icon 7 icon 8 icon 9, "
-			.. "Action Bar 2: icon 61 icon 1, Action Bar 3: icon 71 icon 31, Action Bar 4:")
+			.. "Action Bar 2: icon 61 icon 1, Action Bar 3: icon 71 icon 31")
 	end)
 	equal(bar(game, BAR1, 9), "- 2 3 4 5 6 7 8 9")
 	game.edit(function() end)
@@ -568,11 +574,11 @@ function tests.editor_pictures_stay_when_a_change_will_be_undone()
 		local from, to = wow.GAMEPAD_SLOT + LAYERS.RT + A - 1, wow.GAMEPAD_SLOT + LAYERS.none + LEFT - 1
 		game.actions[from], game.actions[to] = nil, game.actions[from]
 		game.fire("ACTIONBAR_SLOT_CHANGED", to)
-		equal(pictures(game), "Action Bar 1: icon 11 icon 12, Action Bar 2:, Action Bar 3:, Action Bar 4:")
+		equal(pictures(game), "Action Bar 1: icon 11 icon 12")
 	end)
 end
 
-function tests.editor_shows_the_bars_behind_the_gamepad_bars()
+function tests.editor_shows_the_bar_of_the_form_last()
 	local game = wow.new()
 	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11, false, 12)
@@ -582,7 +588,27 @@ function tests.editor_shows_the_bars_behind_the_gamepad_bars()
 	game.login()
 	game.edit(function() end)
 	equal(pictures(game), "Action Bar 1: icon 11 icon 12, Action Bar 2: icon 1 icon 2 icon 3 icon 4 icon 5 "
-		.. "icon 6 icon 7 icon 8, Action Bar 3:, Action Bar 4:, Form or stance bar: icon 91")
+		.. "icon 6 icon 7 icon 8, Form or stance bar: icon 91")
+end
+
+function tests.actions_move_between_the_gamepad_and_a_bar_that_it_does_not_show()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	put(game, BAR6, 146)
+	game.login()
+	game.edit(function()
+		game.mayEditBars = true
+		game.GamepadAutoBarsPicture6_1:OnClick()
+		equal(game.cursor[2], 146)
+		game.GamepadAutoBarsPicture1_1:OnClick()
+		equal(game.cursor[2], 11)
+		game.GamepadAutoBarsPicture8_12:OnClick()
+		equal(game.cursor, nil)
+		equal(group(game, "RT", LETTERS), "146 12 - -")
+	end)
+	equal(bar(game, BAR1, 2), "146 12")
+	equal(bar(game, BAR6, 1), "-")
+	assert(game.actions[180][2] == 11)
 end
 
 function tests.moving_a_picture_moves_the_action_on_its_bar()
@@ -595,7 +621,7 @@ function tests.moving_a_picture_moves_the_action_on_its_bar()
 		local a, x = wow.GAMEPAD_SLOT + LAYERS.RT + A - 1, wow.GAMEPAD_SLOT + LAYERS.RT + X - 1
 		game.actions[a], game.actions[x] = game.actions[x], game.actions[a]
 		game.fire("ACTIONBAR_SLOT_CHANGED", a)
-		equal(pictures(game), "Action Bar 1: icon 12 icon 11 icon 13, Action Bar 2:, Action Bar 3:, Action Bar 4:")
+		equal(pictures(game), "Action Bar 1: icon 12 icon 11 icon 13")
 		local first, second, third = game.GamepadAutoBarsPicture1_1, game.GamepadAutoBarsPicture1_2,
 			game.GamepadAutoBarsPicture1_3
 		first:OnDragStart()
@@ -608,7 +634,7 @@ function tests.moving_a_picture_moves_the_action_on_its_bar()
 		equal(bar(game, BAR1, 3), "13 11 12")
 		equal(group(game, "RT", LETTERS), "13 11 12 -")
 		-- The picture is bright on its new button at once, without another change of an action bar.
-		equal(pictures(game), "Action Bar 1: icon 13 icon 11 icon 12, Action Bar 2:, Action Bar 3:, Action Bar 4:")
+		equal(pictures(game), "Action Bar 1: icon 13 icon 11 icon 12")
 		-- Nothing moves while the editor holds an action, or in combat.
 		game.editor.activeMode = "PLACE_OR_CLEAR_HELD_ACTION"
 		second:OnDragStart()

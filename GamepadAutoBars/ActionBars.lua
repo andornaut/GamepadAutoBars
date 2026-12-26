@@ -367,24 +367,30 @@ function ns.MoveAction(slot, from)
 	end
 end
 
--- Returns the bars behind the gamepad bars, by number and with the bar of the current form last. Each comes with what
--- it will hold once the changes made in the editor are applied.
-function ns.GetFilledBars()
-	local bars, seen = {}, {}
+-- Returns all normal bars by number, then the bar of the current form. Each comes with what it will hold once the
+-- changes made in the editor are applied. Returns nothing while the gamepad bars are not filled.
+function ns.GetBars()
+	local filled, bars = {}, {}
 	for _, fill in ipairs(lastFills or {}) do
-		local names, previews = {}, ns.PreviewEdits(fill)
-		for name in pairs(fill.bars) do
-			table.insert(names, name)
-		end
-		table.sort(names)
-		for _, name in ipairs(names) do
-			local bar = fill.bars[name]
-			if not seen[bar.first] then
-				seen[bar.first] = true
-				table.insert(bars, { name = bar.name, first = bar.first, preview = previews[bar] })
-			end
+		local previews = ns.PreviewEdits(fill)
+		for _, bar in pairs(fill.bars) do
+			filled[bar.first] = filled[bar.first] or { name = bar.name, first = bar.first, preview = previews[bar] }
 		end
 	end
+	if not lastFills or #lastFills == 0 then
+		return bars
+	end
+	for number = 1, 8 do
+		local first = BARS["BAR" .. number]
+		local bar = filled[first] or { name = "Action Bar " .. number, first = first, preview = {} }
+		filled[first] = nil
+		for slot = first, first + ns.BUTTONS_PER_BAR - 1 do
+			bar.preview[slot] = bar.preview[slot] or { from = slot }
+		end
+		table.insert(bars, bar)
+	end
+	local _, formBar = next(filled)
+	table.insert(bars, formBar)
 	return bars
 end
 
