@@ -165,6 +165,20 @@ function tests.trade_skills_put_actions_before_windows()
 	equal(group(game, "LT", LETTERS), "502 500 501 -")
 end
 
+function tests.trade_skills_that_wow_does_not_allow_now_come_last()
+	local game = wow.new()
+	withProfessions(game)
+	put(game, BAR1, 11)
+	game.unusable = { [502] = true, [500] = "power" }
+	game.login()
+	change(game, function() GamepadAutoBarsDB.sources.ltLetters = "TRADE" end)
+	equal(group(game, "LT", LETTERS), "500 501 502 -")
+	game.unusable = {}
+	game.fire("BAG_UPDATE_DELAYED") -- The fishing pole leaves the bag
+	game.runTimers()
+	equal(group(game, "LT", LETTERS), "502 500 501 -")
+end
+
 function tests.groups_can_use_other_bars_or_be_left_alone()
 	local game = wow.new()
 	put(game, BAR1, 11, 12, 13, 14, 15)

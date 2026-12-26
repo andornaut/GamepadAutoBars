@@ -43,7 +43,14 @@ local function AddProfession(index, groups, names)
 	end
 end
 
--- Returns what acts on the world first (Fishing), then profession windows, then their camping windows.
+-- Whether WoW allows the skill now: Fishing needs a fishing pole in hand. Having too little mana does not count.
+local function IsAvailable(action)
+	local isUsable, isShortOfPower = C_Spell.IsSpellUsable(action.id)
+	return isUsable or isShortOfPower
+end
+
+-- Returns what acts on the world first (Fishing), then profession windows, then their camping windows. What is not
+-- available now comes after all of these. Also returns the names of all.
 function ns.GetTradeSkills()
 	local groups, names = { {}, {}, {} }, {}
 	local professions = { GetProfessions() }
@@ -52,11 +59,14 @@ function ns.GetTradeSkills()
 			AddProfession(professions[index], groups, names)
 		end
 	end
-	local actions = {}
+	local actions, unavailable = {}, {}
 	for _, group in ipairs(groups) do
 		for _, action in ipairs(group) do
-			table.insert(actions, action)
+			table.insert(IsAvailable(action) and actions or unavailable, action)
 		end
+	end
+	for _, action in ipairs(unavailable) do
+		table.insert(actions, action)
 	end
 	return actions, names
 end

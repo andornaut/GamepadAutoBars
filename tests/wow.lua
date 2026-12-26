@@ -375,6 +375,8 @@ local function GetSpells(game)
 				end
 				return "Spell " .. id
 			end,
+			-- game.unusable[id] is "power" when only mana is missing.
+			IsSpellUsable = function(id) return not game.unusable[id], game.unusable[id] == "power" end,
 			GetSpellInfo = function(id) return { castTime = 0, maxRange = game.spells[id] and game.spells[id].range or 0 } end,
 		},
 		C_SpellBook = {
@@ -405,7 +407,7 @@ function wow.new()
 	local game = {
 		macros = { { name = "Heal" } }, class = "SHAMAN", fileIDs = {}, fileCount = 0,
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
-		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
+		spells = {}, unusable = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", InputDeviceInterfaceStyle = "1" },
 		level = 14, writes = 0, printed = {}, bindings = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,

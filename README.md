@@ -76,16 +76,16 @@ Open the options with `/gab` or from the addon menu by the minimap. They apply t
 
 ### Sources
 
-| Source            | Contents                                                                                                        |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| Action Bar 1 to 8 | The actions on that bar. A bar that WoW does not show works too                                                 |
-| Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left |
-| Trade skills      | Skills that act on the world, such as Fishing, then profession windows                                          |
-| Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                |
-| Commands          | Assist (your target's target), party 1 (the first other member), set focus, target yourself, follow target      |
-| Pet commands      | Attack, follow, passive, stay, defensive and assist. Only for hunters and warlocks                              |
-| None              | Empty buttons                                                                                                   |
-| Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
+| Source            | Contents                                                                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Action Bar 1 to 8 | The actions on that bar. A bar that WoW does not show works too                                                                                             |
+| Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left                                             |
+| Trade skills      | Skills that act on the world, such as Fishing, then profession windows. Skills you cannot use now come last, such as Fishing without a fishing pole in hand |
+| Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                                                            |
+| Commands          | Assist (your target's target), party 1 (the first other member), set focus, target yourself, follow target                                                  |
+| Pet commands      | Attack, follow, passive, stay, defensive and assist. Only for hunters and warlocks                                                                          |
+| None              | Empty buttons                                                                                                                                               |
+| Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                                                                          |
 
 Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Assist, Party 1, Focus and Self, and for pets Attack, Follow, Passive and Stay. Every character can set the pet commands, but only hunters and warlocks get them on their buttons. The addon creates those that are missing when a group uses them. You can edit them: the addon then leaves them alone, and otherwise keeps them up to date. You can delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
 
