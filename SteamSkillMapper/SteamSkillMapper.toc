@@ -2,7 +2,7 @@
 ## Title: Steam Skill Mapper
 ## Notes: Maps action bars, class abilities, trade skills and bag items to the gamepad, and sets the A, Y and back buttons. /ssm opens the options.
 ## Author: andornaut
-## Version: 1.0.0
+## Version: 0.0.1
 ## X-License: MIT
 ## X-Website: https://github.com/andornaut/steam-skill-mapper
 ## IconTexture: Interface\AddOns\SteamSkillMapper\Icon

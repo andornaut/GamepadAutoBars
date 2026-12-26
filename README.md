@@ -162,8 +162,8 @@ rsvg-convert -w 1024 media/icon.svg \
 Set `Version` in [SteamSkillMapper.toc](./SteamSkillMapper/SteamSkillMapper.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive and creates the GitHub Release.
 
 ```bash
-git tag -a v1.0.0 -m "Release v1.0.0"
-git push origin v1.0.0
+git tag -a v0.0.1 -m "Release v0.0.1"
+git push origin v0.0.1
 ```
 
 This addon is not affiliated with Blizzard Entertainment or Valve.
