@@ -5,13 +5,13 @@ local _, ns = ...
 -- The first four are the defaults for the top, right, bottom and left button. The pet icons are those of WoW's pet bar.
 local COMMANDS = {
 	-- Selects the target of your target.
-	{ name = "Assist", icon = "Ability_Hunter_Pet_Assist", text = "/assist" },
+	{ name = "Assist", icon = "Ability_Hunter_FocusedAim", text = "/assist" },
 	-- WoW numbers the party without you.
 	{ name = "Party 1", icon = "INV_Misc_GroupLooking", text = "/target party1" },
 	{ name = "Focus", icon = "Ability_Hunter_MasterMarksman", text = "/focus" },
 	{ name = "Self", icon = "INV_Misc_GroupLooking", text = "/target player" },
 	-- Follows the player you have selected.
-	{ name = "Follow", icon = "Ability_Rogue_Sprint", text = "/follow" },
+	{ name = "Follow", icon = "INV_Boots_Cloth_03", text = "/follow" },
 }
 local PET_COMMANDS = {
 	{ name = "Pet Attack", icon = "Ability_GhoulFrenzy", text = "/petattack" },
