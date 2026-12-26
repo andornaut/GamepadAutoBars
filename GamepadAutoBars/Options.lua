@@ -65,7 +65,8 @@ local function AddOptions()
 	end
 	ns.UpdateRows()
 
-	ns.AddResetButton("Puts back every option on this page, for all your characters.")
+	ns.AddButtons("Opens WoW's editor for the gamepad bars. Only in gamepad mode, and not in combat.",
+		"Puts back every option on this page, for all your characters.")
 
 	category = Settings.RegisterCanvasLayoutCategory(ns.page, "Gamepad Auto Bars")
 	Settings.RegisterAddOnCategory(category)

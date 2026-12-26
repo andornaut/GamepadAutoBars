@@ -3,8 +3,10 @@
 local _, ns = ...
 
 local LABEL_X, CONTROL_X, CONTROL_WIDTH = 37, 270, 230
+local EDIT_WIDTH = CONTROL_X - LABEL_X - 20
 local ROW_HEIGHT, HEADING_HEIGHT, LINE_HEIGHT = 30, 45, 30
 local LIST_ROW_HEIGHT, LIST_PADDING = 22, 8
+local EDIT_TEXT = "Edit the gamepad bars"
 local RESET_TEXT, CONFIRM_TEXT = "Reset to defaults", "Press again to reset"
 
 local page = CreateFrame("Frame")
@@ -237,14 +239,45 @@ local function ResetAll()
 	end
 end
 
--- Below a line, because it belongs to no section. The first press asks for a second one, because WoW's own confirmation
--- switches the gamepad bindings.
-function ns.AddResetButton(tooltip)
-	local line = content:CreateTexture(nil, "ARTWORK")
-	line:SetAtlas("Options_HorizontalDivider", true)
-	line:SetPoint("TOPLEFT", 7, -height - LINE_HEIGHT / 2)
-	line:SetWidth(CONTROL_X + CONTROL_WIDTH - 7)
-	height = height + LINE_HEIGHT
+-- Opens WoW's gamepad bar editor. WoW would block the editor's actions if the addon's own code opened it, so the button
+-- is one of WoW's secure ones. Those also protect the window they are in, so it leaves the page during combat.
+local function AddEditButton(tooltip)
+	local button = CreateFrame("Button", nil, content, "SecureActionButtonTemplate, UIPanelButtonTemplate")
+	button:SetSize(EDIT_WIDTH, 25)
+	button:SetText(EDIT_TEXT)
+	button:SetAttribute("type", "click")
+	button:SetAttribute("clickbutton", GamepadActionBarEditFrameEnterEditMode)
+	button:SetAttribute("useOnKeyDown", false)
+	button:RegisterForClicks("AnyUp")
+	button:SetEnabled(ns.IsGamepadMode()) -- WoW reloads the interface when the mode changes
+	button:SetMotionScriptsWhileDisabled(true)
+	button:SetScript("PreClick", function() HideUIPanel(SettingsPanel) end)
+	button.title, button.tooltip = EDIT_TEXT, tooltip
+	button:SetScript("OnEnter", ShowTooltip)
+	button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	table.insert(controls, button)
+	local top = -height - ROW_HEIGHT / 2
+	local function Attach()
+		button:SetParent(content)
+		button:SetPoint("LEFT", content, "TOPLEFT", LABEL_X, top)
+		button:Show()
+	end
+	Attach()
+	button:RegisterEvent("PLAYER_REGEN_DISABLED")
+	button:RegisterEvent("PLAYER_REGEN_ENABLED")
+	button:SetScript("OnEvent", function(_, event)
+		if event == "PLAYER_REGEN_ENABLED" then
+			Attach()
+		elseif not InCombatLockdown() then
+			button:Hide()
+			button:ClearAllPoints()
+			button:SetParent(UIParent)
+		end
+	end)
+end
+
+-- The first press asks for a second one, because WoW's own confirmation switches the gamepad bindings.
+local function AddResetButton(tooltip)
 	local button = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
 	button:SetSize(CONTROL_WIDTH, 25)
 	button:SetText(RESET_TEXT)
@@ -262,6 +295,17 @@ function ns.AddResetButton(tooltip)
 		self:SetText(RESET_TEXT)
 		GameTooltip:Hide()
 	end)
+end
+
+-- Below a line, because these belong to no section.
+function ns.AddButtons(editTooltip, resetTooltip)
+	local line = content:CreateTexture(nil, "ARTWORK")
+	line:SetAtlas("Options_HorizontalDivider", true)
+	line:SetPoint("TOPLEFT", 7, -height - LINE_HEIGHT / 2)
+	line:SetWidth(CONTROL_X + CONTROL_WIDTH - 7)
+	height = height + LINE_HEIGHT
+	AddEditButton(editTooltip)
+	AddResetButton(resetTooltip)
 end
 
 -- WoW calls this when it resets all of its options.

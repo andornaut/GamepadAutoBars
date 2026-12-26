@@ -29,6 +29,8 @@ local function Widget()
 	function widget.SetEnabled(self, value) rawset(self, "enabled", value) end
 	function widget.SetChecked(self, value) rawset(self, "checked", value) end
 	function widget.GetChecked(self) return rawget(self, "checked") end
+	function widget.SetAttribute(self, name, value) rawset(self, "attribute-" .. name, value) end
+	function widget.SetParent(self, value) rawset(self, "parent", value) end
 	function widget.IsShown(self) return rawget(self, "shown") or false end
 	function widget.IsVisible(self)
 		local parent = rawget(self, "parent")
@@ -176,6 +178,8 @@ local function GetInterface(game, frames, timers, editor)
 		UnitLevel = function() return game.level end,
 		UIParent = Widget(),
 		GamepadActionBarEditFrame = editor,
+		GamepadActionBarEditFrameEnterEditMode = Widget(),
+		HideUIPanel = noop,
 		SlashCmdList = {},
 		NUM_BAG_SLOTS = 0,
 		Enum = {

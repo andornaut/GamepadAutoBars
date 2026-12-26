@@ -146,6 +146,22 @@ function tests.wows_reset_of_all_options_resets_ours()
 	AssertDefaults(game, texts)
 end
 
+function tests.the_edit_button_opens_wows_editor_outside_combat()
+	for style, isEnabled in pairs({ ["1"] = true, ["0"] = false }) do
+		local game = wow.new()
+		game.cvars.InputDeviceInterfaceStyle = style
+		game.login()
+		local button = game.option("Edit the gamepad bars")
+		assert(button["attribute-clickbutton"] == GamepadActionBarEditFrameEnterEditMode)
+		assert(button.enabled == isEnabled, style)
+		local page = button.parent
+		game.fire("PLAYER_REGEN_DISABLED")
+		assert(button.parent ~= page and not button:IsShown(), "the page is protected in combat")
+		game.fire("PLAYER_REGEN_ENABLED")
+		assert(button.parent == page and button:IsShown())
+	end
+end
+
 function tests.every_dropdown_offers_its_default()
 	local game = wow.new()
 	game.login()

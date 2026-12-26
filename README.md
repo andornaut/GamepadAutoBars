@@ -70,7 +70,7 @@ Only groups that show an action bar keep changes. Moving an action from a bar to
 
 ## Configuration
 
-Open the options with `/gab` or from the addon menu by the minimap. They apply to every character on the account. "Reset to defaults" at the bottom resets everything on the page.
+Open the options with `/gab` or from the addon menu by the minimap. They apply to every character on the account. At the bottom, "Edit the gamepad bars" opens WoW's gamepad bar editor, and "Reset to defaults" resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
@@ -87,18 +87,18 @@ Open the options with `/gab` or from the addon menu by the minimap. They apply t
 | None              | Empty buttons                                                                                                                                               |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                                                                          |
 
-| Command        | Effect                                                   |
-| -------------- | -------------------------------------------------------- |
-| Assist         | Selects your target's target                             |
-| Attack         | Starts auto-attack                                       |
-| Follow         | Follows the player you have selected                     |
-| Last Target    | Selects what you had selected before                     |
-| Next Enemy     | Selects the next enemy                                   |
-| Party 1 to 4   | Selects that member of the party. WoW does not count you |
-| Previous Enemy | Selects the previous enemy                               |
-| Self           | Selects yourself                                         |
-| Set Focus      | Makes your target your focus                             |
-| To Focus       | Selects your focus                                       |
+| Command        | Effect                                                          |
+| -------------- | --------------------------------------------------------------- |
+| Assist         | Selects your target's target                                    |
+| Attack         | Attacks your target. Pressing it again does not stop the attack |
+| Follow         | Follows the player you have selected                            |
+| Last Target    | Selects what you had selected before                            |
+| Next Enemy     | Selects the next enemy                                          |
+| Party 1 to 4   | Selects that member of the party. WoW does not count you        |
+| Previous Enemy | Selects the previous enemy                                      |
+| Self           | Selects yourself                                                |
+| Set Focus      | Makes your target your focus                                    |
+| To Focus       | Selects your focus                                              |
 
 Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Assist, Party 1, Set Focus and Self, and for pets Attack, Follow, Passive and Stay. Every character can set the pet commands, but only hunters and warlocks get them on their buttons. The addon creates those that are missing when a group uses them. You can edit them: the addon then leaves them alone, and otherwise keeps them up to date. You can delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
 
