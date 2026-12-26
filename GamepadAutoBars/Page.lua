@@ -17,7 +17,7 @@ local content = CreateFrame("Frame", nil, scroll)
 content:SetSize(CONTROL_X + CONTROL_WIDTH + 20, 1)
 scroll:SetScrollChild(content)
 
-local controls, items, links = {}, {}, {}
+local controls, items = {}, {}
 local section, height = nil, 0
 
 -- WoW lets addons direct its gamepad cursor through SmartNavigation, but not in combat.
@@ -158,30 +158,6 @@ function ns.AddText(text)
 	height = height + paragraph:GetStringHeight() + 10
 end
 
--- WoW does not let addons open a link, so this is a box to copy it from.
-function ns.AddLink(name, url, tooltip)
-	local box = CreateFrame("EditBox", nil, content, "InputBoxTemplate")
-	box:SetSize(CONTROL_WIDTH - 8, 25)
-	box:SetAutoFocus(false)
-	local function Restore(self)
-		self:SetText(url)
-		self:SetCursorPosition(0)
-	end
-	Restore(box)
-	box:SetScript("OnTextChanged", function(self, isTyped)
-		if isTyped then
-			Restore(self)
-			self:HighlightText()
-		end
-	end)
-	box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
-	box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
-	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-	AddRow(box, name, tooltip)
-	table.remove(controls) -- Copying needs a keyboard, so the gamepad cursor skips the box.
-	table.insert(links, box)
-end
-
 function ns.AddCheckbox(name, db, key, default, onChange, tooltip)
 	local checkbox = CreateFrame("CheckButton", nil, content, "SettingsCheckboxTemplate")
 	checkbox.onChange = onChange
@@ -289,9 +265,6 @@ page:SetScript("OnShow", function()
 	if not isAnchored then
 		isAnchored = true
 		SmartNavigation_MarkFrameIgnored(scroll.ScrollBar)
-		for _, link in ipairs(links) do
-			SmartNavigation_MarkFrameIgnored(link)
-		end
 		for _, group in ipairs({ controls, items }) do
 			for _, control in ipairs(group) do
 				AnchorCursor(control)
