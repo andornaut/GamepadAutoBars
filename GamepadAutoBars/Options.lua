@@ -22,16 +22,16 @@ local function AddOptions()
 	AddCheckbox("fill", "Fill the gamepad bars", ns.ScheduleUpdate,
 		"Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in WoW's "
 		.. "gamepad bar editor, it moves on the action bar too. Untick to put back what the gamepad bars held before.")
+	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
+		"Leaves out Cooking, Fishing and the like.")
+	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
+		"Leaves out potions, food and other items.")
 	for _, group in ipairs(ns.GROUPS) do
 		ns.AddDropdown(group.name, ns.SOURCES, db.sources, group.id, group.default, ns.ScheduleUpdate,
 			"Rows with the same choice share it: the upper row takes the first four actions, the lower row the next four. "
 			.. "Class means totems, forms, stances or auras. Commands means targeting: your target's target, the first "
 			.. "other party member, focus, yourself and follow.")
 	end
-	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
-		"Leaves out Cooking, Fishing and the like.")
-	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
-		"Leaves out potions, food and other items.")
 
 	ns.AddHeading("Consumables")
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
