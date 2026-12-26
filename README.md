@@ -208,11 +208,13 @@ rsvg-convert -w 1024 media/icon.svg \
 
 ### Releasing
 
-Set `Version` in [SteamSkillMapper.toc](./SteamSkillMapper/SteamSkillMapper.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive and creates the GitHub Release.
+Set `Version` in [SteamSkillMapper.toc](./SteamSkillMapper/SteamSkillMapper.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive, creates the GitHub Release and uploads the same archive to CurseForge.
 
 ```bash
 git tag -a v0.0.1 -m "Release v0.0.1"
 git push origin v0.0.1
 ```
+
+The upload needs the repository variable `CURSEFORGE_PROJECT_ID` and the secret `CURSEFORGE_TOKEN`, and is skipped without the variable. The project's page on CurseForge has the text of [docs/curseforge.md](./docs/curseforge.md) without its title: paste it there after changing it. Say in the release notes when the Steam layout changed, because players copy it themselves.
 
 This addon is not affiliated with Blizzard Entertainment or Valve.
