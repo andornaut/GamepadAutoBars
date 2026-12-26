@@ -1,6 +1,6 @@
 # Steam Skill Mapper
 
-[![Test](https://github.com/andornaut/steam-skill-mapper/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/andornaut/steam-skill-mapper/actions/workflows/test.yml)
+[![Test](https://github.com/andornaut/SteamSkillMapper/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/andornaut/SteamSkillMapper/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
 
 Steam Skill Mapper is a World of Warcraft Forever addon and Steam Input layout that fill WoW's gamepad bars automatically and add the pads and back buttons of the 2026 Steam Controller
@@ -26,8 +26,8 @@ Requires World of Warcraft Forever, a 2026 Steam Controller and Steam. Both part
 Copy the [`SteamSkillMapper`](./SteamSkillMapper) folder into WoW's `AddOns` folder:
 
 ```bash
-git clone https://github.com/andornaut/steam-skill-mapper.git
-cp -r steam-skill-mapper/SteamSkillMapper "/path/to/World of Warcraft/_forever_/Interface/AddOns/"
+git clone https://github.com/andornaut/SteamSkillMapper.git
+cp -r SteamSkillMapper/SteamSkillMapper "/path/to/World of Warcraft/_forever_/Interface/AddOns/"
 ```
 
 Restart WoW, then turn on Gamepad (Alpha) mode in its options.

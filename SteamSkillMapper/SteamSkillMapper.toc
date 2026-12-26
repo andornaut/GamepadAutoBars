@@ -4,7 +4,7 @@
 ## Author: andornaut
 ## Version: 0.0.1
 ## X-License: MIT
-## X-Website: https://github.com/andornaut/steam-skill-mapper
+## X-Website: https://github.com/andornaut/SteamSkillMapper
 ## IconTexture: Interface\AddOns\SteamSkillMapper\Icon
 ## AddonCompartmentFunc: SteamSkillMapper_OpenOptions
 ## SavedVariables: SteamSkillMapperDB
