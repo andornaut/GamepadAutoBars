@@ -54,7 +54,7 @@ local function FindBest()
 	return best
 end
 
--- Returns the actions for D-pad up, right, down and left. Health goes up and down, and mana right and left.
+-- Returns the actions for D-pad up, right, down and left. Health goes left, then up, and mana right, then down.
 function ns.GetConsumables()
 	local best = FindBest()
 	if not best then
@@ -72,8 +72,8 @@ function ns.GetConsumables()
 			end
 		end
 	end
-	Fill({ 1, 3 }, { "healthPotion", "healthstone", "bandage", "food" })
-	Fill({ 2, 4 }, { "manaPotion", "drink" })
+	Fill({ 4, 1 }, { "healthPotion", "healthstone", "bandage", "food" })
+	Fill({ 2, 3 }, { "manaPotion", "drink" })
 	Fill({ 1, 2, 3, 4 }, { "healthstone", "bandage", "food", "drink" })
 	return actions
 end

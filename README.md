@@ -132,8 +132,8 @@ The D-pad takes items in this order. A direction left empty takes any remaining 
 
 | D-pad            | First available of                         |
 | ---------------- | ------------------------------------------ |
-| Up, then down    | Healing potion, healthstone, bandage, food |
-| Right, then left | Mana potion, drink                         |
+| Left, then up    | Healing potion, healthstone, bandage, food |
+| Right, then down | Mana potion, drink                         |
 
 Items are recognized by their English descriptions, so this source stays empty or incomplete in other languages.
 

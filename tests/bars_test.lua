@@ -212,9 +212,9 @@ local function consumables(level, ...)
 end
 
 function tests.dpad_holds_the_best_usable_consumables()
-	equal(consumables(14, 118, 929, 5512, 1251, 2455, 159, 9), "929 2455 5512 159")
-	equal(consumables(5, 118, 929), "118 - - -")
-	equal(consumables(60, 118, 3928, 1251, 5512, 4540), "3928 1251 5512 4540")
+	equal(consumables(14, 118, 929, 5512, 1251, 2455, 159, 9), "5512 2455 159 929")
+	equal(consumables(5, 118, 929), "- - - 118")
+	equal(consumables(60, 118, 3928, 1251, 5512, 4540), "5512 1251 4540 3928")
 	equal(consumables(14), "- - - -")
 end
 
