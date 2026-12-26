@@ -1,9 +1,9 @@
 {
   "projects": {
-    "steamskillmapper": {
+    "gamepadautobars": {
       "path": ".",
-      "name": "SteamSkillMapper",
-      "short": "steamski"
+      "name": "GamepadAutoBars",
+      "short": "autobars"
     }
   },
   "schema": 4,
