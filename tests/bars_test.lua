@@ -294,6 +294,26 @@ function tests.editor_reorders_the_bar_behind_class_abilities()
 	equal(group(game, "both", LETTERS), "71 72 32 31")
 end
 
+function tests.editor_shows_the_bars_behind_the_gamepad_bars()
+	local game = wow.new()
+	put(game, BAR1, 11, false, 12)
+	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+	game.stanceBar = 7
+	put(game, 73, 91)
+	game.login()
+	game.edit(function() end)
+	local rows = {}
+	for _, region in ipairs(game.editorBars.regions) do
+		if rawget(region, "text") then
+			table.insert(rows, region.text .. ":")
+		elseif region.alpha == 1 then
+			rows[#rows] = rows[#rows] .. " " .. region.texture
+		end
+	end
+	equal(table.concat(rows, ", "), "Action Bar 1: icon 11 icon 12, Action Bar 2: icon 1 icon 2 icon 3 icon 4 icon 5 "
+		.. "icon 6 icon 7 icon 8, Action Bar 3:, Action Bar 4:, Form bar: icon 91")
+end
+
 function tests.changes_without_the_editor_never_reach_the_normal_bars()
 	local game = wow.new()
 	put(game, BAR1, 11, 12)

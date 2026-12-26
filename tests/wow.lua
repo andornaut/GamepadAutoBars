@@ -6,10 +6,23 @@ local function noop() end
 
 -- An object that accepts any method call.
 local function Widget()
-	local widget = {}
+	local widget = { regions = {} }
 	function widget.SetScript(self, name, handler) rawset(self, name, handler) end
 	function widget.GetScript(self, name) return rawget(self, name) end
-	function widget.CreateTexture() return Widget() end
+	function widget.CreateTexture()
+		local texture = Widget()
+		function texture.SetTexture(self, value) rawset(self, "texture", value) end
+		function texture.SetAlpha(self, value) rawset(self, "alpha", value) end
+		function texture.SetShown(self, value) rawset(self, "shown", value) end
+		table.insert(widget.regions, texture)
+		return texture
+	end
+	function widget.CreateFontString()
+		local text = Widget()
+		function text.SetText(self, value) rawset(self, "text", value) end
+		table.insert(widget.regions, text)
+		return text
+	end
 	function widget.GetWidth() return 140 end
 	function widget.HookScript(self, name, handler) rawset(self, name, handler) end
 	function widget.IsShown(self) return rawget(self, "shown") or false end
@@ -47,7 +60,7 @@ function wow.new()
 	-- Logs in and lets the addon settle.
 	function game.login()
 		local ns = {}
-		for _, file in ipairs({ "Consumables", "Skills", "ActionBars", "Edits", "Buttons", "Options" }) do
+		for _, file in ipairs({ "Consumables", "Skills", "ActionBars", "Edits", "EditorBars", "Buttons", "Options" }) do
 			assert(loadfile("SteamSkillMapper/" .. file .. ".lua"))("SteamSkillMapper", ns)
 		end
 		game.fire("PLAYER_LOGIN")
@@ -74,6 +87,7 @@ function wow.new()
 	local editor = Widget()
 	function game.edit(change)
 		editor.shown = true
+		editor.OnShow(editor)
 		change()
 		game.fire("BAG_UPDATE_DELAYED")
 		game.runTimers()
@@ -97,8 +111,11 @@ function wow.new()
 
 	local globals = {
 		print = function(text) table.insert(game.printed, text) end,
-		CreateFrame = function(_, name)
+		CreateFrame = function(_, name, parent)
 			local frame = Widget()
+			if parent == editor then
+				game.editorBars = frame
+			end
 			frame.events = {}
 			frame.RegisterEvent = function(_, event) frame.events[event] = true end
 			frame.GetName = function() return name end
@@ -119,6 +136,7 @@ function wow.new()
 		UnitLevel = function() return game.level end,
 		UnitExists = function() return false end,
 		Minimap = Widget(),
+		UIParent = Widget(),
 		GamepadActionBarEditFrame = editor,
 		SlashCmdList = {},
 		NUM_BAG_SLOTS = 0,
@@ -203,6 +221,7 @@ function wow.new()
 		},
 
 		C_ActionBar = {
+			GetActionTexture = function(slot) return game.actions[slot] and "icon " .. game.actions[slot][2] end,
 			HasBonusActionBar = function() return game.stanceBar ~= nil end,
 			GetBonusBarIndex = function() return game.stanceBar end,
 		},

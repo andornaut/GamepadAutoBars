@@ -4,7 +4,7 @@ local _, ns = ...
 -- Positions on a gamepad bar: 1 to 4 are D-pad left, up, right, down, and 5 to 8 are X, Y, B, A.
 local LETTERS = { 8, 5, 6, 7 } -- A, X, Y, B
 local DPAD = { 2, 3, 4, 1 } -- up, right, down, left
-local BUTTONS_PER_BAR = 12
+ns.BUTTONS_PER_BAR = 12
 -- First action slot of each normal bar. Bars that WoW does not show work too.
 local BARS = { BAR1 = 1, BAR2 = 61, BAR3 = 49, BAR4 = 25, BAR5 = 37, BAR6 = 145, BAR7 = 157, BAR8 = 169 }
 
@@ -129,7 +129,7 @@ end
 -- Skips empty buttons: a button's place on the keyboard means nothing on a gamepad.
 local function ReadBar(first, tradeNames)
 	local db, actions, before = SteamSkillMapperCharDB, {}, {}
-	for slot = first, first + BUTTONS_PER_BAR - 1 do
+	for slot = first, first + ns.BUTTONS_PER_BAR - 1 do
 		local action = Read(slot)
 		before[slot] = action
 		local isTrade = action.kind == "spell" and tradeNames[C_Spell.GetSpellName(action.id)]
@@ -159,9 +159,13 @@ local function CreateReader(firstOfBar1)
 			elseif source == "CONSUMABLES" then
 				lists.CONSUMABLES = ns.GetConsumables()
 			else
+				local first = source == "BAR1" and firstOfBar1 or BARS[source]
 				local before
-				lists[source], before = ReadBar(source == "BAR1" and firstOfBar1 or BARS[source], tradeNames)
-				fill.bars[source] = { name = "Action Bar " .. source:sub(4), actions = lists[source], before = before }
+				lists[source], before = ReadBar(first, tradeNames)
+				fill.bars[source] = {
+					name = first == BARS[source] and "Action Bar " .. source:sub(4) or "Form bar",
+					first = first, actions = lists[source], before = before,
+				}
 			end
 			if not lists[source] then
 				return nil
@@ -216,7 +220,7 @@ end
 
 local function HasActions()
 	for _, first in pairs(BARS) do
-		for slot = first, first + BUTTONS_PER_BAR - 1 do
+		for slot = first, first + ns.BUTTONS_PER_BAR - 1 do
 			if GetActionInfo(slot) then
 				return true
 			end
@@ -278,9 +282,29 @@ local function Sync()
 	local stance = C_ActionBar.HasBonusActionBar()
 		and C_GamepadUI.GetFirstGamepadActionBarStorageSlotIndexForActiveStance()
 	if stance then
-		Fill((C_ActionBar.GetBonusBarIndex() - 1) * BUTTONS_PER_BAR + 1, function(group) return group.isStanceBar end,
+		Fill((C_ActionBar.GetBonusBarIndex() - 1) * ns.BUTTONS_PER_BAR + 1, function(group) return group.isStanceBar end,
 			function(_, position) return stance + position - 1 end)
 	end
+end
+
+-- Returns the bars behind the gamepad bars, by number and with the bar of the current form last.
+function ns.GetFilledBars()
+	local bars, seen = {}, {}
+	for _, fill in ipairs(lastFills or {}) do
+		local names = {}
+		for name in pairs(fill.bars) do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		for _, name in ipairs(names) do
+			local bar = fill.bars[name]
+			if not seen[bar.first] then
+				seen[bar.first] = true
+				table.insert(bars, bar)
+			end
+		end
+	end
+	return bars
 end
 
 function ns.ScheduleSync()

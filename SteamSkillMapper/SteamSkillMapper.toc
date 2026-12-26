@@ -13,5 +13,6 @@ Consumables.lua
 Skills.lua
 ActionBars.lua
 Edits.lua
+EditorBars.lua
 Buttons.lua
 Options.lua

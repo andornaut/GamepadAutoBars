@@ -82,7 +82,7 @@ Groups with the same source share it: the first group takes four actions, and th
 
 ### Gamepad bar editor
 
-When you close WoW's gamepad bar editor, the action bars behind the gamepad bars take the same order:
+While WoW's gamepad bar editor is open, the top of the screen shows the action bars behind the gamepad bars. Actions that no gamepad button shows are dimmed. When you close the editor, those bars take the order of the gamepad bars:
 
 - An action moved to an empty button goes next to the others, and the gap that it left closes
 - An action moved to another group moves to that group's action bar
