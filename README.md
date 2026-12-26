@@ -111,7 +111,7 @@ Only groups that show an action bar keep changes. Moving an action from a bar to
 
 ### Gamepad mode
 
-Holding <kbd>View</kbd> switches between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
+Holding <kbd>View</kbd> switches between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
 
 ## Configuration
 
