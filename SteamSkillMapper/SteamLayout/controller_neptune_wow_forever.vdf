@@ -321,6 +321,7 @@
 						}
 						"settings"
 						{
+							"haptic_intensity"		"0"
 							"interruptable"		"0"
 						}
 					}
@@ -332,7 +333,7 @@
 						}
 						"settings"
 						{
-							"haptic_intensity"		"1"
+							"haptic_intensity"		"0"
 						}
 					}
 					"Double_Press"
@@ -344,7 +345,7 @@
 						"settings"
 						{
 							"double_tap_time"		"250"
-							"haptic_intensity"		"1"
+							"haptic_intensity"		"0"
 						}
 					}
 				}
@@ -359,6 +360,10 @@
 						{
 							"binding"		"mouse_button LEFT"
 						}
+						"settings"
+						{
+							"haptic_intensity"		"0"
+						}
 					}
 					"Double_Press"
 					{
@@ -368,6 +373,7 @@
 						}
 						"settings"
 						{
+							"haptic_intensity"		"0"
 							"double_tap_time"		"250"
 						}
 					}
@@ -379,6 +385,7 @@
 						}
 						"settings"
 						{
+							"haptic_intensity"		"0"
 							"long_press_time"		"200"
 						}
 					}
@@ -387,7 +394,7 @@
 		}
 		"settings"
 		{
-			"haptic_intensity"		"1"
+			"haptic_intensity"		"0"
 		}
 	}
 	"group"
@@ -406,6 +413,10 @@
 						{
 							"binding"		"mouse_wheel SCROLL_DOWN"
 						}
+						"settings"
+						{
+							"haptic_intensity"		"0"
+						}
 					}
 				}
 			}
@@ -419,6 +430,10 @@
 						{
 							"binding"		"mouse_wheel SCROLL_UP"
 						}
+						"settings"
+						{
+							"haptic_intensity"		"0"
+						}
 					}
 				}
 			}
@@ -426,7 +441,7 @@
 		"settings"
 		{
 			"scroll_type"		"2"
-			"haptic_intensity"		"1"
+			"haptic_intensity"		"0"
 		}
 	}
 	"group"
@@ -459,6 +474,19 @@
 							"binding"		"xinput_button select"
 						}
 					}
+					"Long_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_CONTROL"
+							"binding"		"key_press LEFT_SHIFT"
+							"binding"		"key_press F12"
+						}
+						"settings"
+						{
+							"long_press_time"		"500"
+						}
+					}
 				}
 			}
 			"left_bumper"
@@ -489,21 +517,7 @@
 					}
 				}
 			}
-			"button_capture"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"key_press LEFT_CONTROL"
-							"binding"		"key_press LEFT_SHIFT"
-							"binding"		"key_press F12"
-						}
-					}
-				}
-			}
+
 			"button_back_left_upper"
 			{
 				"activators"

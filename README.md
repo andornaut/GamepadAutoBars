@@ -79,7 +79,7 @@ Replace both the addon folder and the layout file, then restart WoW and Steam.
 | <kbd>R4</kbd>                       | Map                                                  |
 | <kbd>L5</kbd>                       | [Travel](#buttons)                                   |
 | <kbd>R5</kbd>                       | Bags                                                 |
-| <kbd>...</kbd>                      | Switch [gamepad mode](#gamepad-mode) on or off       |
+| Hold <kbd>View</kbd>                | Switch [gamepad mode](#gamepad-mode) on or off       |
 | D-pad, <kbd>LT</kbd>, <kbd>RT</kbd> | [Gamepad bars](#gamepad-bars)                        |
 | Sticks, menu buttons                | WoW's own                                            |
 
@@ -111,7 +111,7 @@ Only groups that show an action bar keep changes. Moving an action from a bar to
 
 ### Gamepad mode
 
-<kbd>...</kbd> switches between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
+Holding <kbd>View</kbd> switches between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
 
 ## Configuration
 
@@ -143,7 +143,7 @@ Travel is a random favorite mount if you can ride one, else Travel Form or Ghost
 
 - The bars and buttons cannot change in combat. Changes apply when it ends
 - The addon turns off WoW's "Interact on Left Click" once per account, and again after you reset WoW's Controls options to their defaults. With it on, a single click also uses the target
-- Haptics, sensitivity and tap timing are set in Steam
+- The layout turns pad haptics off. Haptics, sensitivity and tap timing are set in Steam
 - WoW blocks addons from making <kbd>Y</kbd> jump, so the layout sends a key along with <kbd>A</kbd> and <kbd>Y</kbd>. In WoW's menus those keys still act, so <kbd>Y</kbd> can also make you jump
 
 ### Keys sent by the layout
@@ -155,7 +155,7 @@ Travel is a random favorite mount if you can ride one, else Travel Form or Ghost
 | <kbd>Y</kbd> without a trigger or bumper    | <kbd>Y</kbd> and <kbd>Numpad \*</kbd>                                                            |
 | <kbd>L4</kbd>                               | <kbd>Esc</kbd>                                                                                   |
 | <kbd>R4</kbd>, <kbd>L5</kbd>, <kbd>R5</kbd> | <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F11</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd> |
-| <kbd>...</kbd>                              | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>                                                  |
+| Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>                                                  |
 
 While the addon is on, it uses these keys, except <kbd>Esc</kbd>, in place of anything you bound to them.
 

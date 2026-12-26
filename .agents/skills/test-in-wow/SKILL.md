@@ -32,7 +32,7 @@ Run `make check` first. The Lua tests use a stand-in for WoW's API, so they cann
 1. After changing Lua, run `install`, then `chat /reload` and wait about 20 seconds
 1. After adding a file or changing the `.toc`, run `quit`, `install`, `launch`, then `play`. Take a screenshot of Battle.net first to find Play
 1. Take a screenshot to find positions, since they depend on the resolution and UI scale
-1. Send the layout's keys to test buttons without a controller: `ctrl+F11` right pad, `bracketleft` A, `KP_Multiply` Y, `ctrl+F12` R4, `shift+F11` L5, `shift+F12` R5, `ctrl+shift+F12` the `...` button
+1. Send the layout's keys to test buttons without a controller: `ctrl+F11` right pad, `bracketleft` A, `KP_Multiply` Y, `ctrl+F12` R4, `shift+F11` L5, `shift+F12` R5, `ctrl+shift+F12` holding View
 1. Point at the player's own portrait to test selecting. Press Escape first, so nothing is selected
 
 Look for the popup "has been blocked from an action only available to the Blizzard UI" and for "Interface action failed because of an AddOn" in chat. Either means that the addon tainted a protected action. The popup's first button disables the addon, so press Ignore or enter `/reload`.
