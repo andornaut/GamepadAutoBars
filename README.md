@@ -154,7 +154,7 @@ The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 128 x 128
 
 ```bash
 rsvg-convert -w 1024 media/icon.svg \
-  | convert - -resize 128x128 -unsharp 0x0.6 -alpha set -depth 8 -compress none SteamSkillMapper/Icon.tga
+  | convert - -resize 128x128 -unsharp 0x0.6 -alpha set -orient TopLeft -depth 8 -compress none SteamSkillMapper/Icon.tga
 ```
 
 ### Releasing
