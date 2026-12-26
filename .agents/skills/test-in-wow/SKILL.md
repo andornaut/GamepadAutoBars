@@ -29,8 +29,8 @@ Run `make check` first. The Lua tests use a stand-in for WoW's API, so they cann
 | `launch`                | Open Battle.net                                                                                   |
 | `play X Y`              | Press Play at that position, then enter the world                                                 |
 
-1. After changing Lua, run `install`, then `chat /reload` and wait about 20 seconds
-1. After adding a file or changing the `.toc`, run `quit`, `install`, `launch`, then `play`. Take a screenshot of Battle.net first to find Play
+1. After changing or adding Lua files, run `install`, then `chat /reload` and wait about 20 seconds
+1. To start WoW, run `launch`, take a screenshot of Battle.net to find Play, then run `play`
 1. Take a screenshot to find positions, since they depend on the resolution and UI scale
 1. Send the layout's keys to test buttons without a controller: `ctrl+F11` right pad, `bracketleft` A, `KP_Multiply` Y, `ctrl+F12` R4, `shift+F11` L5, `shift+F12` R5, `ctrl+shift+F12` holding View
 1. Point at the player's own portrait to test selecting. Press Escape first, so nothing is selected
