@@ -15,9 +15,13 @@ ns.DEFAULT_CONSUMABLE_ORDER = { "POTIONS", "BANDAGES", "FOOD", "BUFFS", "OTHER" 
 local UP, RIGHT, DOWN, LEFT = 1, 2, 3, 4
 -- The types in each kind and the directions that suit them. Any free direction takes what does not fit there.
 local TYPES = {
-	POTIONS = { { "healthPotion", LEFT }, { "manaPotion", RIGHT }, { "healthstone", LEFT, UP } },
-	BANDAGES = { { "bandage", LEFT, UP } },
-	FOOD = { { "food", UP }, { "drink", DOWN } },
+	POTIONS = {
+		{ name = "healthPotion", directions = { LEFT } },
+		{ name = "manaPotion", directions = { RIGHT } },
+		{ name = "healthstone", directions = { LEFT, UP } },
+	},
+	BANDAGES = { { name = "bandage", directions = { LEFT, UP } } },
+	FOOD = { { name = "food", directions = { UP } }, { name = "drink", directions = { DOWN } } },
 }
 
 local requested = {}
@@ -46,9 +50,9 @@ local function GetTypes(subclass, text)
 	return types
 end
 
--- Returns the best item of each type and lists of the other consumables by kind, or nil while WoW is loading data.
-local function FindItems()
-	local best, buffs, others, seen, isLoading = {}, {}, {}, {}, false
+-- Returns each consumable in the bags once.
+local function GetBagConsumables()
+	local items, seen = {}, {}
 	for bag = 0, NUM_BAG_SLOTS do
 		for slot = 1, C_Container.GetContainerNumSlots(bag) do
 			local id = C_Container.GetContainerItemID(bag, slot)
@@ -56,44 +60,63 @@ local function FindItems()
 			local _, spell = C_Item.GetItemSpell(id or 0)
 			if class == Enum.ItemClass.Consumable and spell and not seen[id] then
 				seen[id] = true
-				local minLevel = select(5, C_Item.GetItemInfo(id))
-				local text = (C_Spell.GetSpellDescription(spell) or ""):lower()
-				if not minLevel or text == "" then
-					-- Asked for once, so an item without a description cannot hold up the others.
-					if not requested[id] then
-						requested[id] = true
-						isLoading = true
-						C_Item.RequestLoadItemDataByID(id)
-						C_Spell.RequestLoadSpellData(spell)
-					end
-				elseif minLevel <= UnitLevel("player") then
-					local types = GetTypes(subclass, text)
-					local amount = tonumber((text:gsub(",", ""):match("%d+"))) or 0
-					for _, itemType in ipairs(types) do
-						local isUsable = itemType ~= "bandage" or C_Item.IsUsableItem(id)
-						if isUsable and (not best[itemType] or amount > best[itemType].amount) then
-							best[itemType] = { id = id, amount = amount }
-						end
-					end
-					if #types == 0 and C_Item.IsUsableItem(id) then
-						table.insert(IsBuff(text) and buffs or others, { id = id, level = minLevel })
-					end
-				end
+				table.insert(items, { id = id, subclass = subclass, spell = spell })
+			end
+		end
+	end
+	return items
+end
+
+-- Asks for an item's data once, so an item without a description cannot hold up the others. Returns whether it asked.
+local function RequestData(item)
+	if requested[item.id] then
+		return false
+	end
+	requested[item.id] = true
+	C_Item.RequestLoadItemDataByID(item.id)
+	C_Spell.RequestLoadSpellData(item.spell)
+	return true
+end
+
+local function KeepBest(best, itemType, id, amount)
+	local isUsable = itemType ~= "bandage" or C_Item.IsUsableItem(id)
+	if isUsable and (not best[itemType] or amount > best[itemType].amount) then
+		best[itemType] = { id = id, amount = amount }
+	end
+end
+
+-- Does not depend on the order of the bags, so sorting them moves nothing on the D-pad.
+local function IsBefore(a, b)
+	if a.level ~= b.level then
+		return a.level > b.level
+	end
+	return a.id > b.id
+end
+
+-- Returns the best item of each type and lists of the other consumables by kind, or nil while WoW is loading data.
+local function FindItems()
+	local best, buffs, others, isLoading = {}, {}, {}, false
+	for _, item in ipairs(GetBagConsumables()) do
+		local minLevel = select(5, C_Item.GetItemInfo(item.id))
+		local text = (C_Spell.GetSpellDescription(item.spell) or ""):lower()
+		if not minLevel or text == "" then
+			isLoading = RequestData(item) or isLoading
+		elseif minLevel <= UnitLevel("player") then
+			local types = GetTypes(item.subclass, text)
+			local amount = tonumber((text:gsub(",", ""):match("%d+"))) or 0
+			for _, itemType in ipairs(types) do
+				KeepBest(best, itemType, item.id, amount)
+			end
+			if #types == 0 and C_Item.IsUsableItem(item.id) then
+				table.insert(IsBuff(text) and buffs or others, { id = item.id, level = minLevel })
 			end
 		end
 	end
 	if isLoading then
 		return nil
 	end
-	-- Does not depend on the order of the bags, so sorting them moves nothing on the D-pad.
-	for _, list in ipairs({ buffs, others }) do
-		table.sort(list, function(a, b)
-			if a.level ~= b.level then
-				return a.level > b.level
-			end
-			return a.id > b.id
-		end)
-	end
+	table.sort(buffs, IsBefore)
+	table.sort(others, IsBefore)
 	return best, { BUFFS = buffs, OTHER = others }
 end
 
@@ -117,13 +140,13 @@ function ns.GetConsumables()
 	for _, kind in ipairs(SteamSkillMapperCharDB.consumableOrder) do
 		local types = TYPES[kind] or {}
 		for _, itemType in ipairs(types) do
-			if best[itemType[1]] then
-				Place(best[itemType[1]].id, { select(2, unpack(itemType)) })
+			if best[itemType.name] then
+				Place(best[itemType.name].id, itemType.directions)
 			end
 		end
 		for _, itemType in ipairs(types) do
-			if best[itemType[1]] then
-				Place(best[itemType[1]].id, anywhere)
+			if best[itemType.name] then
+				Place(best[itemType.name].id, anywhere)
 			end
 		end
 		for _, item in ipairs(lists[kind] or {}) do

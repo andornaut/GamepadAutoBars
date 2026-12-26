@@ -28,18 +28,8 @@ local function Widget()
 	return setmetatable(widget, { __index = function() return noop end })
 end
 
-local wow = { GAMEPAD_SLOT = GAMEPAD_SLOT, STANCE_SLOT = STANCE_SLOT }
-
-function wow.new()
-	local game = {
-		actions = {}, bags = {}, items = {}, unloadedItems = {},
-		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
-		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1", InputDeviceInterfaceStyle = "1" },
-		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {}, dropdowns = {}, checkboxes = {}, onChange = {},
-		inCombat = false, hasTotems = false, stanceBar = nil,
-	}
-	local frames, timers = {}, {}
-
+-- Adds what a test does to the game: events, options and the gamepad bar editor.
+local function AddControls(game, frames, timers, editor)
 	function game.fire(event, ...)
 		for _, frame in ipairs(frames) do
 			if frame.events[event] and frame.OnEvent then
@@ -95,14 +85,7 @@ function wow.new()
 		game.runTimers()
 	end
 
-	local function Edit(slot)
-		assert(not game.inCombat, "an action bar changed in combat")
-		assert(slot >= GAMEPAD_SLOT or game.mayEditBars, "a normal action bar changed")
-		game.writes = game.writes + 1
-	end
-
 	-- Opens WoW's gamepad bar editor, makes changes and closes it.
-	local editor = Widget()
 	function game.edit(change)
 		editor.shown = true
 		editor.OnShow(editor)
@@ -114,7 +97,10 @@ function wow.new()
 		game.runTimers()
 		game.mayEditBars = false
 	end
+end
 
+-- WoW's own A, X, Y and B buttons without a trigger.
+local function CreateOnScreenButtons()
 	local onScreen = {}
 	for index = 1, 4 do
 		local button = Widget()
@@ -125,9 +111,12 @@ function wow.new()
 		button.OnClick = "WoW's own"
 		onScreen["ActionButton" .. index] = button
 	end
-	game.onScreen = onScreen
+	return onScreen
+end
 
-	local globals = {
+-- Frames, timers, WoW's settings and its modes.
+local function GetInterface(game, frames, timers, editor)
+	return {
 		print = function(text) table.insert(game.printed, text) end,
 		CreateFrame = function(_, name, parent)
 			local frame = Widget()
@@ -157,7 +146,32 @@ function wow.new()
 		GamepadActionBarEditFrame = editor,
 		SlashCmdList = {},
 		NUM_BAG_SLOTS = 0,
+		Enum = {
+			GamepadStanceBarOverride = { Page1RightBar = 3 },
+			InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 },
+			ItemClass = { Consumable = 0 },
+			ItemConsumableSubclass = { Potion = 1, Bandage = 7 },
+			SpellBookItemType = { Flyout = 4 },
+			SpellBookSpellBank = { Player = 0 },
+		},
+		GamepadMainActionBarFrame = { PageUnit = { actionBars = { topBar = { Right = game.onScreen } } } },
+		C_InputInterfaceStyle = { GetCurrentStyle = function() return tonumber(game.cvars.InputDeviceInterfaceStyle) end },
+		C_CVar = {
+			GetCVar = function(name) return game.cvars[name] end,
+			SetCVar = function(name, value) game.cvars[name] = value end,
+		},
+		C_Timer = { After = function(_, callback) table.insert(timers, callback) end },
+	}
+end
 
+-- Action bars, the cursor and key bindings.
+local function GetBars(game)
+	local function Edit(slot)
+		assert(not game.inCombat, "an action bar changed in combat")
+		assert(slot >= GAMEPAD_SLOT or game.mayEditBars, "a normal action bar changed")
+		game.writes = game.writes + 1
+	end
+	return {
 		GetActionInfo = function(slot)
 			local action = game.actions[slot]
 			if action then
@@ -178,18 +192,6 @@ function wow.new()
 		end,
 		PickupMacro = function(name) game.cursor = { "macro", name } end,
 		GetMacroIndexByName = function(name) return name end,
-
-		HasMultiCastActionBar = function() return game.hasTotems end,
-		GetNumShapeshiftForms = function() return #game.forms end,
-		GetShapeshiftFormInfo = function(index) return "icon", false, true, game.forms[index] end,
-		GetProfessions = function() return unpack(game.professions, 1, 6) end,
-		GetProfessionInfo = function(index)
-			local lines = { { "Cooking", 1, 10 }, { "Fishing", 2, 20 } }
-			local name, count, offset = unpack(lines[index])
-			return name, "icon", 1, 75, count, offset
-		end,
-		IsMounted = function() return false end,
-
 		ClearOverrideBindings = function() game.bindings = {} end,
 		SetOverrideBinding = function(_, _, key, command)
 			assert(not game.inCombat, "a binding changed in combat")
@@ -197,7 +199,25 @@ function wow.new()
 		end,
 		SetOverrideBindingSpell = function(_, _, key, spell) game.bindings[key] = "SPELL " .. spell end,
 		SetOverrideBindingClick = function(_, _, key, button) game.bindings[key] = "CLICK " .. button end,
+		GamepadActionBarBindingUtil = {
+			-- Units 5 to 8 are the letters without a trigger, which WoW reserves and does not store.
+			GetGamepadStorageSlotIndexFromPageAndPageUnitSlotID = function(_, unit)
+				assert(unit <= 4 or unit >= 9, "a reserved gamepad button")
+				return GAMEPAD_SLOT - 1 + (unit <= 4 and unit or unit - 4)
+			end,
+		},
+		C_ActionBar = {
+			GetActionTexture = function(slot) return game.actions[slot] and "icon " .. game.actions[slot][2] end,
+			HasBonusActionBar = function() return game.stanceBar ~= nil end,
+			GetBonusBarIndex = function() return game.stanceBar end,
+		},
+		C_GamepadUI = { GetFirstGamepadActionBarStorageSlotIndexForActiveStance = function() return STANCE_SLOT end },
+	}
+end
 
+-- WoW's options window.
+local function GetOptions(game)
+	return {
 		CreateSettingsListSectionHeaderInitializer = function() return {} end,
 		CONTROLS_LABEL = "Controls",
 		EventRegistry = {
@@ -206,25 +226,7 @@ function wow.new()
 				table.insert(game.callbacks[event], callback)
 			end,
 		},
-
-		Enum = {
-			GamepadStanceBarOverride = { Page1RightBar = 3 },
-			InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 },
-			ItemClass = { Consumable = 0 },
-			ItemConsumableSubclass = { Potion = 1, Bandage = 7 },
-			SpellBookItemType = { Flyout = 4 },
-			SpellBookSpellBank = { Player = 0 },
-		},
-		GamepadActionBarBindingUtil = {
-			-- Units 5 to 8 are the letters without a trigger, which WoW reserves and does not store.
-			GetGamepadStorageSlotIndexFromPageAndPageUnitSlotID = function(_, unit)
-				assert(unit <= 4 or unit >= 9, "a reserved gamepad button")
-				return GAMEPAD_SLOT - 1 + (unit <= 4 and unit or unit - 4)
-			end,
-		},
-		GamepadMainActionBarFrame = { PageUnit = { actionBars = { topBar = { Right = onScreen } } } },
 		Settings = {
-			VarType = { Boolean = "boolean" },
 			RegisterVerticalLayoutCategory = function()
 				return { GetID = function() return 7 end }, { AddInitializer = function(_, initializer) assert(initializer) end }
 			end,
@@ -252,19 +254,12 @@ function wow.new()
 			RegisterAddOnCategory = noop,
 			OpenToCategory = function(id) game.opened = id end,
 		},
+	}
+end
 
-		C_ActionBar = {
-			GetActionTexture = function(slot) return game.actions[slot] and "icon " .. game.actions[slot][2] end,
-			HasBonusActionBar = function() return game.stanceBar ~= nil end,
-			GetBonusBarIndex = function() return game.stanceBar end,
-		},
-		C_GamepadUI = { GetFirstGamepadActionBarStorageSlotIndexForActiveStance = function() return STANCE_SLOT end },
-		C_InputInterfaceStyle = { GetCurrentStyle = function() return tonumber(game.cvars.InputDeviceInterfaceStyle) end },
-		C_CVar = {
-			GetCVar = function(name) return game.cvars[name] end,
-			SetCVar = function(name, value) game.cvars[name] = value end,
-		},
-		C_Timer = { After = function(_, callback) table.insert(timers, callback) end },
+-- Bags and items.
+local function GetItems(game)
+	return {
 		C_Container = {
 			GetContainerNumSlots = function() return 20 end,
 			GetContainerItemID = function(_, slot) return game.bags[slot] end,
@@ -286,6 +281,22 @@ function wow.new()
 			RequestLoadItemDataByID = function(id) game.items[id] = game.items[id] or game.unloadedItems[id] end,
 			PickupItem = function(id) game.cursor = game.items[id] and { "item", id } end,
 		},
+	}
+end
+
+-- Class abilities, professions, the spell book and mounts.
+local function GetSpells(game)
+	return {
+		HasMultiCastActionBar = function() return game.hasTotems end,
+		GetNumShapeshiftForms = function() return #game.forms end,
+		GetShapeshiftFormInfo = function(index) return "icon", false, true, game.forms[index] end,
+		GetProfessions = function() return unpack(game.professions, 1, 6) end,
+		GetProfessionInfo = function(index)
+			local lines = { { "Cooking", 1, 10 }, { "Fishing", 2, 20 } }
+			local name, count, offset = unpack(lines[index])
+			return name, "icon", 1, 75, count, offset
+		end,
+		IsMounted = function() return false end,
 		C_Spell = {
 			PickupSpell = function(id) game.cursor = { "spell", id } end,
 			RequestLoadSpellData = noop,
@@ -320,8 +331,28 @@ function wow.new()
 			SummonByID = function() game.mounted = true end,
 		},
 	}
-	for name, value in pairs(globals) do
-		_G[name] = value
+end
+
+local wow = { GAMEPAD_SLOT = GAMEPAD_SLOT, STANCE_SLOT = STANCE_SLOT }
+
+function wow.new()
+	local game = {
+		actions = {}, bags = {}, items = {}, unloadedItems = {},
+		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
+		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1", InputDeviceInterfaceStyle = "1" },
+		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {}, dropdowns = {}, checkboxes = {}, onChange = {},
+		inCombat = false, hasTotems = false, stanceBar = nil,
+	}
+	local frames, timers = {}, {}
+	local editor = Widget()
+	game.onScreen = CreateOnScreenButtons()
+	AddControls(game, frames, timers, editor)
+	for _, globals in ipairs({
+		GetInterface(game, frames, timers, editor), GetBars(game), GetOptions(game), GetItems(game), GetSpells(game),
+	}) do
+		for name, value in pairs(globals) do
+			_G[name] = value
+		end
 	end
 	SteamSkillMapperDB, SteamSkillMapperCharDB = nil, nil
 	return game

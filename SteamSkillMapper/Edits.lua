@@ -2,14 +2,6 @@
 -- are filled again afterwards, which closes any gap.
 local _, ns = ...
 
-local function Find(actions, action)
-	for index, candidate in ipairs(actions) do
-		if ns.IsSame(candidate, action) then
-			return index
-		end
-	end
-end
-
 local function HasChanged(cell)
 	return not ns.IsSame(ns.Read(cell.slot), cell.actual)
 end
@@ -31,7 +23,7 @@ local function GetNewOrder(bar, cells, classAbilities)
 	for _, cell in ipairs(cells) do
 		if cell.bar == bar then
 			local action = HasChanged(cell) and ns.Read(cell.slot) or cell.action
-			local isClass = cell.source == "CLASS" and Find(classAbilities, action)
+			local isClass = cell.source == "CLASS" and ns.Find(classAbilities, action)
 			if action.kind and not isClass then
 				table.insert(order, action.slot and action or { from = cell.slot, action = action })
 				kept[action] = true
@@ -45,7 +37,7 @@ local function GetNewOrder(bar, cells, classAbilities)
 	end
 	for index, entry in ipairs(order) do
 		if entry.from then
-			local match = Find(removed, entry.action)
+			local match = ns.Find(removed, entry.action)
 			if match then
 				order[index] = table.remove(removed, match)
 			else
@@ -165,7 +157,7 @@ local function GetPlans(fill)
 	end
 	-- Only bars keep an order, so an action dropped on another source would vanish.
 	for _, cell in ipairs(fill.cells) do
-		if not cell.bar and HasChanged(cell) and Find(lost, ns.Read(cell.slot)) then
+		if not cell.bar and HasChanged(cell) and ns.Find(lost, ns.Read(cell.slot)) then
 			return {}, "An action can only move between buttons that show an action bar."
 		end
 	end
@@ -199,7 +191,7 @@ function ns.PreviewEdits(fill)
 	for _, plan in ipairs((GetPlans(fill))) do
 		local preview, room = previews[plan.bar], 0
 		for _, cell in ipairs(fill.cells) do
-			if cell.bar == plan.bar and not (cell.source == "CLASS" and Find(fill.classAbilities, cell.action)) then
+			if cell.bar == plan.bar and not (cell.source == "CLASS" and ns.Find(fill.classAbilities, cell.action)) then
 				room = room + 1
 			end
 		end

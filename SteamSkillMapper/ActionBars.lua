@@ -32,6 +32,7 @@ ns.SOURCES = {
 	{ "CONSUMABLES", "Consumables" },
 	{ "MANUAL", "Leave as it is" },
 }
+ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = false }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")
@@ -61,6 +62,15 @@ function ns.IsSame(a, b)
 		return a.macro == b.macro
 	end
 	return a.id == b.id and (a.subtype == b.subtype or not a.subtype or not b.subtype)
+end
+
+-- Returns the position of an action in a list.
+function ns.Find(actions, action)
+	for index, candidate in ipairs(actions) do
+		if ns.IsSame(candidate, action) then
+			return index
+		end
+	end
 end
 
 local Read, IsSame = ns.Read, ns.IsSame
@@ -148,29 +158,30 @@ local function CreateReader(firstOfBar1)
 	local tradeSkills, tradeNames = ns.GetTradeSkills()
 	local lists, taken = {}, {}
 	local fill = { cells = {}, bars = {}, classAbilities = {} }
+	local function Load(source)
+		if source == "CLASS" then
+			local abilities = ns.GetClassAbilities()
+			for _, ability in pairs(abilities) do
+				table.insert(fill.classAbilities, ability)
+			end
+			return abilities
+		elseif source == "TRADE" then
+			return tradeSkills
+		elseif source == "CONSUMABLES" then
+			return ns.GetConsumables()
+		end
+		local first = source == "BAR1" and firstOfBar1 or BARS[source]
+		local actions, before = ReadBar(first, tradeNames)
+		fill.bars[source] = {
+			name = first == BARS[source] and "Action Bar " .. source:sub(4) or "Form or stance bar",
+			first = first, actions = actions, before = before,
+		}
+		return actions
+	end
 	local function Take(source)
+		lists[source] = lists[source] or Load(source)
 		if not lists[source] then
-			if source == "CLASS" then
-				lists.CLASS = ns.GetClassAbilities()
-				for _, ability in pairs(lists.CLASS) do
-					table.insert(fill.classAbilities, ability)
-				end
-			elseif source == "TRADE" then
-				lists.TRADE = tradeSkills
-			elseif source == "CONSUMABLES" then
-				lists.CONSUMABLES = ns.GetConsumables()
-			else
-				local first = source == "BAR1" and firstOfBar1 or BARS[source]
-				local before
-				lists[source], before = ReadBar(first, tradeNames)
-				fill.bars[source] = {
-					name = first == BARS[source] and "Action Bar " .. source:sub(4) or "Form or stance bar",
-					first = first, actions = lists[source], before = before,
-				}
-			end
-			if not lists[source] then
-				return nil
-			end
+			return nil
 		end
 		taken[source] = (taken[source] or 0) + 1
 		local action = lists[source][taken[source]]
@@ -180,17 +191,9 @@ local function CreateReader(firstOfBar1)
 		if action or source ~= "CLASS" then
 			return action or {}
 		end
-		local function IsClassAbility(candidate)
-			for _, ability in pairs(lists.CLASS) do
-				if IsSame(ability, candidate) then
-					return true
-				end
-			end
-			return false
-		end
 		repeat
 			action = Take("BAR3")
-			action.hidden = action.kind and IsClassAbility(action)
+			action.hidden = action.kind and ns.Find(fill.classAbilities, action) ~= nil
 		until not action.hidden
 		return action
 	end
@@ -354,17 +357,16 @@ frame:SetScript("OnEvent", function(_, event, slot)
 		SteamSkillMapperCharDB = SteamSkillMapperCharDB or {}
 		local db = SteamSkillMapperCharDB
 		db.backup = db.backup or {}
-		if db.fill == nil then
-			db.fill = true
+		for key, default in pairs(ns.CHECKBOX_DEFAULTS) do
+			if db[key] == nil then
+				db[key] = default
+			end
 		end
 		db.sources = db.sources or {}
 		for _, group in ipairs(ns.GROUPS) do
 			db.sources[group.id] = db.sources[group.id] or group.default
 		end
 		db.consumableOrder = db.consumableOrder or { unpack(ns.DEFAULT_CONSUMABLE_ORDER) }
-		if db.skipTrade == nil then
-			db.skipTrade, db.skipItems = true, false
-		end
 		for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "ACTIONBAR_SLOT_CHANGED", "UPDATE_BONUS_ACTIONBAR",
 			"PLAYER_REGEN_ENABLED", "CURSOR_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP",
 			"SPELLS_CHANGED", "UPDATE_SHAPESHIFT_FORMS", "UPDATE_MULTI_CAST_ACTIONBAR" }) do

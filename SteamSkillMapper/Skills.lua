@@ -27,24 +27,29 @@ function ns.GetClassAbilities()
 	return actions
 end
 
+-- Sorts a profession's abilities into groups: what acts on the world, its window, then the rest. Notes their names.
+local function AddProfession(index, groups, names)
+	local profession, _, _, _, count, offset = GetProfessionInfo(index)
+	for item = offset + 1, offset + count do
+		local info = C_SpellBook.GetSpellBookItemInfo(item, Enum.SpellBookSpellBank.Player)
+		local id = info and (info.spellID or info.actionID)
+		local spell = id and C_Spell.GetSpellInfo(id)
+		if spell and not info.isPassive then
+			local isAction = spell.castTime > 0 or spell.maxRange > 0
+			local group = isAction and 1 or info.name == profession and 2 or 3
+			table.insert(groups[group], { kind = "spell", id = id })
+			names[info.name] = true
+		end
+	end
+end
+
 -- Returns what acts on the world first (Fishing), then profession windows, then their camping windows.
 function ns.GetTradeSkills()
 	local groups, names = { {}, {}, {} }, {}
 	local professions = { GetProfessions() }
 	for index = 1, select("#", GetProfessions()) do
 		if professions[index] then
-			local profession, _, _, _, count, offset = GetProfessionInfo(professions[index])
-			for item = offset + 1, offset + count do
-				local info = C_SpellBook.GetSpellBookItemInfo(item, Enum.SpellBookSpellBank.Player)
-				local id = info and (info.spellID or info.actionID)
-				local spell = id and C_Spell.GetSpellInfo(id)
-				if spell and not info.isPassive then
-					local isAction = spell.castTime > 0 or spell.maxRange > 0
-					local group = isAction and 1 or info.name == profession and 2 or 3
-					table.insert(groups[group], { kind = "spell", id = id })
-					names[info.name] = true
-				end
-			end
+			AddProfession(professions[index], groups, names)
 		end
 	end
 	local actions = {}

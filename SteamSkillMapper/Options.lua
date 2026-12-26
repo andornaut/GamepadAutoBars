@@ -11,9 +11,9 @@ local function CreateOptions()
 		Settings.SetOnValueChangedCallback(variable, onChange)
 		return setting
 	end
-	local function AddCheckbox(key, name, default, tooltip)
+	local function AddCheckbox(key, name, tooltip)
 		Settings.CreateCheckbox(category,
-			AddSetting(key, name, SteamSkillMapperCharDB, key, default, ns.ScheduleUpdate), tooltip)
+			AddSetting(key, name, SteamSkillMapperCharDB, key, ns.CHECKBOX_DEFAULTS[key], ns.ScheduleUpdate), tooltip)
 	end
 	-- Each choice is a saved value and its label.
 	local function AddDropdown(id, name, choices, db, key, default, onChange, tooltip)
@@ -27,7 +27,7 @@ local function CreateOptions()
 	end
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Gamepad bars, for this character"))
-	AddCheckbox("fill", "Fill the gamepad bars", true,
+	AddCheckbox("fill", "Fill the gamepad bars",
 		"Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in WoW's "
 		.. "gamepad bar editor, it moves on the action bar too. Untick to put back what the gamepad bars held before.")
 	for _, group in ipairs(ns.GROUPS) do
@@ -35,8 +35,8 @@ local function CreateOptions()
 			ns.ScheduleUpdate, "Rows with the same choice share it: the upper row takes the first four actions, the lower "
 			.. "row the next four. Class means totems, forms, stances or auras.")
 	end
-	AddCheckbox("skipTrade", "Skip trade skills on bars", true, "Leaves out Cooking, Fishing and the like.")
-	AddCheckbox("skipItems", "Skip items on bars", false, "Leaves out potions, food and other items.")
+	AddCheckbox("skipTrade", "Skip trade skills on bars", "Leaves out Cooking, Fishing and the like.")
+	AddCheckbox("skipItems", "Skip items on bars", "Leaves out potions, food and other items.")
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Consumables, for this character"))
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
