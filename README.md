@@ -138,7 +138,7 @@ Untick "Fill the gamepad bars" to put back what they held before the addon chang
 
 ### Problems
 
-If WoW says that Steam Skill Mapper "has been blocked from an action", press Ignore and enter `/reload`. WoW then saves the cause in `_forever_/Logs/taint.log`. "Record blocked actions" (on by default) sets WoW's `taintLog` console variable to 2, and unticking it sets 0.
+If WoW says that Steam Skill Mapper "has been blocked from an action", press Ignore and quit WoW. The cause is then in `_forever_/Logs/taint.log`: copy the file before you start WoW again or enter `/reload`, which empties it. "Record blocked actions" (on by default) sets WoW's `taintLog` console variable to 2, and unticking it sets 0.
 
 ### Buttons
 

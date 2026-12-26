@@ -2,7 +2,8 @@
 local _, ns = ...
 local category
 
--- WoW's own log of what it blocks an addon from doing, in Logs/taint.log. WoW writes the file on /reload or exit.
+-- WoW's own log of what it blocks an addon from doing, in Logs/taint.log. WoW forgets this setting on /reload, and
+-- turning it on again empties the file, so only quitting keeps a record.
 local LOG_CVAR = "taintLog"
 local function ApplyLog()
 	local level = SteamSkillMapperDB.logProblems and "2" or "0"
@@ -65,7 +66,8 @@ local function CreateOptions()
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Problems"))
 	AddCheckbox("logProblems", "Record blocked actions", ApplyLog,
-		"Helps to find out why WoW says that this addon was blocked. WoW saves the record in Logs/taint.log on /reload.")
+		"Helps to find out why WoW says that this addon was blocked. To keep the "
+			.. "record, quit WoW right after the message. It is in Logs/taint.log until you start WoW again.")
 	Settings.RegisterAddOnCategory(category)
 end
 
