@@ -19,22 +19,15 @@ ns.CONTROLLER_ACTIONS = {
 	{ "TOGGLEWORLDMAP", "Map" },
 	{ "OPENALLBAGS", "Bags" },
 	{ "TRAVEL", "Travel" },
-	{ "JUMP", "Jump" },
-	{ "TARGETMOUSEOVER", "Select under the pointer" },
 	{ "TOGGLECHARACTER0", "Character" },
 	{ "TOGGLESPELLBOOK", "Spellbook" },
-	{ "TARGETSELF", "Select yourself" },
-	{ "ASSISTTARGET", "Select your target's target" },
 	{ "TOGGLEAUTORUN", "Auto-run" },
 	{ "TOGGLEGAMEMENU", "Escape" },
 	{ "TOGGLEQUESTLOG", "Quest log" },
 	{ "TOGGLEGROUPFINDER", "Group finder" },
 	{ "TOGGLESOCIAL", "Friends" },
-	{ "TOGGLEUI", "Hide the interface" },
-	{ "SCREENSHOT", "Screenshot" },
 	{ "EDITBARS", "Edit the gamepad bars" },
 	{ "MODE", "Switch gamepad mode" },
-	{ "OPTIONS", "These options" },
 }
 local TRAVEL_SPELLS = { 783, 2645 } -- Travel Form, Ghost Wolf
 local MODE_CVAR = "InputDeviceInterfaceStyle"
@@ -90,12 +83,8 @@ local function BindTravel(key)
 	SetOverrideBinding(frame, true, key, "TOGGLEAUTORUN")
 end
 
-local optionsButton = CreateFrame("Button", "GamepadAutoBarsOptionsButton")
-optionsButton:SetScript("OnClick", function() ns.OpenOptions() end)
-
 local CLICKS = {
 	MODE = modeButton:GetName(),
-	OPTIONS = optionsButton:GetName(),
 	EDITBARS = "GamepadActionBarEditFrameEnterEditMode", -- WoW's own
 }
 
