@@ -31,6 +31,7 @@ ns.CONTROLLER_ACTIONS = {
 }
 local TRAVEL_SPELLS = { 783, 2645 } -- Travel Form, Ghost Wolf
 local MODE_CVAR = "InputDeviceInterfaceStyle"
+local NOTICE_SECONDS = 1 -- Long enough to read the notice and let go of the button
 
 local frame = CreateFrame("Frame")
 local pending
@@ -47,15 +48,38 @@ function ns.IsGamepadMode()
 	return C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad
 end
 
--- Switches between Gamepad (Alpha) mode and the mouse and keyboard, as the checkbox in WoW's options does.
+local notice = CreateFrame("Frame", nil, UIParent)
+notice:Hide()
+notice:SetFrameStrata("FULLSCREEN_DIALOG")
+notice:SetPoint("CENTER", 0, 120)
+notice:SetSize(620, 90)
+local noticeBackground = notice:CreateTexture(nil, "BACKGROUND")
+noticeBackground:SetAllPoints()
+noticeBackground:SetColorTexture(0, 0, 0, 0.8)
+local noticeText = notice:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+noticeText:SetPoint("CENTER")
+
+-- Switches between Gamepad (Alpha) mode and the mouse and keyboard, as the checkbox in WoW's options does. WoW then
+-- stands still while it reloads its interface, so a notice comes first.
 local modeButton = CreateFrame("Button", "GamepadAutoBarsModeButton")
-modeButton:SetScript("OnClick", function()
+local function SwitchMode()
+	notice:Hide()
 	if InCombatLockdown() then
 		ns.Say("gamepad mode cannot change in combat. Try again when it ends.")
 		return
 	end
 	local modes = Enum.InputDeviceInterfaceType
 	C_CVar.SetCVar(MODE_CVAR, tostring(ns.IsGamepadMode() and modes.Mkb or modes.Gamepad))
+end
+modeButton:SetScript("OnClick", function()
+	if InCombatLockdown() then
+		SwitchMode() -- Says why it cannot
+	elseif not notice:IsShown() then
+		noticeText:SetText(("You can let go now.\nSwitching to %s..."):format(
+			ns.IsGamepadMode() and "mouse and keyboard" or "gamepad mode"))
+		notice:Show()
+		C_Timer.After(NOTICE_SECONDS, SwitchMode)
+	end
 end)
 
 local function HasMount()

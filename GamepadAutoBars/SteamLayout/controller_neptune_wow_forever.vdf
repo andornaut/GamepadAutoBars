@@ -307,6 +307,7 @@
 		"settings"
 		{
 			"haptic_intensity"		"0"
+			"trackball"		"0"
 		}
 	}
 	"group"
@@ -436,6 +437,8 @@
 		"settings"
 		{
 			"scroll_type"		"2"
+			"scroll_angle"		"165"
+			"scroll_friction"		"0"
 			"haptic_intensity"		"0"
 		}
 	}

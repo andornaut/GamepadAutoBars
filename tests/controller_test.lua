@@ -66,12 +66,27 @@ function tests.a_button_switches_gamepad_mode_except_in_combat()
 	assert(game.bindings["CTRL-SHIFT-F12"] == "CLICK GamepadAutoBarsModeButton")
 	local function Press()
 		game.GamepadAutoBarsModeButton.OnClick()
+		game.runTimers()
 		return game.cvars.InputDeviceInterfaceStyle
 	end
 	assert(Press() == "0")
 	assert(Press() == "1")
 	game.inCombat = true
 	assert(Press() == "1")
+end
+
+function tests.a_notice_comes_before_the_mode_switch()
+	local game = new()
+	game.login()
+	game.GamepadAutoBarsModeButton.OnClick()
+	assert(game.cvars.InputDeviceInterfaceStyle == "1", "WoW reloads before the notice can show")
+	game.GamepadAutoBarsModeButton.OnClick()
+	game.runTimers()
+	assert(game.cvars.InputDeviceInterfaceStyle == "0", "a second press switched back")
+	game.GamepadAutoBarsModeButton.OnClick()
+	game.inCombat = true
+	game.runTimers()
+	assert(game.cvars.InputDeviceInterfaceStyle == "0", "the mode changed in combat")
 end
 
 function tests.a_left_click_only_selects_in_gamepad_mode()
