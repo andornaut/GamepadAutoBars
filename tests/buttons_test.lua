@@ -74,15 +74,53 @@ function tests.a_group_steps_through_its_sources()
 	assert(SteamSkillMapperCharDB.sources.ltLetters == "BAR3")
 end
 
-function tests.the_slash_command_opens_the_options()
+local function ChangeOneOfEach(game)
+	game.press("LT + A, X, Y, B")
+	game.press("1st choice")
+	game.press("R4 (upper right back button)")
+	assert(SteamSkillMapperCharDB.sources.ltLetters == "BAR3")
+	assert(SteamSkillMapperCharDB.consumableOrder[1] ~= "POTIONS")
+	assert(game.bindings["CTRL-F12"] == "OPENALLBAGS")
+end
+
+local function AssertDefaults(game, texts)
+	assert(SteamSkillMapperCharDB.sources.ltLetters ~= "BAR3")
+	assert(SteamSkillMapperCharDB.consumableOrder[1] == "POTIONS")
+	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
+	for name, text in pairs(texts) do
+		assert(game.options[name].text == text, name .. " shows " .. game.options[name].text)
+	end
+end
+
+function tests.wows_defaults_reset_the_step_buttons_and_their_texts()
 	local game = wow.new()
 	game.login()
-	game.inCombat = true
-	SlashCmdList.STEAMSKILLMAPPER()
-	assert(game.opened == nil)
-	game.inCombat = false
-	SlashCmdList.STEAMSKILLMAPPER()
-	assert(game.opened == 7)
+	local texts = {}
+	for name, row in pairs(game.options) do
+		texts[name] = row.text
+	end
+	ChangeOneOfEach(game)
+	game.trigger("Settings.CategoryDefaulted", { GetID = function() return 8 end })
+	assert(SteamSkillMapperCharDB.sources.ltLetters == "BAR3", "another category's defaults changed ours")
+	game.trigger("Settings.CategoryDefaulted", { GetID = function() return 7 end })
+	AssertDefaults(game, texts)
+	ChangeOneOfEach(game)
+	game.trigger("Settings.Defaulted")
+	AssertDefaults(game, texts)
+end
+
+function tests.the_slash_command_and_the_addon_menu_open_the_options()
+	for _, name in ipairs({ "slash command", "addon menu" }) do
+		local game = wow.new()
+		game.login()
+		local open = name == "addon menu" and SteamSkillMapper_OpenOptions or SlashCmdList.STEAMSKILLMAPPER
+		game.inCombat = true
+		open("SteamSkillMapper", "LeftButton")
+		assert(game.opened == nil, name)
+		game.inCombat = false
+		open("SteamSkillMapper", "LeftButton")
+		assert(game.opened == 7, name)
+	end
 end
 
 return tests

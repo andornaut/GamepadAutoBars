@@ -19,11 +19,8 @@ local ACTIONS = {
 	{ "TARGETMOUSEOVER", "Select under the pointer" },
 	{ "TOGGLECHARACTER0", "Character" },
 	{ "TOGGLESPELLBOOK", "Spellbook" },
-	{ "TARGETNEARESTENEMY", "Next enemy" },
-	{ "TARGETNEARESTFRIEND", "Next friend" },
 	{ "TARGETSELF", "Select yourself" },
 	{ "ASSISTTARGET", "Select your target's target" },
-	{ "INTERACTTARGET", "Use nearest or target" },
 	{ "TOGGLEAUTORUN", "Auto-run" },
 }
 local TARGET_MENU = { "TARGETMENU", "Target menu (WoW's own)" } -- For Y only
@@ -126,7 +123,7 @@ function ns.ApplyButtons()
 		C_CVar.SetCVar(LEFT_CLICK_CVAR, "0")
 		if C_CVar.GetCVar(LEFT_CLICK_CVAR) == "0" then
 			SteamSkillMapperDB.leftClickCleared = true
-			print("Steam Skill Mapper: a single click now only selects. /ssm opens the options.")
+			ns.Say("a single click now only selects. /ssm opens the options.")
 		end
 	end
 end

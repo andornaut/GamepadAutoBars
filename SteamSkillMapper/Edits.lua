@@ -155,7 +155,7 @@ function ns.ApplyEdits(fill)
 			local order, removed, added = GetNewOrder(bar, fill.cells, fill.classAbilities)
 			local targets, dropped = GetTargets(bar, removed, added)
 			if not targets then
-				return bar.name .. " has no free button."
+				return bar.name .. " is full, so take an action off it first."
 			end
 			table.insert(plans, { bar = bar, order = order, targets = targets, dropped = dropped })
 			for _, action in ipairs(removed) do
@@ -166,7 +166,7 @@ function ns.ApplyEdits(fill)
 	-- Only bars keep an order, so an action dropped on another source would vanish.
 	for _, cell in ipairs(fill.cells) do
 		if not cell.bar and HasChanged(cell) and Find(lost, ns.Read(cell.slot)) then
-			return "only buttons that show an action bar can take an action."
+			return "An action can only move between buttons that show an action bar."
 		end
 	end
 	for _, plan in ipairs(plans) do

@@ -12,39 +12,56 @@ Steam Skill Mapper is a World of Warcraft Forever addon and Steam Input layout t
 - Fills WoW's own [gamepad bars](#gamepad-bars) from your action bars, in order and without gaps
 - [Class abilities](#sources): totems, forms, stances and auras, without putting them on a bar
 - [Trade skills](#sources) and the best [potions, bandages, food and drink](#consumables) in your bags
-- [Configurable](#configuration): point each group of four buttons at any source, per character
+- [Configurable](#configuration): choose what each group of four buttons shows, per character
 - [Right pad](#controls) as a mouse, where one tap or press selects and two use
 - [Rebindable](#buttons) A, Y and back buttons
 - Move an action in WoW's [gamepad bar editor](#gamepad-bar-editor), and it moves on your action bar too. Nothing else changes your action bars
 
-## Installation
+## Getting started
 
-Requires World of Warcraft Forever, a 2026 Steam Controller and Steam.
+Requires World of Warcraft Forever, a 2026 Steam Controller and Steam. Both parts are needed: the addon fills the bars, and the Steam layout makes the pads, the back buttons, <kbd>A</kbd> and <kbd>Y</kbd> work.
 
-### Addon
+### 1. Install the addon
 
-Copy the [`SteamSkillMapper`](./SteamSkillMapper) folder into `World of Warcraft/_forever_/Interface/AddOns/`, then restart WoW.
+Copy the [`SteamSkillMapper`](./SteamSkillMapper) folder into WoW's `AddOns` folder:
 
 ```bash
 git clone https://github.com/andornaut/steam-skill-mapper.git
 cp -r steam-skill-mapper/SteamSkillMapper "/path/to/World of Warcraft/_forever_/Interface/AddOns/"
 ```
 
-In WoW, turn on Gamepad (Alpha) mode in the options.
+Restart WoW, then turn on Gamepad (Alpha) mode in its options.
 
-### Steam layout
+### 2. Install the Steam layout
 
-The addon cannot see the pads and back buttons, so the layout sends keys for them.
-
-1. Copy [`controller_neptune_wow_forever.vdf`](./SteamSkillMapper/SteamLayout/controller_neptune_wow_forever.vdf) into Steam's `controller_base/templates/` folder
-1. Restart Steam, which reads new layouts at startup
-1. Choose the "WoW Forever" template. If you start WoW outside Steam, set it under Settings, Controller, Desktop Layout. If you added WoW to Steam, set it in that game's controller settings
+Copy [`controller_neptune_wow_forever.vdf`](./SteamSkillMapper/SteamLayout/controller_neptune_wow_forever.vdf) into Steam's templates folder, then restart Steam:
 
 | Platform      | Templates folder                                                                   |
 | ------------- | ---------------------------------------------------------------------------------- |
 | Linux         | `~/.local/share/Steam/controller_base/templates/`                                  |
 | Linux Flatpak | `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/controller_base/templates/` |
 | Windows       | `C:\Program Files (x86)\Steam\controller_base\templates\`                          |
+
+### 3. Choose the layout in Steam
+
+Choose the "WoW Forever" template in one of these places:
+
+| How you start WoW                      | Where to choose it                                                                                        |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| From Steam, as a game that you added   | That game's controller settings. The layout is active only in WoW                                         |
+| Outside Steam, such as from Battle.net | Settings, Controller, Desktop Layout. It is also active on the desktop, where <kbd>L4</kbd> is Escape too |
+
+### 4. Check that it works
+
+| Press                        | Expect                           | If not                                   |
+| ---------------------------- | -------------------------------- | ---------------------------------------- |
+| <kbd>RT</kbd> + <kbd>A</kbd> | The first action on Action Bar 1 | Check the addon and Gamepad (Alpha) mode |
+| <kbd>R4</kbd>                | The map opens                    | Choose the layout in Steam again         |
+| <kbd>Y</kbd>                 | You jump                         | Choose the layout in Steam again         |
+
+### Updating
+
+Replace both the addon folder and the layout file, then restart WoW and Steam.
 
 ## Usage
 
@@ -63,18 +80,19 @@ The addon cannot see the pads and back buttons, so the layout sends keys for the
 | <kbd>L5</kbd>                       | [Travel](#buttons)                                   |
 | <kbd>R5</kbd>                       | Bags                                                 |
 | D-pad, <kbd>LT</kbd>, <kbd>RT</kbd> | [Gamepad bars](#gamepad-bars)                        |
+| Sticks, menu buttons                | WoW's own                                            |
 
 ### Gamepad bars
 
 Each group of four buttons takes its actions from one [source](#sources):
 
-| Group                                   | Default source                                          |
-| --------------------------------------- | ------------------------------------------------------- |
-| D-pad                                   | Consumables                                             |
-| <kbd>RT</kbd> + letters, then D-pad     | Action Bar 1. A form or stance uses its own bar instead |
-| <kbd>LT</kbd> + letters, then D-pad     | Action Bar 2                                            |
-| <kbd>LT</kbd> + <kbd>RT</kbd> + letters | Class abilities, then Action Bar 3                      |
-| <kbd>LT</kbd> + <kbd>RT</kbd> + D-pad   | Action Bar 4                                            |
+| Group                                                                                  | Default source                                          |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| D-pad                                                                                  | Consumables                                             |
+| <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, then D-pad     | Action Bar 1. A form or stance uses its own bar instead |
+| <kbd>LT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, then D-pad     | Action Bar 2                                            |
+| <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class, then Bar 3                                       |
+| <kbd>LT</kbd> + <kbd>RT</kbd> + D-pad                                                  | Action Bar 4                                            |
 
 Actions go to <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, or to D-pad up, right, down, left. Empty buttons on a bar are skipped, so only the order matters.
 
@@ -92,7 +110,7 @@ Only groups that show an action bar keep changes. Moving an action from a bar to
 
 ## Configuration
 
-Open the options with `/ssm` or the minimap button.
+Open the options with `/ssm` or from the addon menu by the minimap. The gamepad bars and consumables are set per character, and the buttons for every character. WoW's "Defaults" button resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
@@ -108,11 +126,11 @@ Open the options with `/ssm` or the minimap button.
 
 "Skip trade skills on bars" (on by default) and "Skip items on bars" (off by default) apply to every action bar source.
 
-"Restore" stops filling the bars and puts back what they held before the addon changed them.
+Untick "Fill the gamepad bars" to put back what they held before the addon changed them.
 
 ### Buttons
 
-<kbd>A</kbd> and <kbd>Y</kbd> without a trigger, <kbd>R4</kbd>, <kbd>L5</kbd> and <kbd>R5</kbd> can each open a window, jump, target, auto-run, travel or do nothing. <kbd>Y</kbd> can also keep WoW's own target menu.
+<kbd>A</kbd> and <kbd>Y</kbd> without a trigger, <kbd>R4</kbd>, <kbd>L5</kbd> and <kbd>R5</kbd> can each open a window, jump, select, auto-run, travel or do nothing. <kbd>Y</kbd> can also keep WoW's own target menu.
 
 Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
 
@@ -138,9 +156,9 @@ While the addon is on, it uses these keys, except <kbd>Esc</kbd>, in place of an
 
 ### Consumables
 
-"1st choice" to "5th choice" in the options set which group gets a button first. By default:
+"1st choice" to "5th choice" in the options set which kind gets a button first. By default:
 
-| Choice | Group               | Contents                         | D-pad              |
+| Choice | Kind                | Contents                         | D-pad              |
 | ------ | ------------------- | -------------------------------- | ------------------ |
 | 1st    | Potions             | Best healing potion, mana potion | Left, right        |
 |        |                     | Healthstone                      | Left, else up      |
@@ -149,7 +167,7 @@ While the addon is on, it uses these keys, except <kbd>Esc</kbd>, in place of an
 | 4th    | Scrolls and elixirs | Items that last for minutes      | Any free direction |
 | 5th    | Other items         | Any other consumable             | Any free direction |
 
-When its direction is taken, an item goes to any free one. "Nothing" leaves a choice out, and a group that is not chosen is not used.
+When its direction is taken, an item goes to any free one. "Nothing" leaves a choice out, and a kind that is not chosen is not used.
 
 Items are recognized by their English descriptions, so this source stays empty or incomplete in other languages.
 

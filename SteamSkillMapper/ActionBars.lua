@@ -39,7 +39,8 @@ local scheduled, waiting
 local lastFills, hasEdits -- What each fill wrote, and whether WoW's gamepad bar editor was open since
 local reported, requested = {}, {}
 
-local function Say(text)
+-- Every chat message goes through this, so that all name the addon.
+function ns.Say(text)
 	print("Steam Skill Mapper: " .. text)
 end
 
@@ -101,7 +102,7 @@ local function Write(slot, action)
 		if not copied and action.kind == "item" and not requested[action.id] then
 			requested[action.id] = true
 			C_Item.RequestLoadItemDataByID(action.id)
-			C_Timer.After(2, ns.ScheduleSync)
+			C_Timer.After(2, ns.ScheduleUpdate)
 			return true
 		end
 	end
@@ -163,7 +164,7 @@ local function CreateReader(firstOfBar1)
 				local before
 				lists[source], before = ReadBar(first, tradeNames)
 				fill.bars[source] = {
-					name = first == BARS[source] and "Action Bar " .. source:sub(4) or "Form bar",
+					name = first == BARS[source] and "Action Bar " .. source:sub(4) or "Form or stance bar",
 					first = first, actions = lists[source], before = before,
 				}
 			end
@@ -211,7 +212,7 @@ local function FillGroup(group, take, fill, getSlot)
 		local key = action.kind and action.kind .. tostring(action.macro or action.id)
 		if not WriteWithBackup(slot, action) and not reported[key] then
 			reported[key] = true
-			Say(("one action for %s cannot be copied to the gamepad."):format(group.name))
+			ns.Say(("WoW does not allow one of the actions for %s on the gamepad. Its button stays empty."):format(group.name))
 		end
 		table.insert(fill.cells, { slot = slot, source = source, action = action, actual = Read(slot) })
 	end
@@ -236,7 +237,7 @@ local function IsBlocked()
 end
 
 -- Fills the groups that the filter accepts, and remembers the result unless a source was still loading.
-local function Fill(firstOfBar1, isIncluded, getSlot)
+local function FillGroups(firstOfBar1, isIncluded, getSlot)
 	local take, fill = CreateReader(firstOfBar1)
 	local isComplete = true
 	for _, group in ipairs(ns.GROUPS) do
@@ -252,27 +253,53 @@ local function Fill(firstOfBar1, isIncluded, getSlot)
 	end
 end
 
-local function Sync()
-	scheduled = nil
-	if not SteamSkillMapperCharDB.sync then
-		lastFills, hasEdits = nil, false
+-- Puts back what the gamepad bars held before the first fill.
+local function Restore()
+	local db = SteamSkillMapperCharDB
+	if not next(db.backup) then
 		return
 	end
+	for slot, action in pairs(db.backup) do
+		local isCopied = Write(slot, action)
+		if not isCopied then
+			ns.Say("one action that the gamepad bars held before is no longer available. Its button stays empty.")
+		end
+		-- Otherwise Write is waiting for an item's data, and tries again.
+		if not isCopied or IsSame(Read(slot), action) then
+			db.backup[slot] = nil
+		end
+	end
+	if db.stanceBar then
+		C_CVar.SetCVar(STANCE_CVAR, db.stanceBar)
+		db.stanceBar = nil
+	end
+	if not next(db.backup) then
+		ns.Say("the gamepad bars are back as they were.")
+	end
+end
+
+local function Update()
+	scheduled = nil
 	waiting = IsBlocked()
 	-- Empty bars everywhere mean that WoW has not loaded them yet.
 	if waiting or not HasActions() then
+		return
+	end
+	if not SteamSkillMapperCharDB.fill then
+		lastFills, hasEdits = nil, false
+		Restore()
 		return
 	end
 	if hasEdits then
 		for _, fill in ipairs(lastFills or {}) do
 			local problem = ns.ApplyEdits(fill)
 			if problem then
-				Say("that change was undone: " .. problem)
+				ns.Say("that change was undone. " .. problem)
 			end
 		end
 	end
 	lastFills, hasEdits = {}, false
-	Fill(BARS.BAR1, function() return true end,
+	FillGroups(BARS.BAR1, function() return true end,
 		function(group, position) return GetGamepadSlot(group.first + position) end)
 	-- In a form or stance, its own bar takes the place of the RT bar, as it does for Action Bar 1.
 	if not SteamSkillMapperCharDB.stanceBar then
@@ -282,7 +309,8 @@ local function Sync()
 	local stance = C_ActionBar.HasBonusActionBar()
 		and C_GamepadUI.GetFirstGamepadActionBarStorageSlotIndexForActiveStance()
 	if stance then
-		Fill((C_ActionBar.GetBonusBarIndex() - 1) * ns.BUTTONS_PER_BAR + 1, function(group) return group.isStanceBar end,
+		FillGroups((C_ActionBar.GetBonusBarIndex() - 1) * ns.BUTTONS_PER_BAR + 1,
+			function(group) return group.isStanceBar end,
 			function(_, position) return stance + position - 1 end)
 	end
 end
@@ -307,35 +335,11 @@ function ns.GetFilledBars()
 	return bars
 end
 
-function ns.ScheduleSync()
+function ns.ScheduleUpdate()
 	if not scheduled then
 		scheduled = true
-		C_Timer.After(0.5, Sync)
+		C_Timer.After(0.5, Update)
 	end
-end
-
--- Puts back what the gamepad bars held before the first copy. The caller turns copying off.
-function ns.RestoreGamepadBars()
-	local db = SteamSkillMapperCharDB
-	if IsBlocked() then
-		Say("finish combat and put down what the pointer holds, then restore again.")
-		return false
-	end
-	local failed = 0
-	for slot, action in pairs(db.backup) do
-		if Write(slot, action) and IsSame(Read(slot), action) then
-			db.backup[slot] = nil
-		else
-			failed = failed + 1
-		end
-	end
-	if db.stanceBar then
-		C_CVar.SetCVar(STANCE_CVAR, db.stanceBar)
-	end
-	db.stanceBar = nil
-	Say(failed == 0 and "gamepad bars restored."
-		or ("gamepad bars restored, except %d. Press Restore again to retry."):format(failed))
-	return true
 end
 
 -- The gamepad's own slots come after those of every normal, form and totem bar.
@@ -346,8 +350,12 @@ end
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(_, event, slot)
 	if event == "PLAYER_LOGIN" then
-		SteamSkillMapperCharDB = SteamSkillMapperCharDB or { sync = true, backup = {} }
+		SteamSkillMapperCharDB = SteamSkillMapperCharDB or {}
 		local db = SteamSkillMapperCharDB
+		db.backup = db.backup or {}
+		if db.fill == nil then
+			db.fill = true
+		end
 		db.sources = db.sources or {}
 		for _, group in ipairs(ns.GROUPS) do
 			db.sources[group.id] = db.sources[group.id] or group.default
@@ -363,13 +371,13 @@ frame:SetScript("OnEvent", function(_, event, slot)
 		end
 		GamepadActionBarEditFrame:HookScript("OnHide", function()
 			hasEdits = true
-			ns.ScheduleSync()
+			ns.ScheduleUpdate()
 		end)
 	elseif event == "PLAYER_REGEN_ENABLED" or event == "CURSOR_CHANGED" then
 		if waiting then
-			ns.ScheduleSync()
+			ns.ScheduleUpdate()
 		end
 	elseif event ~= "ACTIONBAR_SLOT_CHANGED" or IsSource(slot) then
-		ns.ScheduleSync()
+		ns.ScheduleUpdate()
 	end
 end)

@@ -54,7 +54,7 @@ function tests.writes_nothing_when_nothing_changed()
 	put(game, BAR1, 11, { "macro", "Heal" }, { "item", 404 }, { "companion", 1 })
 	local ns = game.login()
 	game.writes = 0
-	ns.ScheduleSync()
+	ns.ScheduleUpdate()
 	game.runTimers()
 	equal(game.writes, 0)
 end
@@ -63,12 +63,12 @@ function tests.reports_an_action_that_cannot_be_copied_once()
 	local game = wow.new()
 	put(game, BAR1, { "companion", 1 }, 12)
 	local ns = game.login()
-	ns.ScheduleSync()
+	ns.ScheduleUpdate()
 	game.runTimers()
 	equal(group(game, "RT", LETTERS), "- 12 - -")
 	local reports = 0
 	for _, text in ipairs(game.printed) do
-		reports = reports + (text:find("cannot be copied") and 1 or 0)
+		reports = reports + (text:find("does not allow") and 1 or 0)
 	end
 	equal(reports, 1)
 end
@@ -177,18 +177,47 @@ function tests.a_stance_bar_replaces_rt()
 	equal(game.cvars.GamepadStanceBarOverride, "3")
 end
 
-function tests.restore_puts_the_earlier_bars_back()
+function tests.unticking_fill_puts_the_earlier_bars_back()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
 	game.actions[slot] = { "spell", 999 }
 	game.login()
 	equal(game.actions[slot][2], 11)
-	game.press("Earlier gamepad bars")
+	game.tick("Fill the gamepad bars", false)
 	equal(game.actions[slot][2], 999)
-	equal(SteamSkillMapperCharDB.sync, false)
 	equal(next(SteamSkillMapperCharDB.backup), nil)
 	equal(game.cvars.GamepadStanceBarOverride, "1")
+	game.tick("Fill the gamepad bars", true)
+	equal(game.actions[slot][2], 11)
+end
+
+function tests.unticking_fill_waits_for_combat_to_end_and_for_item_data()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
+	game.actions[slot] = { "item", 5 }
+	game.login()
+	game.inCombat = true
+	game.tick("Fill the gamepad bars", false)
+	equal(game.actions[slot][2], 11)
+	game.inCombat = false
+	game.unloadedItems = { [5] = { 0, "", 1 } }
+	game.fire("PLAYER_REGEN_ENABLED")
+	game.runTimers()
+	equal(game.actions[slot][2], 5)
+	equal(next(SteamSkillMapperCharDB.backup), nil)
+end
+
+function tests.unticking_fill_gives_up_on_an_action_that_no_longer_exists()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
+	game.actions[slot] = { "item", 5 }
+	game.login()
+	game.tick("Fill the gamepad bars", false)
+	equal(game.actions[slot], nil)
+	equal(next(SteamSkillMapperCharDB.backup), nil)
 end
 
 -- Lists the first slots of a normal bar.
@@ -311,7 +340,7 @@ function tests.editor_shows_the_bars_behind_the_gamepad_bars()
 		end
 	end
 	equal(table.concat(rows, ", "), "Action Bar 1: icon 11 icon 12, Action Bar 2: icon 1 icon 2 icon 3 icon 4 icon 5 "
-		.. "icon 6 icon 7 icon 8, Action Bar 3:, Action Bar 4:, Form bar: icon 91")
+		.. "icon 6 icon 7 icon 8, Action Bar 3:, Action Bar 4:, Form or stance bar: icon 91")
 end
 
 function tests.changes_without_the_editor_never_reach_the_normal_bars()
@@ -319,7 +348,7 @@ function tests.changes_without_the_editor_never_reach_the_normal_bars()
 	put(game, BAR1, 11, 12)
 	local ns = game.login()
 	game.actions[wow.GAMEPAD_SLOT + LAYERS.RT + A - 1] = nil
-	ns.ScheduleSync()
+	ns.ScheduleUpdate()
 	game.runTimers()
 	equal(group(game, "RT", LETTERS), "11 12 - -")
 end

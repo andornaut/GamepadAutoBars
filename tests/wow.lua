@@ -23,7 +23,6 @@ local function Widget()
 		table.insert(widget.regions, text)
 		return text
 	end
-	function widget.GetWidth() return 140 end
 	function widget.HookScript(self, name, handler) rawset(self, name, handler) end
 	function widget.IsShown(self) return rawget(self, "shown") or false end
 	return setmetatable(widget, { __index = function() return noop end })
@@ -33,9 +32,10 @@ local wow = { GAMEPAD_SLOT = GAMEPAD_SLOT, STANCE_SLOT = STANCE_SLOT }
 
 function wow.new()
 	local game = {
-		actions = {}, bags = {}, items = {}, spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
+		actions = {}, bags = {}, items = {}, unloadedItems = {},
+		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1" },
-		level = 14, writes = 0, printed = {}, bindings = {}, options = {}, checkboxes = {},
+		level = 14, writes = 0, printed = {}, bindings = {}, options = {}, checkboxes = {}, onChange = {}, callbacks = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}
@@ -71,10 +71,24 @@ function wow.new()
 
 	-- Presses the button that an option shows, and returns its new text.
 	function game.press(option)
-		local text
-		game.options[option]({ SetText = function(_, value) text = value end })
+		local row = game.options[option]
+		row.onClick(row.Button)
 		game.runTimers()
-		return text
+		return row.text
+	end
+
+	-- Fires an event of WoW's own interface code.
+	function game.trigger(event, ...)
+		for _, callback in ipairs(game.callbacks[event] or {}) do
+			callback("owner", ...)
+		end
+		game.runTimers()
+	end
+
+	-- Ticks or unticks a checkbox.
+	function game.tick(option, value)
+		game.checkboxes[option]:SetValue(value)
+		game.runTimers()
 	end
 
 	local function Edit(slot)
@@ -135,7 +149,6 @@ function wow.new()
 		InCombatLockdown = function() return game.inCombat end,
 		UnitLevel = function() return game.level end,
 		UnitExists = function() return false end,
-		Minimap = Widget(),
 		UIParent = Widget(),
 		GamepadActionBarEditFrame = editor,
 		SlashCmdList = {},
@@ -184,9 +197,28 @@ function wow.new()
 		CreateSettingsListSectionHeaderInitializer = function() return {} end,
 		CreateSettingsButtonInitializer = function(name, text, onClick, _, addSearchTags)
 			assert(addSearchTags ~= nil, "WoW requires this argument")
-			game.options[name] = onClick
-			return { data = { buttonText = text } }
+			local initializer = { data = { buttonText = text } }
+			local row = { onClick = onClick, text = text, GetElementData = function() return initializer end }
+			row.Button = { SetText = function(_, value) row.text = value end }
+			game.options[name] = row
+			return initializer
 		end,
+		EventRegistry = {
+			RegisterCallback = function(_, event, callback)
+				game.callbacks[event] = game.callbacks[event] or {}
+				table.insert(game.callbacks[event], callback)
+			end,
+		},
+		SettingsPanel = {
+			GetSettingsList = function()
+				return { ScrollBox = { ForEachFrame = function(_, callback)
+					callback({ GetElementData = function() return {} end }) -- A heading has no button
+					for _, row in pairs(game.options) do
+						callback(row)
+					end
+				end } }
+			end,
+		},
 
 		Enum = {
 			GamepadStanceBarOverride = { Page1RightBar = 3 },
@@ -208,13 +240,16 @@ function wow.new()
 			RegisterVerticalLayoutCategory = function()
 				return { GetID = function() return 7 end }, { AddInitializer = function(_, initializer) assert(initializer) end }
 			end,
-			RegisterAddOnSetting = function(_, _, key, db, kind, name, default)
+			RegisterAddOnSetting = function(_, variable, key, db, kind, name, default)
 				assert(type(db[key]) == kind and type(default) == kind, name)
-				local setting = { SetValue = function(_, value) db[key] = value end }
+				local setting = { SetValue = function(_, value)
+					db[key] = value
+					game.onChange[variable]()
+				end }
 				game.checkboxes[name] = setting
 				return setting
 			end,
-			SetOnValueChangedCallback = noop,
+			SetOnValueChangedCallback = function(variable, callback) game.onChange[variable] = callback end,
 			CreateCheckbox = noop,
 			RegisterAddOnCategory = noop,
 			OpenToCategory = function(id) game.opened = id end,
@@ -249,7 +284,7 @@ function wow.new()
 			end,
 			GetItemInfo = function(id) return "name", "link", 1, 1, game.items[id][3] end,
 			IsUsableItem = function() return true end,
-			RequestLoadItemDataByID = noop,
+			RequestLoadItemDataByID = function(id) game.items[id] = game.items[id] or game.unloadedItems[id] end,
 			PickupItem = function(id) game.cursor = game.items[id] and { "item", id } end,
 		},
 		C_Spell = {

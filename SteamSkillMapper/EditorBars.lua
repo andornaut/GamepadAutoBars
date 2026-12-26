@@ -2,7 +2,7 @@
 -- are pictures only: they cannot be clicked or used.
 local _, ns = ...
 
-local ICON_SIZE, GAP, LABEL_WIDTH, PADDING = 32, 4, 110, 12
+local ICON_SIZE, GAP, LABEL_WIDTH, PADDING = 32, 4, 140, 12
 local ROW_HEIGHT = ICON_SIZE + GAP
 local EMPTY_ICON = "Interface\\PaperDoll\\UI-Backpack-EmptySlot"
 

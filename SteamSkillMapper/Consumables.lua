@@ -1,7 +1,7 @@
--- Picks up to four consumables, in the order of groups that the options name.
+-- Picks up to four consumables, in the order of kinds that the options name.
 local _, ns = ...
 
-ns.CONSUMABLE_GROUPS = {
+ns.CONSUMABLE_KINDS = {
 	{ "POTIONS", "Potions" },
 	{ "BANDAGES", "Bandages" },
 	{ "FOOD", "Food and drink" },
@@ -11,10 +11,10 @@ ns.CONSUMABLE_GROUPS = {
 }
 ns.DEFAULT_CONSUMABLE_ORDER = { "POTIONS", "BANDAGES", "FOOD", "BUFFS", "OTHER" }
 
--- D-pad directions, in the order that groups fill them.
+-- D-pad directions, in the order that kinds fill them.
 local UP, RIGHT, DOWN, LEFT = 1, 2, 3, 4
--- The kinds in each group and the directions that suit them. Any free direction takes what does not fit there.
-local KINDS = {
+-- The types in each kind and the directions that suit them. Any free direction takes what does not fit there.
+local TYPES = {
 	POTIONS = { { "healthPotion", LEFT }, { "manaPotion", RIGHT }, { "healthstone", LEFT, UP } },
 	BANDAGES = { { "bandage", LEFT, UP } },
 	FOOD = { { "food", UP }, { "drink", DOWN } },
@@ -27,26 +27,26 @@ local function IsBuff(text)
 	return text:find("%d+ min") ~= nil or text:find("%d+ hour") ~= nil
 end
 
--- Returns the kinds of a consumable that have a place of their own on the D-pad.
-local function GetKinds(subclass, text)
+-- Returns the types of a consumable that have a place of their own on the D-pad.
+local function GetTypes(subclass, text)
 	if subclass == Enum.ItemConsumableSubclass.Bandage then
 		return { "bandage" }
 	end
-	local kinds = {}
+	local types = {}
 	if text:find("restores") then
 		local isSeated = text:find("seated")
 		if text:find("health") or text:find("life") then
 			local isPotion = subclass == Enum.ItemConsumableSubclass.Potion
-			table.insert(kinds, isSeated and "food" or isPotion and "healthPotion" or "healthstone")
+			table.insert(types, isSeated and "food" or isPotion and "healthPotion" or "healthstone")
 		end
 		if text:find("mana") then
-			table.insert(kinds, isSeated and "drink" or "manaPotion")
+			table.insert(types, isSeated and "drink" or "manaPotion")
 		end
 	end
-	return kinds
+	return types
 end
 
--- Returns the best item of each kind and lists of the other consumables by group, or nil while WoW is loading data.
+-- Returns the best item of each type and lists of the other consumables by kind, or nil while WoW is loading data.
 local function FindItems()
 	local best, buffs, others, seen, isLoading = {}, {}, {}, {}, false
 	for bag = 0, NUM_BAG_SLOTS do
@@ -67,15 +67,15 @@ local function FindItems()
 						C_Spell.RequestLoadSpellData(spell)
 					end
 				elseif minLevel <= UnitLevel("player") then
-					local kinds = GetKinds(subclass, text)
+					local types = GetTypes(subclass, text)
 					local amount = tonumber((text:gsub(",", ""):match("%d+"))) or 0
-					for _, kind in ipairs(kinds) do
-						local isUsable = kind ~= "bandage" or C_Item.IsUsableItem(id)
-						if isUsable and (not best[kind] or amount > best[kind].amount) then
-							best[kind] = { id = id, amount = amount }
+					for _, itemType in ipairs(types) do
+						local isUsable = itemType ~= "bandage" or C_Item.IsUsableItem(id)
+						if isUsable and (not best[itemType] or amount > best[itemType].amount) then
+							best[itemType] = { id = id, amount = amount }
 						end
 					end
-					if #kinds == 0 and C_Item.IsUsableItem(id) then
+					if #types == 0 and C_Item.IsUsableItem(id) then
 						table.insert(IsBuff(text) and buffs or others, { id = id, level = minLevel })
 					end
 				end
@@ -101,7 +101,7 @@ end
 function ns.GetConsumables()
 	local best, lists = FindItems()
 	if not best then
-		C_Timer.After(2, ns.ScheduleSync)
+		C_Timer.After(2, ns.ScheduleUpdate)
 		return nil
 	end
 	local actions, used = {}, {}
@@ -114,19 +114,19 @@ function ns.GetConsumables()
 		end
 	end
 	local anywhere = { UP, RIGHT, DOWN, LEFT }
-	for _, group in ipairs(SteamSkillMapperCharDB.consumableOrder) do
-		local kinds = KINDS[group] or {}
-		for _, kind in ipairs(kinds) do
-			if best[kind[1]] then
-				Place(best[kind[1]].id, { select(2, unpack(kind)) })
+	for _, kind in ipairs(SteamSkillMapperCharDB.consumableOrder) do
+		local types = TYPES[kind] or {}
+		for _, itemType in ipairs(types) do
+			if best[itemType[1]] then
+				Place(best[itemType[1]].id, { select(2, unpack(itemType)) })
 			end
 		end
-		for _, kind in ipairs(kinds) do
-			if best[kind[1]] then
-				Place(best[kind[1]].id, anywhere)
+		for _, itemType in ipairs(types) do
+			if best[itemType[1]] then
+				Place(best[itemType[1]].id, anywhere)
 			end
 		end
-		for _, item in ipairs(lists[group] or {}) do
+		for _, item in ipairs(lists[kind] or {}) do
 			Place(item.id, anywhere)
 		end
 	end
