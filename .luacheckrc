@@ -5,7 +5,7 @@ files["SteamSkillMapper"] = {
 	globals = { "SLASH_STEAMSKILLMAPPER1", "SlashCmdList", "SteamSkillMapperCharDB", "SteamSkillMapperDB",
 		"SteamSkillMapper_OpenOptions" },
 	read_globals = {
-		"CONTROLS_LABEL", "C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
+		"CONTROLS_LABEL", "C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_InputInterfaceStyle", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
 		"C_Timer", "ClearCursor", "ClearOverrideBindings", "CreateFrame",
 		"CreateSettingsListSectionHeaderInitializer", "Dismount", "Enum", "EventRegistry", "GamepadActionBarBindingUtil",
 		"GamepadActionBarEditFrame", "GamepadMainActionBarFrame", "GetActionInfo", "GetActionText", "GetCursorInfo",

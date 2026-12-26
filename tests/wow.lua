@@ -34,7 +34,7 @@ function wow.new()
 	local game = {
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
-		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1" },
+		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1", InputDeviceInterfaceStyle = "1" },
 		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {}, dropdowns = {}, checkboxes = {}, onChange = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
@@ -209,6 +209,7 @@ function wow.new()
 
 		Enum = {
 			GamepadStanceBarOverride = { Page1RightBar = 3 },
+			InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 },
 			ItemClass = { Consumable = 0 },
 			ItemConsumableSubclass = { Potion = 1, Bandage = 7 },
 			SpellBookItemType = { Flyout = 4 },
@@ -258,6 +259,7 @@ function wow.new()
 			GetBonusBarIndex = function() return game.stanceBar end,
 		},
 		C_GamepadUI = { GetFirstGamepadActionBarStorageSlotIndexForActiveStance = function() return STANCE_SLOT end },
+		C_InputInterfaceStyle = { GetCurrentStyle = function() return tonumber(game.cvars.InputDeviceInterfaceStyle) end },
 		C_CVar = {
 			GetCVar = function(name) return game.cvars[name] end,
 			SetCVar = function(name, value) game.cvars[name] = value end,

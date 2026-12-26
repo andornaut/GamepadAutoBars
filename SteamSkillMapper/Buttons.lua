@@ -2,7 +2,7 @@
 local _, ns = ...
 
 -- The WoW Forever layout in Steam sends these keys. The addon cannot see the pads themselves.
-local SELECT_KEY = "CTRL-F11"
+local SELECT_KEY, MODE_KEY = "CTRL-F11", "CTRL-SHIFT-F12"
 ns.BUTTONS = {
 	{ id = "a", key = "[", name = "A without a trigger", default = "TARGETMOUSEOVER", onScreen = 4 },
 	{ id = "y", key = "NUMPADMULTIPLY", name = "Y without a trigger", default = "JUMP", onScreen = 2 },
@@ -25,7 +25,7 @@ local ACTIONS = {
 }
 local TARGET_MENU = { "TARGETMENU", "Target menu (WoW's own)" } -- For Y only
 local TRAVEL_SPELLS = { 783, 2645 } -- Travel Form, Ghost Wolf
-local LEFT_CLICK_CVAR = "interactOnLeftClick"
+local LEFT_CLICK_CVAR, MODE_CVAR = "interactOnLeftClick", "InputDeviceInterfaceStyle"
 
 local frame = CreateFrame("Frame")
 local pending
@@ -36,6 +36,18 @@ mountButton:SetScript("OnClick", function()
 	else
 		C_MountJournal.SummonByID(0) -- A random favorite
 	end
+end)
+
+-- Switches between Gamepad (Alpha) mode and the mouse and keyboard, as the checkbox in WoW's options does.
+local modeButton = CreateFrame("Button", "SteamSkillMapperModeButton")
+modeButton:SetScript("OnClick", function()
+	if InCombatLockdown() then
+		ns.Say("gamepad mode cannot change in combat. Try again when it ends.")
+		return
+	end
+	local modes = Enum.InputDeviceInterfaceType
+	local isGamepad = C_InputInterfaceStyle.GetCurrentStyle() == modes.Gamepad
+	C_CVar.SetCVar(MODE_CVAR, tostring(isGamepad and modes.Mkb or modes.Gamepad))
 end)
 
 local function HasMount()
@@ -107,6 +119,7 @@ function ns.ApplyButtons()
 	pending = nil
 	ClearOverrideBindings(frame)
 	SetOverrideBinding(frame, true, SELECT_KEY, "TARGETMOUSEOVER")
+	SetOverrideBindingClick(frame, true, MODE_KEY, modeButton:GetName())
 	for _, button in ipairs(ns.BUTTONS) do
 		if button.onScreen then
 			SetOnScreenButton(button)

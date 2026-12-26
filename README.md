@@ -79,6 +79,7 @@ Replace both the addon folder and the layout file, then restart WoW and Steam.
 | <kbd>R4</kbd>                       | Map                                                  |
 | <kbd>L5</kbd>                       | [Travel](#buttons)                                   |
 | <kbd>R5</kbd>                       | Bags                                                 |
+| <kbd>...</kbd>                      | Switch [gamepad mode](#gamepad-mode) on or off       |
 | D-pad, <kbd>LT</kbd>, <kbd>RT</kbd> | [Gamepad bars](#gamepad-bars)                        |
 | Sticks, menu buttons                | WoW's own                                            |
 
@@ -107,6 +108,10 @@ While WoW's gamepad bar editor is open, the top of the screen shows the action b
 - An action removed from a gamepad bar is removed from its action bar
 
 Only groups that show an action bar keep changes. Moving an action from a bar to consumables, class abilities or trade skills is undone.
+
+### Gamepad mode
+
+<kbd>...</kbd> switches between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
 
 ## Configuration
 
@@ -150,6 +155,7 @@ Travel is a random favorite mount if you can ride one, else Travel Form or Ghost
 | <kbd>Y</kbd> without a trigger or bumper    | <kbd>Y</kbd> and <kbd>Numpad \*</kbd>                                                            |
 | <kbd>L4</kbd>                               | <kbd>Esc</kbd>                                                                                   |
 | <kbd>R4</kbd>, <kbd>L5</kbd>, <kbd>R5</kbd> | <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F11</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd> |
+| <kbd>...</kbd>                              | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>                                                  |
 
 While the addon is on, it uses these keys, except <kbd>Esc</kbd>, in place of anything you bound to them.
 

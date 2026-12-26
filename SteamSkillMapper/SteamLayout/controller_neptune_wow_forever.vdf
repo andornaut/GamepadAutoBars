@@ -489,6 +489,21 @@
 					}
 				}
 			}
+			"button_capture"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_CONTROL"
+							"binding"		"key_press LEFT_SHIFT"
+							"binding"		"key_press F12"
+						}
+					}
+				}
+			}
 			"button_back_left_upper"
 			{
 				"activators"

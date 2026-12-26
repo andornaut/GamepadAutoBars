@@ -36,6 +36,20 @@ function tests.travel_prefers_a_usable_mount_then_a_spell_then_auto_run()
 	assert(game.mounted)
 end
 
+function tests.a_button_switches_gamepad_mode_except_in_combat()
+	local game = wow.new()
+	game.login()
+	assert(game.bindings["CTRL-SHIFT-F12"] == "CLICK SteamSkillMapperModeButton")
+	local function Press()
+		game.SteamSkillMapperModeButton.OnClick()
+		return game.cvars.InputDeviceInterfaceStyle
+	end
+	assert(Press() == "0")
+	assert(Press() == "1")
+	game.inCombat = true
+	assert(Press() == "1")
+end
+
 function tests.a_and_y_replace_wows_own_actions()
 	local game = wow.new()
 	game.login()
