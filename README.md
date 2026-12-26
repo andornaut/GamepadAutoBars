@@ -193,11 +193,11 @@ make package  # build dist/SteamSkillMapper-<version>.zip (requires zip)
 
 The [tests](./tests) run the addon against a [stand-in for WoW's API](./tests/wow.lua). After changing a Lua file in the AddOns folder, enter `/reload` in WoW. A new file or a change to the `.toc` needs a restart.
 
-The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 128 x 128 TGA version:
+The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 TGA version. WoW skips pixels when it shrinks a larger one, which makes the icon in the addon list noisy:
 
 ```bash
 rsvg-convert -w 1024 media/icon.svg \
-  | convert - -resize 128x128 -unsharp 0x0.6 -alpha set -orient TopLeft -depth 8 -compress none SteamSkillMapper/Icon.tga
+  | convert - -resize 64x64 -alpha set -orient TopLeft -depth 8 -compress none SteamSkillMapper/Icon.tga
 ```
 
 ### Releasing
