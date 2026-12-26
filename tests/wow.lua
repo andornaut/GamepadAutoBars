@@ -4,7 +4,7 @@ local STANCE_SLOT = 401
 
 local function noop() end
 
--- An object that accepts any method call.
+-- An object that accepts any method call. WoW's methods start with a capital, unlike the addon's own fields.
 local function Widget()
 	local widget = { regions = {} }
 	function widget.SetScript(self, name, handler) rawset(self, name, handler) end
@@ -44,7 +44,7 @@ local function Widget()
 	end
 	function widget.Show(self) self:SetShown(true) end
 	function widget.Hide(self) self:SetShown(false) end
-	return setmetatable(widget, { __index = function() return noop end })
+	return setmetatable(widget, { __index = function(_, name) return name:find("^%u") and noop or nil end })
 end
 
 -- Adds what a test does to the game: events, options and the gamepad bar editor.

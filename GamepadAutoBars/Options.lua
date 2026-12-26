@@ -2,16 +2,6 @@
 local _, ns = ...
 local category
 
--- WoW's own log of what it blocks an addon from doing, in Logs/taint.log. WoW forgets this setting on /reload, and
--- turning it on again empties the file, so only quitting keeps a record.
-local LOG_CVAR = "taintLog"
-local function ApplyLog()
-	local level = GamepadAutoBarsDB.logProblems and "2" or "0"
-	if C_CVar.GetCVar(LOG_CVAR) ~= level then
-		C_CVar.SetCVar(LOG_CVAR, level)
-	end
-end
-
 local function AddOptions()
 	local db = GamepadAutoBarsDB
 	local function AddCheckbox(key, name, onChange, tooltip)
@@ -19,6 +9,7 @@ local function AddOptions()
 	end
 
 	ns.AddHeading("Gamepad bars")
+	ns.AddText("Choose what each group of buttons shows. The addon fills them in order and keeps them up to date.")
 	AddCheckbox("fill", "Fill the gamepad bars", ns.ScheduleUpdate,
 		"Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in WoW's "
 		.. "gamepad bar editor, it moves on the action bar too. Untick to put back what the gamepad bars held before.")
@@ -34,21 +25,26 @@ local function AddOptions()
 	end
 
 	ns.AddHeading("Consumables")
+	ns.AddText("For buttons set to Consumables: the best items in your bags. The 1st choice gets a button first.")
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
 			ns.ScheduleUpdate, "The 1st choice gets a button first. What you do not choose here is not used.")
 	end
 
-	local function AddPlaces(heading, choices, chosen, defaults)
+	local function AddPlaces(heading, text, choices, chosen, defaults)
 		ns.AddHeading(heading)
+		ns.AddText(text)
 		for place, name in ipairs({ "Top", "Right", "Bottom", "Left" }) do
 			ns.AddDropdown(name, choices, chosen, place, defaults[place], ns.ScheduleUpdate,
 				"The command on this side of the D-pad, or of the letters if you chose them for commands.")
 		end
 	end
-	AddPlaces("Commands", ns.COMMANDS, db.commands, ns.DEFAULT_COMMANDS)
+	AddPlaces("Commands",
+		"For buttons set to Commands: what each button does. Each command is a macro that you can edit.",
+		ns.COMMANDS, db.commands, ns.DEFAULT_COMMANDS)
 	-- Shown to every class, because the options are for the whole account.
-	AddPlaces("Pet commands", ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS)
+	AddPlaces("Pet commands", "For buttons set to Pet commands. Only hunters and warlocks get them.",
+		ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS)
 
 	ns.AddHeading("Steam Controller")
 	ns.AddText("These options need the WoW Forever layout in Steam. This addon cannot add it to Steam or check that "
@@ -69,11 +65,7 @@ local function AddOptions()
 	end
 	ns.UpdateRows()
 
-	ns.AddHeading("Problems")
-	AddCheckbox("logProblems", "Record blocked actions", ApplyLog,
-		"Helps to find out why WoW says that this addon was blocked. To keep the "
-			.. "record, quit WoW right after the message. It is in Logs/taint.log until you start WoW again.")
-	ns.AddResetButton("All of these options", "Puts back every option on this page, for all your characters.")
+	ns.AddResetButton("Puts back every option on this page, for all your characters.")
 
 	category = Settings.RegisterCanvasLayoutCategory(ns.page, "Gamepad Auto Bars")
 	Settings.RegisterAddOnCategory(category)
@@ -91,7 +83,6 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function()
 	AddOptions()
-	ApplyLog()
 	SLASH_GAMEPADAUTOBARS1 = "/gab"
 	SlashCmdList.GAMEPADAUTOBARS = ns.OpenOptions
 	GamepadAutoBars_OpenOptions = ns.OpenOptions -- Named in the .toc for the addon menu

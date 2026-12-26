@@ -39,6 +39,8 @@ Run `make check` first. The Lua tests use a stand-in for WoW's API, so they cann
 
 Look for the popup "has been blocked from an action only available to the Blizzard UI" and for "Interface action failed because of an AddOn" in chat. Either means that the addon tainted a protected action. The popup's first button disables the addon, so press Ignore or enter `/reload`.
 
+To find the cause, enter `/console taintLog 2`, repeat the action and quit WoW. Then read `_forever_/Logs/taint.log` before starting WoW again, which empties it, as `/reload` does. WoW forgets the setting on `/reload`.
+
 To see Lua errors, enter `/console scriptErrors 1`, and `/console scriptErrors 0` when done. To print data, add a temporary `print` to the installed copy, not to the repository, then run `install` again.
 
 ## Steam

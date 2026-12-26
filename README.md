@@ -95,10 +95,6 @@ Untick "Fill the gamepad bars" to put back what they held before the addon chang
 
 The bars cannot change in combat. Changes apply when it ends.
 
-### Problems
-
-If WoW says that Gamepad Auto Bars "has been blocked from an action", press Ignore and tick "Record blocked actions" in the options. When it happens again, press Ignore and quit WoW. The cause is then in `_forever_/Logs/taint.log`: copy the file before you start WoW again or enter `/reload`, which empties it. The option (off by default) sets WoW's `taintLog` console variable to 2, and unticking it sets 0.
-
 ### Consumables
 
 "1st choice" to "5th choice" in the options set which kind gets a button first. By default:

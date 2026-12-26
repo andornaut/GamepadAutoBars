@@ -126,7 +126,7 @@ end
 function tests.a_second_press_resets_the_options()
 	local game = wow.new()
 	game.login()
-	local texts, button = GetTexts(game), game.option("All of these options")
+	local texts, button = GetTexts(game), game.option("Reset to defaults")
 	ChangeOneOfEach(game)
 	game.tick("Fill the gamepad bars", false)
 	button:OnClick()
@@ -232,14 +232,6 @@ function tests.entering_the_page_selects_an_option_that_shows()
 	game.page:Show()
 	SettingsPanel:FocusContainer()
 	assert(game.cursorOn == "first option")
-end
-
-function tests.records_blocked_actions_while_ticked()
-	local game = wow.new()
-	game.login()
-	assert(game.cvars.taintLog == "0")
-	game.tick("Record blocked actions", true)
-	assert(game.cvars.taintLog == "2")
 end
 
 function tests.the_slash_command_and_the_addon_menu_open_the_options()

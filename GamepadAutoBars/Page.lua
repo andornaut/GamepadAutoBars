@@ -3,7 +3,7 @@
 local _, ns = ...
 
 local LABEL_X, CONTROL_X, CONTROL_WIDTH = 37, 270, 230
-local ROW_HEIGHT, HEADING_HEIGHT = 30, 45
+local ROW_HEIGHT, HEADING_HEIGHT, LINE_HEIGHT = 30, 45, 30
 local LIST_ROW_HEIGHT, LIST_PADDING = 22, 8
 local RESET_TEXT, CONFIRM_TEXT = "Reset to defaults", "Press again to reset"
 
@@ -113,18 +113,22 @@ local function ShowTooltip(control)
 	GameTooltip:Show()
 end
 
-local function AddRow(control, name, tooltip, isUsable)
-	local label = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-	label:SetPoint("LEFT", content, "TOPLEFT", LABEL_X, -height - ROW_HEIGHT / 2)
-	label:SetText(name)
+local function AddControl(control, title, tooltip)
 	control:SetPoint("LEFT", content, "TOPLEFT", CONTROL_X, -height - ROW_HEIGHT / 2)
-	control.title, control.tooltip = section .. ": " .. name, tooltip
-	control.label, control.isUsable = label, isUsable
+	control.title, control.tooltip = title, tooltip
 	control:SetScript("OnEnter", ShowTooltip)
 	control:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	table.insert(controls, control)
 	height = height + ROW_HEIGHT
 	content:SetHeight(height + 10)
+end
+
+local function AddRow(control, name, tooltip, isUsable)
+	local label = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+	label:SetPoint("LEFT", content, "TOPLEFT", LABEL_X, -height - ROW_HEIGHT / 2)
+	label:SetText(name)
+	control.label, control.isUsable = label, isUsable
+	AddControl(control, section .. ": " .. name, tooltip)
 end
 
 -- Greys out the rows that do nothing now.
@@ -223,7 +227,7 @@ local function ResetAll()
 	CloseList()
 	local isChanged = {}
 	for _, control in ipairs(controls) do
-		if control.Reset then
+		if control.onChange then
 			control.Reset()
 			isChanged[control.onChange] = true
 		end
@@ -233,8 +237,14 @@ local function ResetAll()
 	end
 end
 
--- The first press asks for a second one, because WoW's own confirmation switches the gamepad bindings.
-function ns.AddResetButton(name, tooltip)
+-- Below a line, because it belongs to no section. The first press asks for a second one, because WoW's own confirmation
+-- switches the gamepad bindings.
+function ns.AddResetButton(tooltip)
+	local line = content:CreateTexture(nil, "ARTWORK")
+	line:SetAtlas("Options_HorizontalDivider", true)
+	line:SetPoint("TOPLEFT", 7, -height - LINE_HEIGHT / 2)
+	line:SetWidth(CONTROL_X + CONTROL_WIDTH - 7)
+	height = height + LINE_HEIGHT
 	local button = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
 	button:SetSize(CONTROL_WIDTH, 25)
 	button:SetText(RESET_TEXT)
@@ -246,7 +256,7 @@ function ns.AddResetButton(name, tooltip)
 			ResetAll()
 		end
 	end)
-	AddRow(button, name, tooltip)
+	AddControl(button, RESET_TEXT, tooltip)
 	button:SetScript("OnLeave", function(self)
 		self.isAsking = false
 		self:SetText(RESET_TEXT)
