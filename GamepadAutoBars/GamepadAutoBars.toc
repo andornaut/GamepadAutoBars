@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: Gamepad Auto Bars
+## Notes: Fills the gamepad bars from your action bars, class abilities, trade skills and consumables. Optionally adds the pads and back buttons of the Steam Controller. /gab opens the options.
+## Author: andornaut
+## Version: 0.0.1
+## X-License: MIT
+## X-Website: https://github.com/andornaut/GamepadAutoBars
+## IconTexture: Interface\AddOns\GamepadAutoBars\Icon
+## AddonCompartmentFunc: GamepadAutoBars_OpenOptions
+## SavedVariables: GamepadAutoBarsDB
+## SavedVariablesPerCharacter: GamepadAutoBarsCharDB
+
+Consumables.lua
+Skills.lua
+Commands.lua
+ActionBars.lua
+Edits.lua
+EditorBars.lua
+SteamController.lua
+Page.lua
+Options.lua

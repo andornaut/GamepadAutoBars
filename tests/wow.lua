@@ -25,6 +25,7 @@ local function Widget()
 	end
 	function widget.HookScript(self, name, handler) rawset(self, name, handler) end
 	function widget.SetText(self, value) rawset(self, "text", value) end
+	function widget.SetEnabled(self, value) rawset(self, "enabled", value) end
 	function widget.SetChecked(self, value) rawset(self, "checked", value) end
 	function widget.GetChecked(self) return rawget(self, "checked") end
 	function widget.IsShown(self) return rawget(self, "shown") or false end
@@ -67,9 +68,9 @@ local function AddControls(game, frames, timers, editor)
 	-- Logs in and lets the addon settle.
 	function game.login()
 		local ns = {}
-		for _, file in ipairs({ "Consumables", "Skills", "Commands", "ActionBars", "Edits", "EditorBars", "Buttons",
+		for _, file in ipairs({ "Consumables", "Skills", "Commands", "ActionBars", "Edits", "EditorBars", "SteamController",
 			"Page", "Options" }) do
-			assert(loadfile("SteamSkillMapper/" .. file .. ".lua"))("SteamSkillMapper", ns)
+			assert(loadfile("GamepadAutoBars/" .. file .. ".lua"))("GamepadAutoBars", ns)
 		end
 		game.fire("PLAYER_LOGIN")
 		game.fire("PLAYER_ENTERING_WORLD")
@@ -122,14 +123,6 @@ local function AddControls(game, frames, timers, editor)
 		game.runTimers()
 	end
 
-	-- Fires an event of WoW's own interface code.
-	function game.trigger(event, ...)
-		for _, callback in ipairs(game.callbacks[event] or {}) do
-			callback("owner", ...)
-		end
-		game.runTimers()
-	end
-
 	-- Ticks or unticks a checkbox.
 	function game.tick(name, value)
 		local checkbox = game.option(name)
@@ -150,21 +143,6 @@ local function AddControls(game, frames, timers, editor)
 		game.runTimers()
 		game.mayEditBars = false
 	end
-end
-
--- WoW's own A, X, Y and B buttons without a trigger.
-local function CreateOnScreenButtons()
-	local onScreen = {}
-	for index = 1, 4 do
-		local button = Widget()
-		button.SpecialActionIcon = {
-			SetAtlas = function(_, atlas) button.icon = atlas end,
-			SetTexture = function(_, texture) button.icon = texture end,
-		}
-		button.OnClick = "WoW's own"
-		onScreen["ActionButton" .. index] = button
-	end
-	return onScreen
 end
 
 -- Frames, timers, WoW's settings and its modes.
@@ -195,7 +173,6 @@ local function GetInterface(game, frames, timers, editor)
 		end,
 		InCombatLockdown = function() return game.inCombat end,
 		UnitLevel = function() return game.level end,
-		UnitExists = function() return false end,
 		UIParent = Widget(),
 		GamepadActionBarEditFrame = editor,
 		SlashCmdList = {},
@@ -208,7 +185,6 @@ local function GetInterface(game, frames, timers, editor)
 			SpellBookItemType = { Flyout = 4 },
 			SpellBookSpellBank = { Player = 0 },
 		},
-		GamepadMainActionBarFrame = { PageUnit = { actionBars = { topBar = { Right = game.onScreen } } } },
 		C_InputInterfaceStyle = { GetCurrentStyle = function() return tonumber(game.cvars.InputDeviceInterfaceStyle) end },
 		C_CVar = {
 			GetCVar = function(name) return game.cvars[name] end,
@@ -328,13 +304,6 @@ local function GetOptions(game)
 		},
 		SmartNavigation_MarkFrameIgnored = AssertMayMove,
 		SmartNavigation_SetCustomCursorAnchorPointForFrame = AssertMayMove,
-		CONTROLS_LABEL = "Controls",
-		EventRegistry = {
-			RegisterCallback = function(_, event, callback)
-				game.callbacks[event] = game.callbacks[event] or {}
-				table.insert(game.callbacks[event], callback)
-			end,
-		},
 		Settings = {
 			RegisterCanvasLayoutCategory = function(page)
 				game.page = page
@@ -429,13 +398,12 @@ function wow.new()
 		macros = { { name = "Heal" } }, class = "SHAMAN",
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
-		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1", InputDeviceInterfaceStyle = "1" },
-		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {},
+		cvars = { GamepadStanceBarOverride = "1", InputDeviceInterfaceStyle = "1" },
+		level = 14, writes = 0, printed = {}, bindings = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}
 	local editor = Widget()
-	game.onScreen = CreateOnScreenButtons()
 	game.editor = editor
 	AddControls(game, frames, timers, editor)
 	for _, globals in ipairs({
@@ -445,7 +413,7 @@ function wow.new()
 			_G[name] = value
 		end
 	end
-	SteamSkillMapperDB, SteamSkillMapperCharDB = nil, nil
+	GamepadAutoBarsDB, GamepadAutoBarsCharDB = nil, nil
 	return game
 end
 

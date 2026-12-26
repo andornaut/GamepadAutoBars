@@ -1,28 +1,52 @@
 local wow = dofile("tests/wow.lua")
 local tests = {}
 
-function tests.binds_the_defaults()
+-- A game in which the Steam part is on.
+local function new()
+	local game = wow.new()
+	GamepadAutoBarsDB = { steam = true }
+	return game
+end
+
+function tests.is_off_and_leaves_wow_alone_by_default()
 	local game = wow.new()
 	game.login()
-	assert(game.bindings["CTRL-F11"] == "TARGETMOUSEOVER")
-	assert(game.bindings["["] == "TARGETMOUSEOVER")
-	assert(game.bindings["NUMPADMULTIPLY"] == "JUMP")
-	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
-	assert(game.bindings["SHIFT-F12"] == "OPENALLBAGS")
+	assert(next(game.bindings) == nil)
+end
+
+function tests.the_checkbox_turns_everything_on_and_off()
+	local game = wow.new()
+	game.login()
+	assert(game.option("Hold View").enabled == false)
+	game.tick("Use the Steam layout", true)
+	assert(game.option("Hold View").enabled == true)
+	for key, action in pairs({
+		["CTRL-F11"] = "TARGETMOUSEOVER",
+		["CTRL-SHIFT-F11"] = "TOGGLEGAMEMENU",
+		["CTRL-F12"] = "TOGGLEWORLDMAP",
+		["SHIFT-F11"] = "TOGGLEAUTORUN",
+		["SHIFT-F12"] = "OPENALLBAGS",
+		["CTRL-SHIFT-F12"] = "CLICK GamepadAutoBarsModeButton",
+		["CTRL-SHIFT-F10"] = "CLICK GamepadActionBarEditFrameEnterEditMode",
+	}) do
+		assert(game.bindings[key] == action, key)
+	end
+	game.tick("Use the Steam layout", false)
+	assert(next(game.bindings) == nil)
 end
 
 function tests.waits_for_combat_to_end()
-	local game = wow.new()
+	local game = new()
 	game.inCombat = true
 	game.login()
 	assert(next(game.bindings) == nil)
 	game.inCombat = false
 	game.fire("PLAYER_REGEN_ENABLED")
-	assert(game.bindings["["] == "TARGETMOUSEOVER")
+	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
 end
 
 function tests.travel_prefers_a_usable_mount_then_a_spell_then_auto_run()
-	local game = wow.new()
+	local game = new()
 	game.mounts = { 5 }
 	game.login()
 	assert(game.bindings["SHIFT-F11"] == "TOGGLEAUTORUN")
@@ -31,17 +55,17 @@ function tests.travel_prefers_a_usable_mount_then_a_spell_then_auto_run()
 	assert(game.bindings["SHIFT-F11"] == "SPELL Spell 2645")
 	game.level = 40
 	game.fire("PLAYER_LEVEL_UP")
-	assert(game.bindings["SHIFT-F11"] == "CLICK SteamSkillMapperMountButton")
-	game.SteamSkillMapperMountButton.OnClick()
+	assert(game.bindings["SHIFT-F11"] == "CLICK GamepadAutoBarsMountButton")
+	game.GamepadAutoBarsMountButton.OnClick()
 	assert(game.mounted)
 end
 
 function tests.a_button_switches_gamepad_mode_except_in_combat()
-	local game = wow.new()
+	local game = new()
 	game.login()
-	assert(game.bindings["CTRL-SHIFT-F12"] == "CLICK SteamSkillMapperModeButton")
+	assert(game.bindings["CTRL-SHIFT-F12"] == "CLICK GamepadAutoBarsModeButton")
 	local function Press()
-		game.SteamSkillMapperModeButton.OnClick()
+		game.GamepadAutoBarsModeButton.OnClick()
 		return game.cvars.InputDeviceInterfaceStyle
 	end
 	assert(Press() == "0")
@@ -50,51 +74,17 @@ function tests.a_button_switches_gamepad_mode_except_in_combat()
 	assert(Press() == "1")
 end
 
-function tests.a_and_y_replace_wows_own_actions()
-	local game = wow.new()
-	game.login()
-	local a, y = game.onScreen.ActionButton4, game.onScreen.ActionButton2
-	assert(type(a.OnClick) == "function" and type(y.OnClick) == "function")
-	y.SpecialActionIcon:SetAtlas("WoW's own icon")
-	assert(y.icon == "gamepad-ability-icon-jump")
-end
-
-function tests.y_can_keep_wows_target_menu()
-	local game = wow.new()
-	game.login()
-	game.choose("Y without a trigger", "Target menu (WoW's own)")
-	assert(game.onScreen.ActionButton2.OnClick == "WoW's own")
-	assert(game.bindings["NUMPADMULTIPLY"] == nil)
-end
-
-function tests.turns_off_use_on_click_only_once()
-	local game = wow.new()
-	game.login()
-	assert(game.cvars.interactOnLeftClick == "0")
-	game.cvars.interactOnLeftClick = "1"
-	game.fire("SPELLS_CHANGED")
-	assert(game.cvars.interactOnLeftClick == "1")
-end
-
-function tests.turns_off_use_on_click_again_after_wows_options_are_reset()
-	local function Category(name)
-		return { GetID = function() return 1 end, GetName = function() return name end }
-	end
-	for _, case in ipairs({
-		{ "Settings.Defaulted", nil, "0" },
-		{ "Settings.CategoryDefaulted", Category("Controls"), "0" },
-		{ "Settings.CategoryDefaulted", Category("Audio"), "1" },
-	}) do
-		local game = wow.new()
+function tests.a_left_click_only_selects_in_gamepad_mode()
+	for style, action in pairs({ ["1"] = "TARGETMOUSEOVER", ["0"] = false }) do
+		local game = new()
+		game.cvars.InputDeviceInterfaceStyle = style
 		game.login()
-		game.cvars.interactOnLeftClick = "1"
-		game.trigger(case[1], case[2])
-		assert(game.cvars.interactOnLeftClick == case[3], case[1])
+		assert((game.bindings.BUTTON1 or false) == action, style)
 	end
 end
 
 function tests.a_choice_changes_a_button_after_combat()
-	local game = wow.new()
+	local game = new()
 	game.cvars.InputDeviceInterfaceStyle = "0"
 	game.login()
 	game.inCombat = true
@@ -109,9 +99,9 @@ local function ChangeOneOfEach(game)
 	game.choose("LT + A, X, Y, B", "Action Bar 3")
 	game.choose("Consumables: 1st choice", "Other items")
 	game.choose("R4 (upper right back button)", "Bags")
-	assert(SteamSkillMapperDB.sources.ltLetters == "BAR3")
-	assert(SteamSkillMapperDB.consumableOrder[1] == "OTHER")
-	assert(game.bindings["CTRL-F12"] == "OPENALLBAGS")
+	assert(GamepadAutoBarsDB.sources.ltLetters == "BAR3")
+	assert(GamepadAutoBarsDB.consumableOrder[1] == "OTHER")
+	assert(GamepadAutoBarsDB.r4 == "OPENALLBAGS")
 end
 
 local function GetTexts(game)
@@ -124,10 +114,10 @@ end
 
 local function AssertDefaults(game, texts)
 	game.runTimers()
-	assert(SteamSkillMapperDB.sources.ltLetters == "BAR2")
-	assert(SteamSkillMapperDB.consumableOrder[1] == "POTIONS")
-	assert(SteamSkillMapperDB.fill == true)
-	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
+	assert(GamepadAutoBarsDB.sources.ltLetters == "BAR2")
+	assert(GamepadAutoBarsDB.consumableOrder[1] == "POTIONS")
+	assert(GamepadAutoBarsDB.fill == true)
+	assert(GamepadAutoBarsDB.r4 == "TOGGLEWORLDMAP")
 	for title, text in pairs(GetTexts(game)) do
 		assert(texts[title] == text, title .. " shows " .. text)
 	end
@@ -142,7 +132,7 @@ function tests.a_second_press_resets_the_options()
 	button:OnClick()
 	button:OnLeave()
 	button:OnClick()
-	assert(SteamSkillMapperDB.sources.ltLetters == "BAR3", "a press before leaving the button counted")
+	assert(GamepadAutoBarsDB.sources.ltLetters == "BAR3", "a press before leaving the button counted")
 	button:OnClick()
 	AssertDefaults(game, texts)
 end
@@ -162,7 +152,7 @@ function tests.every_dropdown_offers_its_default()
 	for _, dropdown in ipairs(game.dropdowns()) do
 		game.choose(dropdown.title, dropdown.text)
 	end
-	assert(#game.dropdowns() == 25, #game.dropdowns() .. " dropdowns")
+	assert(#game.dropdowns() == 26, #game.dropdowns() .. " dropdowns")
 end
 
 function tests.choices_are_alphabetical_with_none_and_leave_as_it_is_last()
@@ -192,7 +182,7 @@ function tests.the_gamepad_cursor_enters_the_list_and_comes_back()
 	assert(dropdown.text == "Action Bar 5" and game.cursorOn.text == "Action Bar 5")
 	assert(game.cursorOn.parent.SmartNavigationCloseHandler() == true, "B also leaves the page")
 	assert(game.cursorIn == "window" and next(game.listed()) == nil)
-	assert(SteamSkillMapperDB.sources.ltLetters == "BAR5")
+	assert(GamepadAutoBarsDB.sources.ltLetters == "BAR5")
 end
 
 function tests.the_list_closes_for_combat_a_click_elsewhere_and_the_page()
@@ -256,12 +246,12 @@ function tests.the_slash_command_and_the_addon_menu_open_the_options()
 	for _, name in ipairs({ "slash command", "addon menu" }) do
 		local game = wow.new()
 		game.login()
-		local open = name == "addon menu" and SteamSkillMapper_OpenOptions or SlashCmdList.STEAMSKILLMAPPER
+		local open = name == "addon menu" and GamepadAutoBars_OpenOptions or SlashCmdList.GAMEPADAUTOBARS
 		game.inCombat = true
-		open("SteamSkillMapper", "LeftButton")
+		open("GamepadAutoBars", "LeftButton")
 		assert(game.opened == nil, name)
 		game.inCombat = false
-		open("SteamSkillMapper", "LeftButton")
+		open("GamepadAutoBars", "LeftButton")
 		assert(game.opened == 7, name)
 	end
 end

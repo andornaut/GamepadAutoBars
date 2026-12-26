@@ -33,7 +33,7 @@ end
 
 -- Brings an existing macro up to date, unless it differs from what the addon last gave it: then the user edited it.
 local function Refresh(command)
-	local made, wanted = SteamSkillMapperDB.macros, GetWanted(command)
+	local made, wanted = GamepadAutoBarsDB.macros, GetWanted(command)
 	local last = made[command.name]
 	local _, icon, text = GetMacroInfo(command.name)
 	text = strtrim(text) -- WoW ends the text with a line break.
@@ -55,7 +55,7 @@ local function Create(command)
 		return false
 	end
 	CreateMacro(command.name, command.icon, command.text)
-	SteamSkillMapperDB.macros[command.name] = GetWanted(command)
+	GamepadAutoBarsDB.macros[command.name] = GetWanted(command)
 	return true
 end
 
@@ -98,7 +98,7 @@ commandsByName, ns.COMMANDS, ns.DEFAULT_COMMANDS = Index(COMMANDS)
 petCommandsByName, ns.PET_COMMANDS, ns.DEFAULT_PET_COMMANDS = Index(PET_COMMANDS)
 
 function ns.GetCommands()
-	return GetActions(commandsByName, SteamSkillMapperDB.commands)
+	return GetActions(commandsByName, GamepadAutoBarsDB.commands)
 end
 
 -- Empty for a class without a pet.
@@ -106,7 +106,7 @@ function ns.GetPetCommands()
 	if not PET_CLASSES[select(2, UnitClass("player"))] then
 		return {}
 	end
-	return GetActions(petCommandsByName, SteamSkillMapperDB.petCommands)
+	return GetActions(petCommandsByName, GamepadAutoBarsDB.petCommands)
 end
 
 local frame = CreateFrame("Frame")

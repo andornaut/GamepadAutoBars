@@ -1,0 +1,146 @@
+-- The part for the 2026 Steam Controller: binds the back buttons and holding View or Menu. Off until it is ticked in
+-- the options, because it expects the keys that our Steam layout sends.
+local _, ns = ...
+
+-- The addon cannot see these buttons itself. The WoW Forever layout in Steam sends these keys for them.
+ns.CONTROLLER_BUTTONS = {
+	{ id = "l4", key = "CTRL-SHIFT-F11", name = "L4 (upper left back button)", default = "TOGGLEGAMEMENU" },
+	{ id = "r4", key = "CTRL-F12", name = "R4 (upper right back button)", default = "TOGGLEWORLDMAP" },
+	{ id = "l5", key = "SHIFT-F11", name = "L5 (lower left back button)", default = "TRAVEL" },
+	{ id = "r5", key = "SHIFT-F12", name = "R5 (lower right back button)", default = "OPENALLBAGS" },
+	{ id = "view", key = "CTRL-SHIFT-F12", name = "Hold View", default = "MODE" },
+	{ id = "menu", key = "CTRL-SHIFT-F10", name = "Hold Menu", default = "EDITBARS" },
+}
+-- Presses of the pads send this key together with a left click.
+local SELECT_KEY = "CTRL-F11"
+-- Values in capitals without an entry in CLICKS are the names of WoW's own bindings.
+ns.CONTROLLER_ACTIONS = {
+	{ "NONE", "None" },
+	{ "TOGGLEWORLDMAP", "Map" },
+	{ "OPENALLBAGS", "Bags" },
+	{ "TRAVEL", "Travel" },
+	{ "JUMP", "Jump" },
+	{ "TARGETMOUSEOVER", "Select under the pointer" },
+	{ "TOGGLECHARACTER0", "Character" },
+	{ "TOGGLESPELLBOOK", "Spellbook" },
+	{ "TARGETSELF", "Select yourself" },
+	{ "ASSISTTARGET", "Select your target's target" },
+	{ "TOGGLEAUTORUN", "Auto-run" },
+	{ "TOGGLEGAMEMENU", "Escape" },
+	{ "TOGGLEQUESTLOG", "Quest log" },
+	{ "TOGGLEGROUPFINDER", "Group finder" },
+	{ "TOGGLESOCIAL", "Friends" },
+	{ "TOGGLEUI", "Hide the interface" },
+	{ "SCREENSHOT", "Screenshot" },
+	{ "EDITBARS", "Edit the gamepad bars" },
+	{ "MODE", "Switch gamepad mode" },
+	{ "OPTIONS", "These options" },
+}
+local TRAVEL_SPELLS = { 783, 2645 } -- Travel Form, Ghost Wolf
+local MODE_CVAR = "InputDeviceInterfaceStyle"
+
+local frame = CreateFrame("Frame")
+local pending
+local mountButton = CreateFrame("Button", "GamepadAutoBarsMountButton")
+mountButton:SetScript("OnClick", function()
+	if IsMounted() then
+		Dismount()
+	else
+		C_MountJournal.SummonByID(0) -- A random favorite
+	end
+end)
+
+function ns.IsGamepadMode()
+	return C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad
+end
+
+-- Switches between Gamepad (Alpha) mode and the mouse and keyboard, as the checkbox in WoW's options does.
+local modeButton = CreateFrame("Button", "GamepadAutoBarsModeButton")
+modeButton:SetScript("OnClick", function()
+	if InCombatLockdown() then
+		ns.Say("gamepad mode cannot change in combat. Try again when it ends.")
+		return
+	end
+	local modes = Enum.InputDeviceInterfaceType
+	C_CVar.SetCVar(MODE_CVAR, tostring(ns.IsGamepadMode() and modes.Mkb or modes.Gamepad))
+end)
+
+local function HasMount()
+	for _, id in ipairs(C_MountJournal.GetMountIDs()) do
+		-- An owned mount can need a higher level. Being indoors now does not matter.
+		if select(11, C_MountJournal.GetMountInfoByID(id)) and C_MountJournal.GetMountUsabilityByID(id, false) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Binds the best way to travel that the character has now.
+local function BindTravel(key)
+	if HasMount() then
+		SetOverrideBindingClick(frame, true, key, mountButton:GetName())
+		return
+	end
+	for _, spell in ipairs(TRAVEL_SPELLS) do
+		if C_SpellBook.IsSpellKnown(spell) then
+			SetOverrideBindingSpell(frame, true, key, C_Spell.GetSpellName(spell))
+			return
+		end
+	end
+	SetOverrideBinding(frame, true, key, "TOGGLEAUTORUN")
+end
+
+local optionsButton = CreateFrame("Button", "GamepadAutoBarsOptionsButton")
+optionsButton:SetScript("OnClick", function() ns.OpenOptions() end)
+
+local CLICKS = {
+	MODE = modeButton:GetName(),
+	OPTIONS = optionsButton:GetName(),
+	EDITBARS = "GamepadActionBarEditFrameEnterEditMode", -- WoW's own
+}
+
+-- Bindings cannot change in combat, so they wait for its end.
+function ns.ApplyController()
+	if InCombatLockdown() then
+		pending = true
+		return
+	end
+	pending = nil
+	ClearOverrideBindings(frame)
+	local db = GamepadAutoBarsDB
+	if not db.steam then
+		return
+	end
+	SetOverrideBinding(frame, true, SELECT_KEY, "TARGETMOUSEOVER")
+	-- A tap on a pad is a left click, which also uses the target while WoW's "Interact on Left Click" is on. This makes
+	-- it only select. Windows and buttons still get normal clicks.
+	if ns.IsGamepadMode() then
+		SetOverrideBinding(frame, true, "BUTTON1", "TARGETMOUSEOVER")
+	end
+	for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
+		local action = db[button.id]
+		if action == "TRAVEL" then
+			BindTravel(button.key)
+		elseif CLICKS[action] then
+			SetOverrideBindingClick(frame, true, button.key, CLICKS[action])
+		elseif action ~= "NONE" then
+			SetOverrideBinding(frame, true, button.key, action)
+		end
+	end
+end
+
+frame:RegisterEvent("PLAYER_LOGIN")
+frame:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_LOGIN" then
+		GamepadAutoBarsDB = GamepadAutoBarsDB or {}
+		for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
+			GamepadAutoBarsDB[button.id] = GamepadAutoBarsDB[button.id] or button.default
+		end
+		for _, name in ipairs({ "PLAYER_REGEN_ENABLED", "SPELLS_CHANGED", "NEW_MOUNT_ADDED", "PLAYER_LEVEL_UP" }) do
+			frame:RegisterEvent(name)
+		end
+	elseif event == "PLAYER_REGEN_ENABLED" and not pending then
+		return
+	end
+	ns.ApplyController()
+end)

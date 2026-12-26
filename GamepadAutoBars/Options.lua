@@ -1,4 +1,4 @@
--- The options, opened with /ssm or from WoW's addon menu. Loads last: the other files set the defaults it shows.
+-- The options, opened with /gab or from WoW's addon menu. Loads last: the other files set the defaults it shows.
 local _, ns = ...
 local category
 
@@ -6,14 +6,14 @@ local category
 -- turning it on again empties the file, so only quitting keeps a record.
 local LOG_CVAR = "taintLog"
 local function ApplyLog()
-	local level = SteamSkillMapperDB.logProblems and "2" or "0"
+	local level = GamepadAutoBarsDB.logProblems and "2" or "0"
 	if C_CVar.GetCVar(LOG_CVAR) ~= level then
 		C_CVar.SetCVar(LOG_CVAR, level)
 	end
 end
 
 local function AddOptions()
-	local db = SteamSkillMapperDB
+	local db = GamepadAutoBarsDB
 	local function AddCheckbox(key, name, onChange, tooltip)
 		ns.AddCheckbox(name, db, key, ns.CHECKBOX_DEFAULTS[key], onChange, tooltip)
 	end
@@ -39,12 +39,6 @@ local function AddOptions()
 			ns.ScheduleUpdate, "The 1st choice gets a button first. What you do not choose here is not used.")
 	end
 
-	ns.AddHeading("Buttons")
-	for _, button in ipairs(ns.BUTTONS) do
-		ns.AddDropdown(button.name, ns.GetButtonChoices(button), db, button.id, button.default, ns.ApplyButtons,
-			"Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.")
-	end
-
 	local function AddPlaces(heading, choices, chosen, defaults)
 		ns.AddHeading(heading)
 		for place, name in ipairs({ "Top", "Right", "Bottom", "Left" }) do
@@ -56,17 +50,29 @@ local function AddOptions()
 	-- Shown to every class, because the options are for the whole account.
 	AddPlaces("Pet commands", ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS)
 
+	ns.AddHeading("Steam Controller")
+	AddCheckbox("steam", "Use the Steam layout", function()
+		ns.ApplyController()
+		ns.UpdateRows()
+	end, "For the 2026 Steam Controller. Tick this after you choose the WoW Forever layout in Steam. In gamepad mode, one "
+		.. "left click in the world then only selects, and dragging with the left button does not turn the camera.")
+	for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
+		ns.AddDropdown(button.name, ns.CONTROLLER_ACTIONS, db, button.id, button.default, ns.ApplyController,
+			"Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.", function() return db.steam end)
+	end
+	ns.UpdateRows()
+
 	ns.AddHeading("Problems")
 	AddCheckbox("logProblems", "Record blocked actions", ApplyLog,
 		"Helps to find out why WoW says that this addon was blocked. To keep the "
 			.. "record, quit WoW right after the message. It is in Logs/taint.log until you start WoW again.")
 	ns.AddResetButton("All of these options", "Puts back every option on this page, for all your characters.")
 
-	category = Settings.RegisterCanvasLayoutCategory(ns.page, "Steam Skill Mapper")
+	category = Settings.RegisterCanvasLayoutCategory(ns.page, "Gamepad Auto Bars")
 	Settings.RegisterAddOnCategory(category)
 end
 
-local function OpenOptions()
+function ns.OpenOptions()
 	if InCombatLockdown() then
 		ns.Say("the options cannot open in combat. Try again when it ends.")
 		return
@@ -79,7 +85,7 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function()
 	AddOptions()
 	ApplyLog()
-	SLASH_STEAMSKILLMAPPER1 = "/ssm"
-	SlashCmdList.STEAMSKILLMAPPER = OpenOptions
-	SteamSkillMapper_OpenOptions = OpenOptions -- Named in the .toc for the addon menu
+	SLASH_GAMEPADAUTOBARS1 = "/gab"
+	SlashCmdList.GAMEPADAUTOBARS = ns.OpenOptions
+	GamepadAutoBars_OpenOptions = ns.OpenOptions -- Named in the .toc for the addon menu
 end)

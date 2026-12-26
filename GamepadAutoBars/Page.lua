@@ -113,17 +113,30 @@ local function ShowTooltip(control)
 	GameTooltip:Show()
 end
 
-local function AddRow(control, name, tooltip)
+local function AddRow(control, name, tooltip, isUsable)
 	local label = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	label:SetPoint("LEFT", content, "TOPLEFT", LABEL_X, -height - ROW_HEIGHT / 2)
 	label:SetText(name)
 	control:SetPoint("LEFT", content, "TOPLEFT", CONTROL_X, -height - ROW_HEIGHT / 2)
 	control.title, control.tooltip = section .. ": " .. name, tooltip
+	control.label, control.isUsable = label, isUsable
 	control:SetScript("OnEnter", ShowTooltip)
 	control:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	table.insert(controls, control)
 	height = height + ROW_HEIGHT
 	content:SetHeight(height + 10)
+end
+
+-- Greys out the rows that do nothing now.
+function ns.UpdateRows()
+	for _, control in ipairs(controls) do
+		if control.isUsable then
+			local isUsable = control.isUsable()
+			control:SetEnabled(isUsable)
+			control:SetAlpha(isUsable and 1 or 0.5)
+			control.label:SetFontObject(isUsable and "GameFontNormal" or "GameFontDisable")
+		end
+	end
 end
 
 function ns.AddHeading(text)
@@ -163,8 +176,8 @@ local function Sort(choices)
 	return sorted
 end
 
--- Each choice is a saved value and its label.
-function ns.AddDropdown(name, choices, db, key, default, onChange, tooltip)
+-- Each choice is a saved value and its label. The row is greyed out while isUsable, if given, returns false.
+function ns.AddDropdown(name, choices, db, key, default, onChange, tooltip, isUsable)
 	local dropdown = CreateFrame("Button", nil, content)
 	dropdown.choices, dropdown.onChange = Sort(choices), onChange
 	dropdown:SetSize(CONTROL_WIDTH, 25)
@@ -192,7 +205,7 @@ function ns.AddDropdown(name, choices, db, key, default, onChange, tooltip)
 	while #items < #choices do
 		AddItem()
 	end
-	AddRow(dropdown, name, tooltip)
+	AddRow(dropdown, name, tooltip, isUsable)
 end
 
 local function ResetAll()

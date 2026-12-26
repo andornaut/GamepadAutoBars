@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Builds dist/SteamSkillMapper-<version>.zip and its checksum, laid out for the AddOns folder.
+# Builds dist/GamepadAutoBars-<version>.zip and its checksum, laid out for the AddOns folder.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 root=${PWD}
-version=$(sed -n 's/^## Version: //p' SteamSkillMapper/SteamSkillMapper.toc)
-archive=SteamSkillMapper-${version}.zip
+version=$(sed -n 's/^## Version: //p' GamepadAutoBars/GamepadAutoBars.toc)
+archive=GamepadAutoBars-${version}.zip
 stage=$(mktemp -d)
 trap 'rm -rf -- "${stage}"' EXIT
 mkdir -p dist
 rm -f -- "dist/${archive}" "dist/${archive}.sha256"
-cp -R SteamSkillMapper "${stage}/"
-cp LICENSE "${stage}/SteamSkillMapper/"
-(cd -- "${stage}" && zip -q -r -X "${root}/dist/${archive}" SteamSkillMapper)
+cp -R GamepadAutoBars "${stage}/"
+cp LICENSE "${stage}/GamepadAutoBars/"
+(cd -- "${stage}" && zip -q -r -X "${root}/dist/${archive}" GamepadAutoBars)
 (cd dist && sha256sum "${archive}" > "${archive}.sha256")
 printf 'dist/%s\n' "${archive}"

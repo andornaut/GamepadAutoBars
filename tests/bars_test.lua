@@ -150,9 +150,9 @@ function tests.trade_skills_and_items_can_be_skipped()
 	put(game, BAR4, 500, { "item", 77 }, 27, 502)
 	game.login()
 	equal(group(game, "both", DPAD), "27 - - -")
-	change(game, function() SteamSkillMapperDB.skipItems = false end)
+	change(game, function() GamepadAutoBarsDB.skipItems = false end)
 	equal(group(game, "both", DPAD), "item:77 27 - -")
-	change(game, function() SteamSkillMapperDB.skipTrade, SteamSkillMapperDB.skipItems = false, false end)
+	change(game, function() GamepadAutoBarsDB.skipTrade, GamepadAutoBarsDB.skipItems = false, false end)
 	equal(group(game, "both", DPAD), "500 item:77 27 502")
 end
 
@@ -161,7 +161,7 @@ function tests.trade_skills_put_actions_before_windows()
 	withProfessions(game)
 	put(game, BAR1, 11)
 	game.login()
-	change(game, function() SteamSkillMapperDB.sources.ltLetters = "TRADE" end)
+	change(game, function() GamepadAutoBarsDB.sources.ltLetters = "TRADE" end)
 	equal(group(game, "LT", LETTERS), "502 500 501 -")
 end
 
@@ -170,9 +170,9 @@ function tests.groups_can_use_other_bars_or_be_left_alone()
 	put(game, BAR1, 11, 12, 13, 14, 15)
 	put(game, BAR6, 146)
 	game.login()
-	change(game, function() SteamSkillMapperDB.sources.rtDpad = "BAR6" end)
+	change(game, function() GamepadAutoBarsDB.sources.rtDpad = "BAR6" end)
 	equal(group(game, "RT", DPAD), "146 - - -")
-	change(game, function() SteamSkillMapperDB.sources.rtDpad, game.actions[BAR6] = "MANUAL", nil end)
+	change(game, function() GamepadAutoBarsDB.sources.rtDpad, game.actions[BAR6] = "MANUAL", nil end)
 	equal(group(game, "RT", DPAD), "146 - - -")
 	game.choose("RT + D-pad", "None")
 	equal(group(game, "RT", DPAD), "- - - -")
@@ -181,7 +181,7 @@ end
 function tests.commands_become_macros_once()
 	local game = wow.new()
 	put(game, BAR1, 11)
-	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
+	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	game.login()
 	equal(#game.macros, 1)
 	game.choose("LT + D-pad", "Commands")
@@ -204,7 +204,7 @@ function tests.commands_update_their_macros_unless_edited()
 		put(game, BAR1, 11)
 		local macro, last, expected = case[1], case[2], case[3]
 		table.insert(game.macros, { name = "Assist", icon = macro[1], text = macro[2] })
-		SteamSkillMapperDB = { macros = { Assist = last and { icon = last[1], text = last[2] } } }
+		GamepadAutoBarsDB = { macros = { Assist = last and { icon = last[1], text = last[2] } } }
 		game.login()
 		local _, newIcon, newText = GetMacroInfo("Assist")
 		equal(name .. " " .. newIcon .. newText, name .. " " .. expected[1] .. expected[2] .. "\n")
@@ -236,7 +236,7 @@ function tests.pet_commands_are_for_classes_with_a_pet()
 		game.choose("LT + D-pad", "Pet commands")
 		equal(group(game, "LT", DPAD), expected)
 		game.choose("Pet commands: Top", "Pet Stay")
-		equal(SteamSkillMapperDB.petCommands[1], "Pet Stay")
+		equal(GamepadAutoBarsDB.petCommands[1], "Pet Stay")
 	end
 end
 
@@ -263,9 +263,9 @@ function tests.commands_wait_until_macros_can_be_loaded()
 	-- Before the timers of a login run, nothing may be created.
 	local early = {}
 	local fresh = wow.new()
-	assert(loadfile("SteamSkillMapper/Commands.lua"))("SteamSkillMapper", early)
+	assert(loadfile("GamepadAutoBars/Commands.lua"))("GamepadAutoBars", early)
 	fresh.class = "HUNTER"
-	SteamSkillMapperDB = { commands = { "Assist" }, petCommands = { "Pet Attack" } }
+	GamepadAutoBarsDB = { commands = { "Assist" }, petCommands = { "Pet Attack" } }
 	assert(early.GetCommands() == nil)
 	assert(early.GetPetCommands() == nil)
 	equal(#fresh.macros, 1)
@@ -304,7 +304,7 @@ function tests.unticking_fill_puts_the_earlier_bars_back()
 	equal(game.actions[slot][2], 11)
 	game.tick("Fill the gamepad bars", false)
 	equal(game.actions[slot][2], 999)
-	equal(next(SteamSkillMapperCharDB.backup), nil)
+	equal(next(GamepadAutoBarsCharDB.backup), nil)
 	equal(game.cvars.GamepadStanceBarOverride, "1")
 	game.tick("Fill the gamepad bars", true)
 	equal(game.actions[slot][2], 11)
@@ -316,17 +316,17 @@ function tests.options_apply_to_every_character_but_each_gets_its_own_bars_back(
 	put(game, BAR6, 146)
 	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
 	game.actions[slot] = { "spell", 999 }
-	SteamSkillMapperDB = { sources = { ltLetters = "BAR6" } }
+	GamepadAutoBarsDB = { sources = { ltLetters = "BAR6" } }
 	game.login()
 	equal(group(game, "LT", LETTERS), "146 - - -")
-	local account = SteamSkillMapperDB
+	local account = GamepadAutoBarsDB
 
 	local other = wow.new()
 	put(other, BAR1, 21)
 	other.actions[slot] = { "spell", 888 }
-	SteamSkillMapperDB = account
+	GamepadAutoBarsDB = account
 	other.login()
-	equal(SteamSkillMapperDB.sources.ltLetters, "BAR6")
+	equal(GamepadAutoBarsDB.sources.ltLetters, "BAR6")
 	equal(other.actions[slot][2], 21)
 	other.tick("Fill the gamepad bars", false)
 	equal(other.actions[slot][2], 888)
@@ -346,7 +346,7 @@ function tests.unticking_fill_waits_for_combat_to_end_and_for_item_data()
 	game.fire("PLAYER_REGEN_ENABLED")
 	game.runTimers()
 	equal(game.actions[slot][2], 5)
-	equal(next(SteamSkillMapperCharDB.backup), nil)
+	equal(next(GamepadAutoBarsCharDB.backup), nil)
 end
 
 function tests.unticking_fill_gives_up_on_an_action_that_no_longer_exists()
@@ -357,7 +357,7 @@ function tests.unticking_fill_gives_up_on_an_action_that_no_longer_exists()
 	game.login()
 	game.tick("Fill the gamepad bars", false)
 	equal(game.actions[slot], nil)
-	equal(next(SteamSkillMapperCharDB.backup), nil)
+	equal(next(GamepadAutoBarsCharDB.backup), nil)
 end
 
 -- Lists the first slots of a normal bar.
@@ -408,7 +408,7 @@ end
 
 function tests.editor_move_between_bars_moves_later_actions_along()
 	local game = wow.new()
-	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
+	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11, 12, 13)
 	put(game, BAR2, 61, 62)
 	game.login()
@@ -421,7 +421,7 @@ end
 
 function tests.editor_move_to_a_bar_with_a_full_end_moves_as_little_as_possible()
 	local game = wow.new()
-	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
+	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11)
 	put(game, BAR2, false, 61)
 	put(game, BAR2 + 11, 62)
@@ -442,7 +442,7 @@ end
 
 function tests.editor_changes_that_would_lose_an_action_are_undone()
 	local game = wow.new()
-	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
+	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11, 12)
 	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22)
 	game.login()
@@ -481,7 +481,7 @@ end
 
 function tests.editor_pictures_follow_each_change()
 	local game = wow.new()
-	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
+	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	game.hasTotems = true
 	put(game, TOTEMS, 71)
 	put(game, BAR1, 1, 2, 3, 4, 5, 6, 7, 8, 9)
@@ -523,7 +523,7 @@ end
 
 function tests.editor_shows_the_bars_behind_the_gamepad_bars()
 	local game = wow.new()
-	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
+	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11, false, 12)
 	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9)
 	game.stanceBar = 7
@@ -545,8 +545,8 @@ function tests.moving_a_picture_moves_the_action_on_its_bar()
 		game.actions[a], game.actions[x] = game.actions[x], game.actions[a]
 		game.fire("ACTIONBAR_SLOT_CHANGED", a)
 		equal(pictures(game), "Action Bar 1: icon 12 icon 11 icon 13, Action Bar 2:, Action Bar 3:, Action Bar 4:")
-		local first, second, third = game.SteamSkillMapperPicture1_1, game.SteamSkillMapperPicture1_2,
-			game.SteamSkillMapperPicture1_3
+		local first, second, third = game.GamepadAutoBarsPicture1_1, game.GamepadAutoBarsPicture1_2,
+			game.GamepadAutoBarsPicture1_3
 		first:OnDragStart()
 		equal(game.cursor[2], 12)
 		-- Placing on another action takes that one, which then goes to the first button.

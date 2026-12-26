@@ -6,7 +6,7 @@ archive=$1
 changelog=$2
 site=https://wow.curseforge.com
 forever=88568 # CurseForge's number for WoW Forever among the kinds of WoW
-toc=$(dirname -- "$0")/../SteamSkillMapper/SteamSkillMapper.toc
+toc=$(dirname -- "$0")/../GamepadAutoBars/GamepadAutoBars.toc
 : "${CURSEFORGE_PROJECT_ID:?}" "${CURSEFORGE_TOKEN:?}"
 
 # Interface 16001 is version 1.60.1.

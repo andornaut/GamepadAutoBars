@@ -38,7 +38,7 @@ ns.SOURCES = {
 	{ "NONE", "None" },
 	{ "MANUAL", "Leave as it is" },
 }
-ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = true, logProblems = false }
+ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = true, steam = false, logProblems = false }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")
@@ -49,7 +49,7 @@ local reported, requested = {}, {}
 
 -- Every chat message goes through this, so that all name the addon.
 function ns.Say(text)
-	print("Steam Skill Mapper: " .. text)
+	print("Gamepad Auto Bars: " .. text)
 end
 
 function ns.Read(slot)
@@ -133,7 +133,7 @@ local function Write(slot, action)
 end
 
 local function WriteWithBackup(slot, action)
-	local backup = SteamSkillMapperCharDB.backup
+	local backup = GamepadAutoBarsCharDB.backup
 	if not backup[slot] then
 		backup[slot] = Read(slot)
 	end
@@ -146,7 +146,7 @@ end
 
 -- Skips empty buttons: a button's place on the keyboard means nothing on a gamepad.
 local function ReadBar(first, tradeNames)
-	local db, actions, before = SteamSkillMapperDB, {}, {}
+	local db, actions, before = GamepadAutoBarsDB, {}, {}
 	for slot = first, first + ns.BUTTONS_PER_BAR - 1 do
 		local action = Read(slot)
 		before[slot] = action
@@ -218,7 +218,7 @@ end
 
 -- Returns false while the source is still loading.
 local function FillGroup(group, take, fill, getSlot)
-	local source = SteamSkillMapperDB.sources[group.id]
+	local source = GamepadAutoBarsDB.sources[group.id]
 	if source == "MANUAL" then
 		return true
 	end
@@ -276,7 +276,7 @@ end
 
 -- Puts back what the gamepad bars held before the first fill.
 local function Restore()
-	local db = SteamSkillMapperCharDB
+	local db = GamepadAutoBarsCharDB
 	if not next(db.backup) then
 		return
 	end
@@ -309,7 +309,7 @@ local function Update()
 	if waiting or not HasActions() then
 		return
 	end
-	if not SteamSkillMapperDB.fill then
+	if not GamepadAutoBarsDB.fill then
 		lastFills, hasEdits = nil, false
 		Restore()
 		return
@@ -326,8 +326,8 @@ local function Update()
 	FillGroups(BARS.BAR1, function() return true end,
 		function(group, position) return GetGamepadSlot(group.first + position) end)
 	-- In a form or stance, its own bar takes the place of the RT bar, as it does for Action Bar 1.
-	if not SteamSkillMapperCharDB.stanceBar then
-		SteamSkillMapperCharDB.stanceBar = C_CVar.GetCVar(STANCE_CVAR)
+	if not GamepadAutoBarsCharDB.stanceBar then
+		GamepadAutoBarsCharDB.stanceBar = C_CVar.GetCVar(STANCE_CVAR)
 		C_CVar.SetCVar(STANCE_CVAR, tostring(Enum.GamepadStanceBarOverride.Page1RightBar))
 	end
 	local stance = C_ActionBar.HasBonusActionBar()
@@ -404,10 +404,10 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(_, event, slot)
 	if event == "PLAYER_LOGIN" then
 		-- The options are for the whole account. What the gamepad bars held before belongs to each character.
-		SteamSkillMapperCharDB = SteamSkillMapperCharDB or {}
-		SteamSkillMapperCharDB.backup = SteamSkillMapperCharDB.backup or {}
-		SteamSkillMapperDB = SteamSkillMapperDB or {}
-		local db = SteamSkillMapperDB
+		GamepadAutoBarsCharDB = GamepadAutoBarsCharDB or {}
+		GamepadAutoBarsCharDB.backup = GamepadAutoBarsCharDB.backup or {}
+		GamepadAutoBarsDB = GamepadAutoBarsDB or {}
+		local db = GamepadAutoBarsDB
 		for key, default in pairs(ns.CHECKBOX_DEFAULTS) do
 			if db[key] == nil then
 				db[key] = default

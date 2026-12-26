@@ -1,6 +1,6 @@
 -- Runs every test, from the repository root: lua5.1 tests/run.lua
 local write, count, failures = io.write, 0, 0
-for _, file in ipairs({ "bars_test", "buttons_test" }) do
+for _, file in ipairs({ "bars_test", "controller_test" }) do
 	local names, tests = {}, dofile("tests/" .. file .. ".lua")
 	for name in pairs(tests) do
 		table.insert(names, name)

@@ -1,87 +1,45 @@
-# Steam Skill Mapper
+# Gamepad Auto Bars
 
-[![Test](https://github.com/andornaut/SteamSkillMapper/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/andornaut/SteamSkillMapper/actions/workflows/test.yml)
+[![Test](https://github.com/andornaut/GamepadAutoBars/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/andornaut/GamepadAutoBars/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
 
-Steam Skill Mapper is a World of Warcraft Forever addon and Steam Input layout that fill WoW's gamepad bars automatically and add the pads and back buttons of the 2026 Steam Controller
+Gamepad Auto Bars is a World of Warcraft Forever addon that fills WoW's gamepad bars automatically. It works with any controller, and an optional part adds the pads and back buttons of the 2026 Steam Controller
 
-[![Gamepad bars filled by Steam Skill Mapper](./screenshots/bars.png)](./screenshots/bars.png)
+[![Gamepad bars filled by Gamepad Auto Bars](./screenshots/bars.png)](./screenshots/bars.png)
 
 ## Features
+
+With any controller:
 
 - Fills WoW's own [gamepad bars](#gamepad-bars) from your action bars, in order and without gaps
 - [Class abilities](#sources): totems, forms, stances and auras, without putting them on a bar
 - [Trade skills](#sources) and the best [potions, bandages, food and drink](#consumables) in your bags
 - [Configurable](#configuration): choose what each group of four buttons shows
-- [Right pad](#controls) as a mouse, where one tap or press selects and two use
-- [Rebindable](#buttons) A, Y and back buttons
 - Move an action in WoW's [gamepad bar editor](#gamepad-bar-editor), and it moves on your action bar too. Nothing else changes your action bars
+
+With the 2026 Steam Controller and the included [Steam layout](#steam-controller):
+
+- Right pad as a mouse, left pad to zoom. On both, one tap or press selects and two use
+- Choose what the four back buttons do, and holding <kbd>View</kbd> or <kbd>Menu</kbd>
 
 ## Getting started
 
-Requires World of Warcraft Forever, a 2026 Steam Controller and Steam. Both parts are needed: the addon fills the bars, and the Steam layout makes the pads, the back buttons, <kbd>A</kbd> and <kbd>Y</kbd> work.
+Requires World of Warcraft Forever and a controller that works in it.
 
-### 1. Install the addon
-
-Copy the [`SteamSkillMapper`](./SteamSkillMapper) folder into WoW's `AddOns` folder:
+Copy the [`GamepadAutoBars`](./GamepadAutoBars) folder into WoW's `AddOns` folder:
 
 ```bash
-git clone https://github.com/andornaut/SteamSkillMapper.git
-cp -r SteamSkillMapper/SteamSkillMapper "/path/to/World of Warcraft/_forever_/Interface/AddOns/"
+git clone https://github.com/andornaut/GamepadAutoBars.git
+cp -r GamepadAutoBars/GamepadAutoBars "/path/to/World of Warcraft/_forever_/Interface/AddOns/"
 ```
 
-Restart WoW, then turn on Gamepad (Alpha) mode in its options.
+Restart WoW, then turn on Gamepad (Alpha) mode in its options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>: it uses the first action on Action Bar 1.
 
-### 2. Install the Steam layout
+With a Steam Controller, also [set up its layout](#set-up-the-steam-layout).
 
-Copy [`controller_neptune_wow_forever.vdf`](./SteamSkillMapper/SteamLayout/controller_neptune_wow_forever.vdf) into Steam's templates folder, then restart Steam:
-
-| Platform      | Templates folder                                                                   |
-| ------------- | ---------------------------------------------------------------------------------- |
-| Linux         | `~/.local/share/Steam/controller_base/templates/`                                  |
-| Linux Flatpak | `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/controller_base/templates/` |
-| Windows       | `C:\Program Files (x86)\Steam\controller_base\templates\`                          |
-
-### 3. Choose the layout in Steam
-
-Choose the "WoW Forever" template in one of these places:
-
-| How you start WoW                      | Where to choose it                                                                                        |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| From Steam, as a game that you added   | That game's controller settings. The layout is active only in WoW                                         |
-| Outside Steam, such as from Battle.net | Settings, Controller, Desktop Layout. It is also active on the desktop, where <kbd>L4</kbd> is Escape too |
-
-### 4. Check that it works
-
-| Press                        | Expect                           | If not                                   |
-| ---------------------------- | -------------------------------- | ---------------------------------------- |
-| <kbd>RT</kbd> + <kbd>A</kbd> | The first action on Action Bar 1 | Check the addon and Gamepad (Alpha) mode |
-| <kbd>R4</kbd>                | The map opens                    | Choose the layout in Steam again         |
-| <kbd>Y</kbd>                 | You jump                         | Choose the layout in Steam again         |
-
-### Updating
-
-Replace both the addon folder and the layout file, then restart WoW and Steam.
+To update, replace the addon folder and restart WoW.
 
 ## Usage
-
-### Controls
-
-| Control                             | Action                                               |
-| ----------------------------------- | ---------------------------------------------------- |
-| <kbd>A</kbd>                        | Select the unit under the pointer                    |
-| <kbd>Y</kbd>                        | Jump                                                 |
-| <kbd>X</kbd>, <kbd>B</kbd>          | WoW's own: interact or attack, and back              |
-| <kbd>LB</kbd>, <kbd>RB</kbd>        | WoW's own: target friends, target enemies            |
-| Right pad                           | Move the mouse. Tap or press to select, twice to use |
-| Left pad                            | Swipe up or down to zoom. Tap or press as above      |
-| <kbd>L4</kbd>                       | Escape                                               |
-| <kbd>R4</kbd>                       | Map                                                  |
-| <kbd>L5</kbd>                       | [Travel](#buttons)                                   |
-| <kbd>R5</kbd>                       | Bags                                                 |
-| Hold <kbd>View</kbd>                | Switch [gamepad mode](#gamepad-mode) on or off       |
-| D-pad, <kbd>LT</kbd>, <kbd>RT</kbd> | [Gamepad bars](#gamepad-bars)                        |
-| Sticks, menu buttons                | WoW's own                                            |
 
 ### Gamepad bars
 
@@ -102,7 +60,7 @@ Groups with the same source share it: the first group takes four actions, and th
 
 ### Gamepad bar editor
 
-While WoW's gamepad bar editor is open, the top of the screen shows the action bars behind the gamepad bars. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. To move an action, drag its picture to another button of any of these bars with the mouse, or press the right pad on the picture and then on the other button. The gamepad bars follow at once. An action dropped outside the bars is removed, as on WoW's own bars. When you close the editor, those bars take the order of the gamepad bars:
+While WoW's gamepad bar editor is open, the top of the screen shows the action bars behind the gamepad bars. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. To move an action, drag its picture to another button of any of these bars with the mouse, or click the picture and then the other button. The gamepad bars follow at once. An action dropped outside the bars is removed, as on WoW's own bars. When you close the editor, those bars take the order of the gamepad bars:
 
 - An action moved to an empty button goes next to the others, and the gap that it left closes
 - An action moved to another group moves to that group's action bar
@@ -110,13 +68,9 @@ While WoW's gamepad bar editor is open, the top of the screen shows the action b
 
 Only groups that show an action bar keep changes. Moving an action from a bar to consumables, class abilities, trade skills or commands is undone.
 
-### Gamepad mode
-
-Holding <kbd>View</kbd> switches between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
-
 ## Configuration
 
-Open the options with `/ssm` or from the addon menu by the minimap. They apply to every character on the account. "Reset to defaults" at the bottom resets everything on the page.
+Open the options with `/gab` or from the addon menu by the minimap. They apply to every character on the account. "Reset to defaults" at the bottom resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
@@ -139,35 +93,11 @@ Commands and pet commands are general macros named as on their buttons, such as 
 
 Untick "Fill the gamepad bars" to put back what they held before the addon changed them.
 
+The bars cannot change in combat. Changes apply when it ends.
+
 ### Problems
 
-If WoW says that Steam Skill Mapper "has been blocked from an action", press Ignore and tick "Record blocked actions" in the options. When it happens again, press Ignore and quit WoW. The cause is then in `_forever_/Logs/taint.log`: copy the file before you start WoW again or enter `/reload`, which empties it. The option (off by default) sets WoW's `taintLog` console variable to 2, and unticking it sets 0.
-
-### Buttons
-
-<kbd>A</kbd> and <kbd>Y</kbd> without a trigger, <kbd>R4</kbd>, <kbd>L5</kbd> and <kbd>R5</kbd> can each open a window, jump, select, auto-run, travel or do nothing. <kbd>Y</kbd> can also keep WoW's own target menu.
-
-Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
-
-## Details and limitations
-
-- The bars and buttons cannot change in combat. Changes apply when it ends
-- The addon turns off WoW's "Interact on Left Click" once per account, and again after you reset WoW's Controls options to their defaults. With it on, a single click also uses the target
-- Pressing a pad gives a light click, and the layout turns off all other pad haptics. Haptics, sensitivity and tap timing are set in Steam
-- WoW blocks addons from making <kbd>Y</kbd> jump, so the layout sends a key along with <kbd>A</kbd> and <kbd>Y</kbd>. In WoW's menus those keys still act, so <kbd>Y</kbd> can also make you jump
-
-### Keys sent by the layout
-
-| Control                                     | Key                                                                                              |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Either pad, on press                        | <kbd>Ctrl</kbd>+<kbd>F11</kbd>                                                                   |
-| <kbd>A</kbd> without a trigger or bumper    | <kbd>A</kbd> and <kbd>[</kbd>                                                                    |
-| <kbd>Y</kbd> without a trigger or bumper    | <kbd>Y</kbd> and <kbd>Numpad \*</kbd>                                                            |
-| <kbd>L4</kbd>                               | <kbd>Esc</kbd>                                                                                   |
-| <kbd>R4</kbd>, <kbd>L5</kbd>, <kbd>R5</kbd> | <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F11</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd> |
-| Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>                                                  |
-
-While the addon is on, it uses these keys, except <kbd>Esc</kbd>, in place of anything you bound to them.
+If WoW says that Gamepad Auto Bars "has been blocked from an action", press Ignore and tick "Record blocked actions" in the options. When it happens again, press Ignore and quit WoW. The cause is then in `_forever_/Logs/taint.log`: copy the file before you start WoW again or enter `/reload`, which empties it. The option (off by default) sets WoW's `taintLog` console variable to 2, and unticking it sets 0.
 
 ### Consumables
 
@@ -186,6 +116,65 @@ When its direction is taken, an item goes to any free one. When there are too fe
 
 Items are recognized by their English descriptions, so this source stays empty or incomplete in other languages.
 
+## Steam Controller
+
+This part is optional and off by default. It needs a 2026 Steam Controller and Steam.
+
+### Set up the Steam layout
+
+1. Copy [`controller_neptune_wow_forever.vdf`](./GamepadAutoBars/SteamLayout/controller_neptune_wow_forever.vdf) into Steam's templates folder, then restart Steam:
+
+   | Platform      | Templates folder                                                                   |
+   | ------------- | ---------------------------------------------------------------------------------- |
+   | Linux         | `~/.local/share/Steam/controller_base/templates/`                                  |
+   | Linux Flatpak | `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/controller_base/templates/` |
+   | Windows       | `C:\Program Files (x86)\Steam\controller_base\templates\`                          |
+
+1. Choose the "WoW Forever" template in Steam:
+
+   | How you start WoW                      | Where to choose it                                                |
+   | -------------------------------------- | ----------------------------------------------------------------- |
+   | From Steam, as a game that you added   | That game's controller settings. The layout is active only in WoW |
+   | Outside Steam, such as from Battle.net | Settings, Controller, Desktop Layout                              |
+
+1. In WoW, enter `/gab` and tick "Use the Steam layout"
+
+To check that it works, press <kbd>R4</kbd>: the map opens. If it does not, choose the layout in Steam again. When an update changes the layout file, copy it again and restart Steam.
+
+### Controls
+
+| Control                                    | Action                                               |
+| ------------------------------------------ | ---------------------------------------------------- |
+| Right pad                                  | Move the mouse. Tap or press to select, twice to use |
+| Left pad                                   | Swipe up or down to zoom. Tap or press as above      |
+| <kbd>L4</kbd>                              | Escape                                               |
+| <kbd>R4</kbd>                              | Map                                                  |
+| <kbd>L5</kbd>                              | Travel                                               |
+| <kbd>R5</kbd>                              | Bags                                                 |
+| Hold <kbd>View</kbd>                       | Switch gamepad mode on or off                        |
+| Hold <kbd>Menu</kbd>                       | Edit the gamepad bars                                |
+| All others, and a short press of those two | WoW's own                                            |
+
+The options change what the back buttons and the two holds do. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
+
+Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
+
+What the pads do, their haptics, sensitivity and tap timing are set in Steam, because an addon cannot change them. By default, only pressing a pad gives a light click.
+
+While this part is on in gamepad mode, a left click in the world only selects, even with WoW's "Interact on Left Click" on. Dragging with the left mouse button then does not turn the camera, and the right button still does. Windows and buttons get normal clicks.
+
+### Keys sent by the layout
+
+| Control                                     | Key                                                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Either pad, on press                        | <kbd>Ctrl</kbd>+<kbd>F11</kbd>                                                                   |
+| <kbd>L4</kbd>                               | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd>                                                  |
+| <kbd>R4</kbd>, <kbd>L5</kbd>, <kbd>R5</kbd> | <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F11</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd> |
+| Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>                                                  |
+| Hold <kbd>Menu</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd>                                                  |
+
+While this part is on, the addon uses these keys in place of anything you bound to them.
+
 ## Developing
 
 Requires Docker and GNU Make.
@@ -194,7 +183,7 @@ Requires Docker and GNU Make.
 make check    # tests and lint, in containers
 make test     # Lua tests
 make lint     # luacheck, Prettier, markdownlint and shellcheck
-make package  # build dist/SteamSkillMapper-<version>.zip (requires zip)
+make package  # build dist/GamepadAutoBars-<version>.zip (requires zip)
 ```
 
 The [tests](./tests) run the addon against a [stand-in for WoW's API](./tests/wow.lua). After changing a Lua file in the AddOns folder, enter `/reload` in WoW. A new file or a change to the `.toc` needs a restart.
@@ -203,12 +192,12 @@ The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 T
 
 ```bash
 rsvg-convert -w 1024 media/icon.svg \
-  | convert - -resize 64x64 -alpha set -orient TopLeft -depth 8 -compress none SteamSkillMapper/Icon.tga
+  | convert - -resize 64x64 -alpha set -orient TopLeft -depth 8 -compress none GamepadAutoBars/Icon.tga
 ```
 
 ### Releasing
 
-Set `Version` in [SteamSkillMapper.toc](./SteamSkillMapper/SteamSkillMapper.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive, creates the GitHub Release and uploads the same archive to CurseForge.
+Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive, creates the GitHub Release and uploads the same archive to CurseForge.
 
 ```bash
 git tag -a v0.0.1 -m "Release v0.0.1"

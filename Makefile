@@ -5,6 +5,6 @@ export CHECK_TIMEOUT_SECONDS CHECK_MEMORY CHECK_SCRATCH_SIZE CHECK_WORK_SIZE CHE
 check lint test:
 	@./tests/container/check-stock $@
 
-# Builds dist/SteamSkillMapper-<version>.zip, laid out for the AddOns folder.
+# Builds dist/GamepadAutoBars-<version>.zip, laid out for the AddOns folder.
 package:
 	@./scripts/package

@@ -9,32 +9,17 @@ local EMPTY_ICON = "Interface\\PaperDoll\\UI-Backpack-EmptySlot"
 local panel
 local rows = {}
 
-local function ReleaseKey()
-	if not InCombatLockdown() then
-		ClearOverrideBindings(panel)
-	end
-end
-
--- The right pad's press selects what is under the pointer, which needs a click here.
-local function TakeKey(button)
-	if not InCombatLockdown() then
-		SetOverrideBindingClick(panel, true, ns.SELECT_KEY, button:GetName())
-	end
-end
-
 local function Move(button)
 	ns.MoveAction(button.slot, button.from)
 end
 
 local function CreateButton(row, position)
-	local button = CreateFrame("Button", ("SteamSkillMapperPicture%d_%d"):format(row, position), panel)
+	local button = CreateFrame("Button", ("GamepadAutoBarsPicture%d_%d"):format(row, position), panel)
 	button:SetSize(ICON_SIZE, ICON_SIZE)
 	button:RegisterForDrag("LeftButton")
 	button:SetScript("OnDragStart", Move)
 	button:SetScript("OnReceiveDrag", Move)
 	button:SetScript("OnClick", Move)
-	button:SetScript("OnEnter", TakeKey)
-	button:SetScript("OnLeave", ReleaseKey)
 	return button
 end
 
@@ -90,10 +75,7 @@ end
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(_, event)
-	if event == "PLAYER_REGEN_DISABLED" then
-		ReleaseKey() -- WoW allows it until this event ends.
-		return
-	elseif event == "ACTIONBAR_SLOT_CHANGED" then
+	if event == "ACTIONBAR_SLOT_CHANGED" then
 		ns.UpdatePictures()
 		return
 	end
@@ -105,7 +87,5 @@ frame:SetScript("OnEvent", function(_, event)
 	background:SetAllPoints()
 	background:SetColorTexture(0, 0, 0, 0.6)
 	GamepadActionBarEditFrame:HookScript("OnShow", ns.UpdatePictures)
-	panel:SetScript("OnHide", ReleaseKey)
 	frame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
-	frame:RegisterEvent("PLAYER_REGEN_DISABLED")
 end)

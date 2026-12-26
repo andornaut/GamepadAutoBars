@@ -39,7 +39,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          version="$(sed -n 's/^## Version: //p' SteamSkillMapper/SteamSkillMapper.toc)"
+          version="$(sed -n 's/^## Version: //p' GamepadAutoBars/GamepadAutoBars.toc)"
           [ "$TAG" = "v$version" ] || {
             echo "Tag $TAG does not match addon version $version"
             exit 1

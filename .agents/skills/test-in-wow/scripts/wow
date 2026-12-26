@@ -37,10 +37,10 @@ command=${1:-}
 shift || true
 case "${command}" in
     install)
-        target=$(addons)/SteamSkillMapper
+        target=$(addons)/GamepadAutoBars
         mkdir -p -- "${target}"
-        cp -R -- "${root}/SteamSkillMapper/." "${target}/"
-        diff -r -- "${root}/SteamSkillMapper" "${target}" && printf 'installed\n'
+        cp -R -- "${root}/GamepadAutoBars/." "${target}/"
+        diff -r -- "${root}/GamepadAutoBars" "${target}" && printf 'installed\n'
         ;;
     chat)
         focus

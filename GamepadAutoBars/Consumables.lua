@@ -138,7 +138,7 @@ function ns.GetConsumables()
 		end
 	end
 	local anywhere = { UP, RIGHT, DOWN, LEFT }
-	for _, kind in ipairs(SteamSkillMapperDB.consumableOrder) do
+	for _, kind in ipairs(GamepadAutoBarsDB.consumableOrder) do
 		local present = {}
 		for _, itemType in ipairs(TYPES[kind] or {}) do
 			if best[itemType.name] then

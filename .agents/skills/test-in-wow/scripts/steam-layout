@@ -10,7 +10,7 @@ if pgrep -af 'SteamLaunch AppId' | grep -v pgrep; then
     printf 'A Steam game is running. Not restarting Steam.\n' >&2
     exit 1
 fi
-install -m 0644 -- "${root}/SteamSkillMapper/SteamLayout/${layout}" "${steam}/controller_base/templates/${layout}"
+install -m 0644 -- "${root}/GamepadAutoBars/SteamLayout/${layout}" "${steam}/controller_base/templates/${layout}"
 uid=$(id -u)
 if pgrep -u "${uid}" -x steam >/dev/null; then
     timeout 15 flatpak run "${app}" -shutdown >/dev/null 2>&1 || true

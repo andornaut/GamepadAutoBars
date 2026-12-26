@@ -2,73 +2,11 @@
 {
 	"version"		"3"
 	"title"		"WoW Forever"
-	"description"		"Gamepad for WoW with the Steam Skill Mapper addon. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4: Escape. A, Y, R4, L5, R5: set in the addon."
+	"description"		"For the Gamepad Auto Bars addon. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4, R4, L5, R5 and holding View or Menu: set in the addon's options."
 	"controller_type"		"controller_neptune"
 	"group"
 	{
 		"id"		"0"
-		"mode"		"four_buttons"
-		"inputs"
-		{
-			"button_a"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"xinput_button A"
-							"binding"		"key_press LEFT_BRACKET"
-						}
-					}
-				}
-			}
-			"button_b"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"xinput_button B"
-						}
-					}
-				}
-			}
-			"button_x"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"xinput_button X"
-						}
-					}
-				}
-			}
-			"button_y"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"xinput_button Y"
-							"binding"		"key_press KEYPAD_ASTERISK"
-						}
-					}
-				}
-			}
-		}
-	}
-	"group"
-	{
-		"id"		"20"
 		"mode"		"four_buttons"
 		"inputs"
 		{
@@ -157,19 +95,6 @@
 		"mode"		"trigger"
 		"inputs"
 		{
-			"edge"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mode_shift button_diamond 20"
-						}
-					}
-				}
-			}
 		}
 		"settings"
 		{
@@ -182,19 +107,6 @@
 		"mode"		"trigger"
 		"inputs"
 		{
-			"edge"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"mode_shift button_diamond 20"
-						}
-					}
-				}
-			}
 		}
 		"settings"
 		{
@@ -544,6 +456,19 @@
 							"binding"		"xinput_button start"
 						}
 					}
+					"Long_Press"
+					{
+						"bindings"
+						{
+							"binding"		"key_press LEFT_CONTROL"
+							"binding"		"key_press LEFT_SHIFT"
+							"binding"		"key_press F10"
+						}
+						"settings"
+						{
+							"long_press_time"		"500"
+						}
+					}
 				}
 			}
 			"button_menu"
@@ -581,7 +506,6 @@
 						"bindings"
 						{
 							"binding"		"xinput_button shoulder_left"
-							"binding"		"mode_shift button_diamond 20"
 						}
 					}
 				}
@@ -595,12 +519,10 @@
 						"bindings"
 						{
 							"binding"		"xinput_button shoulder_right"
-							"binding"		"mode_shift button_diamond 20"
 						}
 					}
 				}
 			}
-
 			"button_back_left_upper"
 			{
 				"activators"
@@ -609,7 +531,9 @@
 					{
 						"bindings"
 						{
-							"binding"		"key_press ESCAPE"
+							"binding"		"key_press LEFT_CONTROL"
+							"binding"		"key_press LEFT_SHIFT"
+							"binding"		"key_press F11"
 						}
 					}
 				}
@@ -666,7 +590,6 @@
 		{
 			"7"		"switch active"
 			"0"		"button_diamond active"
-			"20"		"button_diamond active modeshift"
 			"18"		"left_trackpad active"
 			"12"		"right_trackpad active"
 			"3"		"joystick active"
