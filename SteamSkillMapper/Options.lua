@@ -1,6 +1,7 @@
 -- The options, opened with /ssm or from WoW's addon menu. Loads last: the other files set the defaults it shows.
 local _, ns = ...
 local category
+local ORDINALS = { "1st", "2nd", "3rd", "4th", "5th", "6th" }
 
 -- WoW's own log of what it blocks an addon from doing, in Logs/taint.log. WoW forgets this setting on /reload, and
 -- turning it on again empties the file, so only quitting keeps a record.
@@ -91,19 +92,25 @@ local function CreateOptions()
 	for _, group in ipairs(ns.GROUPS) do
 		AddStepButton(group.name, ns.SOURCES, SteamSkillMapperDB.sources, group.id, group.default,
 			ns.ScheduleUpdate, "Rows with the same choice share it: the upper row takes the first four actions, the lower "
-			.. "row the next four. Class means totems, forms, stances or auras. Commands means your target's target, pet "
-			.. "attack and follow, yourself, the first other party member and following your target.")
+			.. "row the next four. Class means totems, forms, stances or auras. Commands means targeting: your target's "
+			.. "target, the first other party member, focus, follow and yourself.")
 	end
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
 		"Leaves out Cooking, Fishing and the like.")
 	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
 		"Leaves out potions, food and other items.")
 
-	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Consumables"))
-	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
-		AddStepButton(name, ns.CONSUMABLE_KINDS, SteamSkillMapperDB.consumableOrder, index,
-			ns.DEFAULT_CONSUMABLE_ORDER[index], ns.ScheduleUpdate,
-			"The 1st choice gets a button first. What you do not choose here is not used.")
+	local function AddOrder(heading, choices, order, defaults)
+		layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(heading))
+		for index, default in ipairs(defaults) do
+			AddStepButton(ORDINALS[index] .. " choice", choices, order, index, default, ns.ScheduleUpdate,
+				"The 1st choice gets a button first. What you do not choose here is not used.")
+		end
+	end
+	AddOrder("Consumables", ns.CONSUMABLE_KINDS, SteamSkillMapperDB.consumableOrder, ns.DEFAULT_CONSUMABLE_ORDER)
+	AddOrder("Commands", ns.COMMANDS, SteamSkillMapperDB.commandOrder, ns.DEFAULT_COMMAND_ORDER)
+	if ns.HasPet() then
+		AddOrder("Pet commands", ns.PET_COMMANDS, SteamSkillMapperDB.petCommandOrder, ns.DEFAULT_PET_COMMAND_ORDER)
 	end
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Buttons"))

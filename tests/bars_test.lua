@@ -183,34 +183,51 @@ function tests.commands_become_macros_once()
 	game.login()
 	equal(#game.macros, 1)
 	game.choose("LT + D-pad", "Commands")
-	equal(group(game, "LT", DPAD), "macro:Assist macro:Target Self macro:Party 1 macro:Follow")
+	equal(group(game, "LT", DPAD), "macro:Assist macro:Party 1 macro:Set Focus macro:Follow")
 	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
 	game.runTimers()
-	equal(#game.macros, 5)
+	equal(#game.macros, 6)
 end
 
-function tests.commands_include_the_pet_of_a_hunter()
+function tests.pet_commands_are_for_classes_with_a_pet()
+	for class, expected in pairs({
+		HUNTER = "macro:Pet Attack macro:Pet Follow macro:Pet Passive macro:Pet Stay",
+		SHAMAN = "- - - -",
+	}) do
+		local game = wow.new()
+		game.class = class
+		put(game, BAR1, 11)
+		game.login()
+		game.choose("LT + D-pad", "Pet commands")
+		equal(group(game, "LT", DPAD), expected)
+		equal(game.options["Pet commands, 1st choice"] ~= nil, class == "HUNTER")
+	end
+end
+
+function tests.commands_follow_the_order_in_the_options()
 	local game = wow.new()
-	game.class = "HUNTER"
 	put(game, BAR1, 11)
 	game.login()
-	game.choose("LT + D-pad", "Commands")
-	equal(group(game, "LT", DPAD),
-		"macro:Assist macro:Pet Attack macro:Pet Follow macro:Target Self")
+	game.choose("Commands, 1st choice", "Target Self")
+	game.choose("Commands, 2nd choice", "Nothing")
+	equal(group(game, "LT", DPAD), "macro:Target Self macro:Set Focus macro:Follow -")
 end
 
 function tests.commands_wait_until_macros_can_be_loaded()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	local ns = game.login()
-	equal(#game.macros, 5)
-	equal(group(game, "LT", DPAD), "macro:Assist macro:Target Self macro:Party 1 macro:Follow")
+	equal(#game.macros, 6)
+	equal(group(game, "LT", DPAD), "macro:Assist macro:Party 1 macro:Set Focus macro:Follow")
 	assert(ns.GetCommands())
 	-- Before the timers of a login run, nothing may be created.
 	local early = {}
 	local fresh = wow.new()
 	assert(loadfile("SteamSkillMapper/Commands.lua"))("SteamSkillMapper", early)
+	fresh.class = "HUNTER"
+	SteamSkillMapperDB = { commandOrder = { "Assist" }, petCommandOrder = { "Pet Attack" } }
 	assert(early.GetCommands() == nil)
+	assert(early.GetPetCommands() == nil)
 	equal(#fresh.macros, 1)
 end
 
@@ -535,9 +552,9 @@ end
 function tests.dpad_follows_the_chosen_order_of_groups()
 	local bags = { 929, 1251, 2455, 4540, 159, 3012 }
 	-- The 2nd choice becomes food and drink, so nothing chooses bandages.
-	equal(consumables(14, bags, { ["2nd choice"] = "Food and drink" }), "4540 2455 159 929")
+	equal(consumables(14, bags, { ["Consumables, 2nd choice"] = "Food and drink" }), "4540 2455 159 929")
 	-- The 1st choice becomes scrolls and elixirs, so nothing chooses potions.
-	equal(consumables(14, bags, { ["1st choice"] = "Scrolls and elixirs" }), "3012 4540 159 1251")
+	equal(consumables(14, bags, { ["Consumables, 1st choice"] = "Scrolls and elixirs" }), "3012 4540 159 1251")
 end
 
 return tests

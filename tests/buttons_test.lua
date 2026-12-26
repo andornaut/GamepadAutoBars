@@ -106,7 +106,7 @@ end
 
 local function ChangeOneOfEach(game)
 	game.choose("LT + A, X, Y, B", "Action Bar 3")
-	game.choose("1st choice", "Other items")
+	game.choose("Consumables, 1st choice", "Other items")
 	game.choose("R4 (upper right back button)", "Bags")
 	assert(SteamSkillMapperDB.sources.ltLetters == "BAR3")
 	assert(SteamSkillMapperDB.consumableOrder[1] == "OTHER")
@@ -144,13 +144,14 @@ end
 
 function tests.every_choice_offers_its_default()
 	local game = wow.new()
+	game.class = "HUNTER" -- Shows the pet commands
 	game.login()
 	local count = 0
 	for name, row in pairs(game.options) do
 		game.choose(name, row.text)
 		count = count + 1
 	end
-	assert(count == 17, count .. " choices")
+	assert(count == 28, count .. " choices")
 end
 
 function tests.right_click_goes_back_and_ends_with_the_row()

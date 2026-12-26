@@ -31,6 +31,7 @@ ns.SOURCES = {
 	{ "TRADE", "Trade skills" },
 	{ "CONSUMABLES", "Consumables" },
 	{ "COMMANDS", "Commands" },
+	{ "PET", "Pet commands" },
 	{ "MANUAL", "Leave as it is" },
 }
 ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = true, logProblems = true }
@@ -172,6 +173,8 @@ local function CreateReader(firstOfBar1)
 			return ns.GetConsumables()
 		elseif source == "COMMANDS" then
 			return ns.GetCommands()
+		elseif source == "PET" then
+			return ns.GetPetCommands()
 		end
 		local first = source == "BAR1" and firstOfBar1 or BARS[source]
 		local actions, before = ReadBar(first, tradeNames)
@@ -372,6 +375,8 @@ frame:SetScript("OnEvent", function(_, event, slot)
 			db.sources[group.id] = db.sources[group.id] or group.default
 		end
 		db.consumableOrder = db.consumableOrder or { unpack(ns.DEFAULT_CONSUMABLE_ORDER) }
+		db.commandOrder = db.commandOrder or { unpack(ns.DEFAULT_COMMAND_ORDER) }
+		db.petCommandOrder = db.petCommandOrder or { unpack(ns.DEFAULT_PET_COMMAND_ORDER) }
 		for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "ACTIONBAR_SLOT_CHANGED", "UPDATE_BONUS_ACTIONBAR",
 			"PLAYER_REGEN_ENABLED", "CURSOR_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP",
 			"SPELLS_CHANGED", "UPDATE_SHAPESHIFT_FORMS", "UPDATE_MULTI_CAST_ACTIONBAR" }) do

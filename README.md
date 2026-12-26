@@ -122,16 +122,17 @@ Open the options with `/ssm` or from the addon menu by the minimap. They apply t
 
 ### Sources
 
-| Source            | Contents                                                                                                         |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Action Bar 1 to 8 | The actions on that bar. A bar that WoW does not show works too                                                  |
-| Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left  |
-| Trade skills      | Skills that act on the world, such as Fishing, then profession windows                                           |
-| Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                 |
-| Commands          | Assist (your target's target), pet attack, pet follow, yourself, party 1 (the first other member), follow target |
-| Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                               |
+| Source            | Contents                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| Action Bar 1 to 8 | The actions on that bar. A bar that WoW does not show works too                                                 |
+| Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left |
+| Trade skills      | Skills that act on the world, such as Fishing, then profession windows                                          |
+| Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                |
+| Commands          | Assist (your target's target), party 1 (the first other member), set focus, follow target, target yourself      |
+| Pet commands      | Attack, follow, passive, stay, defensive and assist. Only for hunters and warlocks                              |
+| Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
 
-Commands are general macros named Assist, Pet Attack, Pet Follow, Target Self, Party 1 and Follow. The addon creates those that are missing when a group uses them, and only hunters and warlocks get the pet ones. You can edit them, or delete them once no group uses Commands. A deleted one that is still in use comes back with its original icon and text.
+Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "1st choice" and the rest in the options set their order, and "Nothing" leaves one out. The order of pet commands shows only on a hunter or warlock. The addon creates those that are missing when a group uses them. You can edit them, or delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
