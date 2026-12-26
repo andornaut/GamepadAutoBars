@@ -244,12 +244,12 @@ function tests.entering_the_page_selects_an_option_that_shows()
 	assert(game.cursorOn == "first option")
 end
 
-function tests.records_blocked_actions_unless_unticked()
+function tests.records_blocked_actions_while_ticked()
 	local game = wow.new()
 	game.login()
-	assert(game.cvars.taintLog == "2")
-	game.tick("Record blocked actions", false)
 	assert(game.cvars.taintLog == "0")
+	game.tick("Record blocked actions", true)
+	assert(game.cvars.taintLog == "2")
 end
 
 function tests.the_slash_command_and_the_addon_menu_open_the_options()

@@ -257,10 +257,22 @@ local function GetBars(game)
 			return 0
 		end,
 		GetNumMacros = function() return #game.macros, 0 end,
-		CreateMacro = function(name, _, text)
+		CreateMacro = function(name, icon, text)
 			assert(not game.inCombat, "a macro was created in combat")
-			table.insert(game.macros, { name = name, text = text })
+			table.insert(game.macros, { name = name, icon = "Interface\\Icons\\" .. icon, text = text })
 		end,
+		EditMacro = function(index, _, icon, text)
+			assert(not game.inCombat, "a macro changed in combat")
+			game.macros[index].icon, game.macros[index].text = "Interface\\Icons\\" .. icon, text
+		end,
+		GetMacroInfo = function(name)
+			for _, macro in ipairs(game.macros) do
+				if macro.name == name then
+					return name, macro.icon, macro.text
+				end
+			end
+		end,
+		GetFileIDFromPath = function(path) return path end,
 		UnitClass = function() return "", game.class end,
 		Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120 } },
 		ClearOverrideBindings = function() game.bindings = {} end,

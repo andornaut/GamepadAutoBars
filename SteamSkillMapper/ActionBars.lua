@@ -38,7 +38,7 @@ ns.SOURCES = {
 	{ "NONE", "None" },
 	{ "MANUAL", "Leave as it is" },
 }
-ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = true, logProblems = true }
+ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = true, logProblems = false }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")
@@ -380,6 +380,7 @@ frame:SetScript("OnEvent", function(_, event, slot)
 			end
 		end
 		db.sources = db.sources or {}
+		db.macros = db.macros or {} -- What the addon last gave each macro it made
 		for _, group in ipairs(ns.GROUPS) do
 			db.sources[group.id] = db.sources[group.id] or group.default
 		end

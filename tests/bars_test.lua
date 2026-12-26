@@ -191,6 +191,39 @@ function tests.commands_become_macros_once()
 	equal(#game.macros, 5)
 end
 
+function tests.commands_update_their_macros_unless_edited()
+	local icon = "Interface\\Icons\\Ability_Hisek_Aim"
+	for name, case in pairs({
+		-- The macro, what the addon last gave it, and the icon and text to expect.
+		["from an older version"] = { { "old", "/old" }, { "old", "/old" }, { icon, "/assist" } },
+		["with an edited text"] = { { "old", "/mine" }, { "old", "/old" }, { "old", "/mine" } },
+		["with an edited icon"] = { { "mine", "/old" }, { "old", "/old" }, { "mine", "/old" } },
+		["that the addon did not make"] = { { "old", "/old" }, nil, { "old", "/old" } },
+	}) do
+		local game = wow.new()
+		put(game, BAR1, 11)
+		local macro, last, expected = case[1], case[2], case[3]
+		table.insert(game.macros, { name = "Assist", icon = macro[1], text = macro[2] })
+		SteamSkillMapperDB = { macros = { Assist = last and { icon = last[1], text = last[2] } } }
+		game.login()
+		local _, newIcon, newText = GetMacroInfo("Assist")
+		equal(name .. " " .. newIcon .. newText, name .. " " .. expected[1] .. expected[2])
+	end
+end
+
+function tests.a_macro_edited_after_an_update_stays()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	game.login()
+	game.choose("LT + D-pad", "Commands")
+	for _, macro in ipairs(game.macros) do
+		macro.text = macro.name == "Assist" and "/mine" or macro.text
+	end
+	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
+	game.runTimers()
+	equal(select(3, GetMacroInfo("Assist")), "/mine")
+end
+
 function tests.pet_commands_are_for_classes_with_a_pet()
 	for class, expected in pairs({
 		HUNTER = "macro:Pet Attack macro:Pet Follow macro:Pet Passive macro:Pet Stay",

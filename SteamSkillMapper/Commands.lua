@@ -27,7 +27,24 @@ local LOADING_SECONDS = 5
 
 local areMacrosLoaded, isWaiting, isFullReported
 
--- Returns false when the account has no room for another macro. An existing macro stays as it is, so it can be edited.
+local function GetWanted(command)
+	return { icon = GetFileIDFromPath("Interface\\Icons\\" .. command.icon), text = command.text }
+end
+
+-- Brings an existing macro up to date, unless it differs from what the addon last gave it: then the user edited it.
+local function Refresh(command)
+	local made, wanted = SteamSkillMapperDB.macros, GetWanted(command)
+	local last = made[command.name]
+	local _, icon, text = GetMacroInfo(command.name)
+	if last and icon == last.icon and text == last.text and (icon ~= wanted.icon or text ~= wanted.text) then
+		EditMacro(GetMacroIndexByName(command.name), nil, command.icon, command.text)
+		made[command.name] = wanted
+	elseif icon == wanted.icon and text == wanted.text then
+		made[command.name] = wanted
+	end
+end
+
+-- Returns false when the account has no room for another macro.
 local function Create(command)
 	if GetNumMacros() >= Constants.MacroConsts.MAX_ACCOUNT_MACROS then
 		if not isFullReported then
@@ -37,6 +54,7 @@ local function Create(command)
 		return false
 	end
 	CreateMacro(command.name, command.icon, command.text)
+	SteamSkillMapperDB.macros[command.name] = GetWanted(command)
 	return true
 end
 
@@ -50,6 +68,9 @@ local function GetActions(commands, chosen)
 		if command and not exists and not areMacrosLoaded then
 			isWaiting = true
 			return nil
+		end
+		if exists then
+			Refresh(command)
 		end
 		-- The button stays empty without a command, or when there is no room for its macro.
 		actions[place] = command and (exists or Create(command)) and { kind = "macro", macro = command.name } or {}
