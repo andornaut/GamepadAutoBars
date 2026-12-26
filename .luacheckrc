@@ -1,0 +1,20 @@
+std = "lua51"
+max_line_length = 120
+
+files["SteamSkillMapper"] = {
+	globals = { "SLASH_STEAMSKILLMAPPER1", "SlashCmdList", "SteamSkillMapperCharDB", "SteamSkillMapperDB" },
+	read_globals = {
+		"C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
+		"C_Timer", "ClearCursor", "ClearOverrideBindings", "CreateFrame", "CreateSettingsButtonInitializer",
+		"CreateSettingsListSectionHeaderInitializer", "Dismount", "Enum", "GameTooltip", "GamepadActionBarBindingUtil",
+		"GamepadMainActionBarFrame", "GetActionInfo", "GetActionText", "GetCursorInfo", "GetCursorPosition",
+		"GetMacroIndexByName", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
+		"HasMultiCastActionBar", "InCombatLockdown", "IsMounted", "Minimap", "NUM_BAG_SLOTS", "PickupAction",
+		"PickupMacro", "PlaceAction", "SetOverrideBinding", "SetOverrideBindingClick", "SetOverrideBindingSpell",
+		"Settings", "UnitExists", "UnitLevel", "hooksecurefunc",
+	},
+}
+files["tests"] = {
+	globals = { "SteamSkillMapperCharDB", "SteamSkillMapperDB" },
+	read_globals = { "SlashCmdList" },
+}

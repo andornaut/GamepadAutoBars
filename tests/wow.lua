@@ -1,0 +1,261 @@
+-- A stand-in for the parts of WoW's API that the addon uses. new() returns a fresh game.
+local GAMEPAD_SLOT = 181 -- WoW stores the gamepad's actions after those of every other bar.
+local STANCE_SLOT = 401
+
+local function noop() end
+
+-- An object that accepts any method call.
+local function Widget()
+	local widget = {}
+	function widget.SetScript(self, name, handler) rawset(self, name, handler) end
+	function widget.GetScript(self, name) return rawget(self, name) end
+	function widget.CreateTexture() return Widget() end
+	function widget.GetWidth() return 140 end
+	return setmetatable(widget, { __index = function() return noop end })
+end
+
+local wow = { GAMEPAD_SLOT = GAMEPAD_SLOT, STANCE_SLOT = STANCE_SLOT }
+
+function wow.new()
+	local game = {
+		actions = {}, bags = {}, items = {}, spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
+		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1" },
+		level = 14, writes = 0, printed = {}, bindings = {}, options = {}, checkboxes = {},
+		inCombat = false, hasTotems = false, stanceBar = nil,
+	}
+	local frames, timers = {}, {}
+
+	function game.fire(event, ...)
+		for _, frame in ipairs(frames) do
+			if frame.events[event] and frame.OnEvent then
+				frame:OnEvent(event, ...)
+			end
+		end
+	end
+
+	function game.runTimers()
+		local count = 0
+		while timers[1] do
+			count = count + 1
+			assert(count < 50, "timers never settle")
+			table.remove(timers, 1)()
+		end
+	end
+
+	-- Logs in and lets the addon settle.
+	function game.login()
+		local ns = {}
+		for _, file in ipairs({ "Consumables", "Skills", "ActionBars", "Buttons", "Options" }) do
+			assert(loadfile("SteamSkillMapper/" .. file .. ".lua"))("SteamSkillMapper", ns)
+		end
+		game.fire("PLAYER_LOGIN")
+		game.fire("PLAYER_ENTERING_WORLD")
+		game.runTimers()
+		return ns
+	end
+
+	-- Presses the button that an option shows, and returns its new text.
+	function game.press(option)
+		local text
+		game.options[option]({ SetText = function(_, value) text = value end })
+		game.runTimers()
+		return text
+	end
+
+	local function Edit(slot)
+		assert(not game.inCombat, "an action bar changed in combat")
+		assert(slot >= GAMEPAD_SLOT, "a normal action bar changed")
+		game.writes = game.writes + 1
+	end
+
+	local onScreen = {}
+	for index = 1, 4 do
+		local button = Widget()
+		button.SpecialActionIcon = {
+			SetAtlas = function(_, atlas) button.icon = atlas end,
+			SetTexture = function(_, texture) button.icon = texture end,
+		}
+		button.OnClick = "WoW's own"
+		onScreen["ActionButton" .. index] = button
+	end
+	game.onScreen = onScreen
+
+	local globals = {
+		print = function(text) table.insert(game.printed, text) end,
+		CreateFrame = function(_, name)
+			local frame = Widget()
+			frame.events = {}
+			frame.RegisterEvent = function(_, event) frame.events[event] = true end
+			frame.GetName = function() return name end
+			table.insert(frames, frame)
+			if name then
+				game[name] = frame
+			end
+			return frame
+		end,
+		hooksecurefunc = function(object, name, hook)
+			local original = object[name]
+			object[name] = function(...)
+				original(...)
+				hook(...)
+			end
+		end,
+		InCombatLockdown = function() return game.inCombat end,
+		UnitLevel = function() return game.level end,
+		UnitExists = function() return false end,
+		Minimap = Widget(),
+		SlashCmdList = {},
+		NUM_BAG_SLOTS = 0,
+
+		GetActionInfo = function(slot)
+			local action = game.actions[slot]
+			if action then
+				-- A macro's id is the spell that it would cast now.
+				return action[1], action[1] == "macro" and math.random(1e6) or action[2], action[1] == "spell" and "spell" or nil
+			end
+		end,
+		GetActionText = function(slot) return game.actions[slot][2] end,
+		GetCursorInfo = function() return game.cursor and game.cursor[1] end,
+		ClearCursor = function() game.cursor = nil end,
+		PlaceAction = function(slot)
+			Edit(slot)
+			game.cursor, game.actions[slot] = game.actions[slot], assert(game.cursor)
+		end,
+		PickupAction = function(slot)
+			Edit(slot)
+			game.cursor, game.actions[slot] = game.actions[slot], nil
+		end,
+		PickupMacro = function(name) game.cursor = { "macro", name } end,
+		GetMacroIndexByName = function(name) return name end,
+
+		HasMultiCastActionBar = function() return game.hasTotems end,
+		GetNumShapeshiftForms = function() return #game.forms end,
+		GetShapeshiftFormInfo = function(index) return "icon", false, true, game.forms[index] end,
+		GetProfessions = function() return unpack(game.professions, 1, 6) end,
+		GetProfessionInfo = function(index)
+			local lines = { { "Cooking", 1, 10 }, { "Fishing", 2, 20 } }
+			local name, count, offset = unpack(lines[index])
+			return name, "icon", 1, 75, count, offset
+		end,
+		IsMounted = function() return false end,
+
+		ClearOverrideBindings = function() game.bindings = {} end,
+		SetOverrideBinding = function(_, _, key, command)
+			assert(not game.inCombat, "a binding changed in combat")
+			game.bindings[key] = command
+		end,
+		SetOverrideBindingSpell = function(_, _, key, spell) game.bindings[key] = "SPELL " .. spell end,
+		SetOverrideBindingClick = function(_, _, key, button) game.bindings[key] = "CLICK " .. button end,
+
+		CreateSettingsListSectionHeaderInitializer = function() return {} end,
+		CreateSettingsButtonInitializer = function(name, text, onClick, _, addSearchTags)
+			assert(addSearchTags ~= nil, "WoW requires this argument")
+			game.options[name] = onClick
+			return { data = { buttonText = text } }
+		end,
+
+		Enum = {
+			GamepadStanceBarOverride = { Page1RightBar = 3 },
+			ItemClass = { Consumable = 0 },
+			ItemConsumableSubclass = { Potion = 1, Bandage = 7 },
+			SpellBookItemType = { Flyout = 4 },
+			SpellBookSpellBank = { Player = 0 },
+		},
+		GamepadActionBarBindingUtil = {
+			-- Units 5 to 8 are the letters without a trigger, which WoW reserves and does not store.
+			GetGamepadStorageSlotIndexFromPageAndPageUnitSlotID = function(_, unit)
+				assert(unit <= 4 or unit >= 9, "a reserved gamepad button")
+				return GAMEPAD_SLOT - 1 + (unit <= 4 and unit or unit - 4)
+			end,
+		},
+		GamepadMainActionBarFrame = { PageUnit = { actionBars = { topBar = { Right = onScreen } } } },
+		Settings = {
+			VarType = { Boolean = "boolean" },
+			RegisterVerticalLayoutCategory = function()
+				return { GetID = function() return 7 end }, { AddInitializer = function(_, initializer) assert(initializer) end }
+			end,
+			RegisterAddOnSetting = function(_, _, key, db, kind, name, default)
+				assert(type(db[key]) == kind and type(default) == kind, name)
+				local setting = { SetValue = function(_, value) db[key] = value end }
+				game.checkboxes[name] = setting
+				return setting
+			end,
+			SetOnValueChangedCallback = noop,
+			CreateCheckbox = noop,
+			RegisterAddOnCategory = noop,
+			OpenToCategory = function(id) game.opened = id end,
+		},
+
+		C_ActionBar = {
+			HasBonusActionBar = function() return game.stanceBar ~= nil end,
+			GetBonusBarIndex = function() return game.stanceBar end,
+		},
+		C_GamepadUI = { GetFirstGamepadActionBarStorageSlotIndexForActiveStance = function() return STANCE_SLOT end },
+		C_CVar = {
+			GetCVar = function(name) return game.cvars[name] end,
+			SetCVar = function(name, value) game.cvars[name] = value end,
+		},
+		C_Timer = { After = function(_, callback) table.insert(timers, callback) end },
+		C_Container = {
+			GetContainerNumSlots = function() return 20 end,
+			GetContainerItemID = function(_, slot) return game.bags[slot] end,
+		},
+		-- game.items[id] = { subclass, spell description, minimum level }
+		C_Item = {
+			GetItemInfoInstant = function(id)
+				if game.items[id] then
+					return id, "", "", "", 1, 0, game.items[id][1]
+				end
+			end,
+			GetItemSpell = function(id)
+				if game.items[id] then
+					return "spell", id
+				end
+			end,
+			GetItemInfo = function(id) return "name", "link", 1, 1, game.items[id][3] end,
+			IsUsableItem = function() return true end,
+			RequestLoadItemDataByID = noop,
+			PickupItem = function(id) game.cursor = game.items[id] and { "item", id } end,
+		},
+		C_Spell = {
+			PickupSpell = function(id) game.cursor = { "spell", id } end,
+			RequestLoadSpellData = noop,
+			GetSpellDescription = function(id) return game.items[id][2] end,
+			GetSpellName = function(id)
+				for _, spell in pairs(game.book) do
+					if spell.spellID == id then
+						return spell.name
+					end
+				end
+				return "Spell " .. id
+			end,
+			GetSpellInfo = function(id) return { castTime = 0, maxRange = game.spells[id] and game.spells[id].range or 0 } end,
+		},
+		C_SpellBook = {
+			IsSpellKnown = function(id) return game.travelSpell == id end,
+			GetSpellBookItemInfo = function(index) return game.book[index] end,
+			GetNumSpellBookSkillLines = function() return 1 end,
+			GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = 3 } end,
+			GetSpellBookItemType = function(index)
+				if index == 2 then
+					return 4, 262
+				end
+				return 1, index
+			end,
+			PickupSpellBookItem = function() game.cursor = { "flyout", 262 } end,
+		},
+		C_MountJournal = {
+			GetMountIDs = function() return game.mounts end,
+			GetMountInfoByID = function() return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, true end,
+			GetMountUsabilityByID = function() return game.level >= 40 end,
+			SummonByID = function() game.mounted = true end,
+		},
+	}
+	for name, value in pairs(globals) do
+		_G[name] = value
+	end
+	SteamSkillMapperDB, SteamSkillMapperCharDB = nil, nil
+	return game
+end
+
+return wow
