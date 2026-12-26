@@ -50,7 +50,8 @@ local function AddControls(game, frames, timers, editor)
 	-- Logs in and lets the addon settle.
 	function game.login()
 		local ns = {}
-		for _, file in ipairs({ "Consumables", "Skills", "ActionBars", "Edits", "EditorBars", "Buttons", "Options" }) do
+		for _, file in ipairs({ "Consumables", "Skills", "Commands", "ActionBars", "Edits", "EditorBars", "Buttons",
+			"Options" }) do
 			assert(loadfile("SteamSkillMapper/" .. file .. ".lua"))("SteamSkillMapper", ns)
 		end
 		game.fire("PLAYER_LOGIN")
@@ -190,8 +191,25 @@ local function GetBars(game)
 			Edit(slot)
 			game.cursor, game.actions[slot] = game.actions[slot], nil
 		end,
-		PickupMacro = function(name) game.cursor = { "macro", name } end,
-		GetMacroIndexByName = function(name) return name end,
+		PickupMacro = function(index)
+			local macro = game.macros[index]
+			game.cursor = macro and { "macro", macro.name }
+		end,
+		GetMacroIndexByName = function(name)
+			for index, macro in ipairs(game.macros) do
+				if macro.name == name then
+					return index
+				end
+			end
+			return 0
+		end,
+		GetNumMacros = function() return #game.macros, 0 end,
+		CreateMacro = function(name, _, text)
+			assert(not game.inCombat, "a macro was created in combat")
+			table.insert(game.macros, { name = name, text = text })
+		end,
+		UnitClass = function() return "", game.class end,
+		Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120 } },
 		ClearOverrideBindings = function() game.bindings = {} end,
 		SetOverrideBinding = function(_, _, key, command)
 			assert(not game.inCombat, "a binding changed in combat")
@@ -337,6 +355,7 @@ local wow = { GAMEPAD_SLOT = GAMEPAD_SLOT, STANCE_SLOT = STANCE_SLOT }
 
 function wow.new()
 	local game = {
+		macros = { { name = "Heal" } }, class = "SHAMAN",
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1", InputDeviceInterfaceStyle = "1" },

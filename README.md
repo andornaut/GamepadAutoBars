@@ -107,7 +107,7 @@ While WoW's gamepad bar editor is open, the top of the screen shows the action b
 - An action moved to another group moves to that group's action bar
 - An action removed from a gamepad bar is removed from its action bar
 
-Only groups that show an action bar keep changes. Moving an action from a bar to consumables, class abilities or trade skills is undone.
+Only groups that show an action bar keep changes. Moving an action from a bar to consumables, class abilities, trade skills or commands is undone.
 
 ### Gamepad mode
 
@@ -127,7 +127,10 @@ Open the options with `/ssm` or from the addon menu by the minimap. They apply t
 | Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left |
 | Trade skills      | Skills that act on the world, such as Fishing, then profession windows                                          |
 | Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                |
+| Commands          | Your target's target, your last target, and for hunters and warlocks pet attack and pet follow                  |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
+
+Commands are general macros that the addon creates the first time a group uses them. Their names start with "SSM". You can edit them, or delete them once no group uses Commands.
 
 "Skip trade skills on bars" (on by default) and "Skip items on bars" (off by default) apply to every action bar source.
 

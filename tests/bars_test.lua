@@ -176,6 +176,57 @@ function tests.groups_can_use_other_bars_or_be_left_alone()
 	equal(group(game, "RT", DPAD), "146 - - -")
 end
 
+function tests.commands_become_macros_once()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	game.login()
+	equal(#game.macros, 1)
+	game.choose("LT + D-pad", "Commands")
+	equal(group(game, "LT", DPAD), "macro:SSM Assist macro:SSM Last Target - -")
+	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
+	game.runTimers()
+	equal(#game.macros, 3)
+end
+
+function tests.commands_include_the_pet_of_a_hunter()
+	local game = wow.new()
+	game.class = "HUNTER"
+	put(game, BAR1, 11)
+	game.login()
+	game.choose("LT + D-pad", "Commands")
+	equal(group(game, "LT", DPAD),
+		"macro:SSM Assist macro:SSM Last Target macro:SSM Pet Attack macro:SSM Pet Follow")
+end
+
+function tests.commands_wait_until_macros_can_be_loaded()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	SteamSkillMapperDB = { sources = { ltDpad = "COMMANDS" } }
+	local ns = game.login()
+	equal(#game.macros, 3)
+	equal(group(game, "LT", DPAD), "macro:SSM Assist macro:SSM Last Target - -")
+	assert(ns.GetCommands())
+	-- Before the timers of a login run, nothing may be created.
+	local early = {}
+	local fresh = wow.new()
+	assert(loadfile("SteamSkillMapper/Commands.lua"))("SteamSkillMapper", early)
+	assert(early.GetCommands() == nil)
+	equal(#fresh.macros, 1)
+end
+
+function tests.a_full_macro_list_leaves_commands_empty()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	for index = 2, 120 do
+		game.macros[index] = { name = "Macro " .. index }
+	end
+	game.login()
+	game.choose("LT + D-pad", "Commands")
+	equal(group(game, "LT", DPAD), "- - - -")
+	equal(#game.macros, 120)
+	assert(table.concat(game.printed):find("macro list is full", 1, true))
+end
+
 function tests.a_stance_bar_replaces_rt()
 	local game = wow.new()
 	put(game, BAR1, 11)

@@ -12,6 +12,7 @@
 
 Consumables.lua
 Skills.lua
+Commands.lua
 ActionBars.lua
 Edits.lua
 EditorBars.lua

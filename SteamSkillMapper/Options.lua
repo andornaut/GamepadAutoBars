@@ -42,7 +42,8 @@ local function CreateOptions()
 	for _, group in ipairs(ns.GROUPS) do
 		AddDropdown("source_" .. group.id, group.name, ns.SOURCES, SteamSkillMapperDB.sources, group.id, group.default,
 			ns.ScheduleUpdate, "Rows with the same choice share it: the upper row takes the first four actions, the lower "
-			.. "row the next four. Class means totems, forms, stances or auras.")
+			.. "row the next four. Class means totems, forms, stances or auras. Commands means your target's target, your "
+			.. "last target, pet attack and pet follow.")
 	end
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
 		"Leaves out Cooking, Fishing and the like.")

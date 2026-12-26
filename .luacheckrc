@@ -5,14 +5,14 @@ files["SteamSkillMapper"] = {
 	globals = { "SLASH_STEAMSKILLMAPPER1", "SlashCmdList", "SteamSkillMapperCharDB", "SteamSkillMapperDB",
 		"SteamSkillMapper_OpenOptions" },
 	read_globals = {
-		"CONTROLS_LABEL", "C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_InputInterfaceStyle", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
-		"C_Timer", "ClearCursor", "ClearOverrideBindings", "CreateFrame",
+		"CONTROLS_LABEL", "Constants", "C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_InputInterfaceStyle", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
+		"C_Timer", "ClearCursor", "ClearOverrideBindings", "CreateFrame", "CreateMacro",
 		"CreateSettingsListSectionHeaderInitializer", "Dismount", "Enum", "EventRegistry", "GamepadActionBarBindingUtil",
 		"GamepadActionBarEditFrame", "GamepadMainActionBarFrame", "GetActionInfo", "GetActionText", "GetCursorInfo",
-		"GetMacroIndexByName", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
+		"GetMacroIndexByName", "GetNumMacros", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
 		"HasMultiCastActionBar", "InCombatLockdown", "IsMounted", "NUM_BAG_SLOTS", "PickupAction",
 		"PickupMacro", "PlaceAction", "SetOverrideBinding", "SetOverrideBindingClick", "SetOverrideBindingSpell",
-		"Settings", "UIParent", "UnitExists", "UnitLevel", "hooksecurefunc",
+		"Settings", "UIParent", "UnitClass", "UnitExists", "UnitLevel", "hooksecurefunc",
 	},
 }
 files["tests"] = {
