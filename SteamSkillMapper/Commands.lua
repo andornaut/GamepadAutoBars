@@ -4,14 +4,15 @@ local _, ns = ...
 
 -- The most useful first: a group of four shows only the first four.
 local COMMANDS = {
-	-- Selects the target of your target.
-	{ name = "Assist", icon = "Ability_Hunter_SniperShot", text = "/assist" },
+	-- Selects the target of your target. The first three icons are those of WoW's pet bar.
+	{ name = "Assist", icon = "Ability_Hunter_Pet_Assist", text = "/assist" },
 	{ name = "Pet Attack", icon = "Ability_GhoulFrenzy", text = "/petattack", isPet = true },
 	{ name = "Pet Follow", icon = "Ability_Tracking", text = "/petfollow", isPet = true },
-	{ name = "Target Self", icon = "INV_Misc_Head_Human_01", text = "/target player" },
+	{ name = "Target Self", icon = "Spell_Holy_PowerWordShield", text = "/target player" },
 	-- WoW numbers the party without you.
 	{ name = "Party 1", icon = "INV_Misc_GroupLooking", text = "/target party1" },
-	{ name = "Last Target", icon = "INV_Misc_Spyglass_03", text = "/targetlasttarget" },
+	-- Follows the player you have selected.
+	{ name = "Follow", icon = "Ability_Rogue_Sprint", text = "/follow" },
 }
 local PET_CLASSES = { HUNTER = true, WARLOCK = true }
 local LOADING_SECONDS = 5
