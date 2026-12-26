@@ -78,7 +78,7 @@ end
 
 function tests.turns_off_use_on_click_again_after_wows_options_are_reset()
 	local function Category(name)
-		return { GetName = function() return name end }
+		return { GetID = function() return 1 end, GetName = function() return name end }
 	end
 	for _, case in ipairs({
 		{ "Settings.Defaulted", nil, "0" },
@@ -93,7 +93,7 @@ function tests.turns_off_use_on_click_again_after_wows_options_are_reset()
 	end
 end
 
-function tests.a_dropdown_changes_a_button_after_combat()
+function tests.a_choice_changes_a_button_after_combat()
 	local game = wow.new()
 	game.login()
 	game.inCombat = true
@@ -104,20 +104,53 @@ function tests.a_dropdown_changes_a_button_after_combat()
 	assert(game.bindings["CTRL-F12"] == "OPENALLBAGS")
 end
 
--- WoW's Defaults button sets the default of each setting.
-function tests.every_dropdown_offers_its_default()
+local function ChangeOneOfEach(game)
+	game.choose("LT + A, X, Y, B", "Action Bar 3")
+	game.choose("1st choice", "Other items")
+	game.choose("R4 (upper right back button)", "Bags")
+	assert(SteamSkillMapperDB.sources.ltLetters == "BAR3")
+	assert(SteamSkillMapperDB.consumableOrder[1] == "OTHER")
+	assert(game.bindings["CTRL-F12"] == "OPENALLBAGS")
+end
+
+local function AssertDefaults(game, texts)
+	assert(SteamSkillMapperDB.sources.ltLetters == "BAR2")
+	assert(SteamSkillMapperDB.consumableOrder[1] == "POTIONS")
+	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
+	for name, text in pairs(texts) do
+		assert(game.options[name].text == text, name .. " shows " .. game.options[name].text)
+	end
+end
+
+function tests.wows_defaults_reset_the_choices_and_their_texts()
+	local game = wow.new()
+	game.login()
+	local texts = {}
+	for name, row in pairs(game.options) do
+		texts[name] = row.text
+	end
+	local function Category(id)
+		return { GetID = function() return id end, GetName = function() return "" end }
+	end
+	ChangeOneOfEach(game)
+	game.trigger("Settings.CategoryDefaulted", Category(8))
+	assert(SteamSkillMapperDB.sources.ltLetters == "BAR3", "another category's defaults changed ours")
+	game.trigger("Settings.CategoryDefaulted", Category(7))
+	AssertDefaults(game, texts)
+	ChangeOneOfEach(game)
+	game.trigger("Settings.Defaulted")
+	AssertDefaults(game, texts)
+end
+
+function tests.every_choice_offers_its_default()
 	local game = wow.new()
 	game.login()
 	local count = 0
-	for name, dropdown in pairs(game.dropdowns) do
-		local isOffered = false
-		for _, choice in ipairs(dropdown.getChoices()) do
-			isOffered = isOffered or choice.value == dropdown.setting.default
-		end
-		assert(isOffered, name)
+	for name, row in pairs(game.options) do
+		game.choose(name, row.text)
 		count = count + 1
 	end
-	assert(count == 17, count .. " dropdowns")
+	assert(count == 17, count .. " choices")
 end
 
 function tests.records_blocked_actions_unless_unticked()

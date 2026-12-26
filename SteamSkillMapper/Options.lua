@@ -12,28 +12,61 @@ local function ApplyLog()
 	end
 end
 
+-- Buttons that step through choices, not dropdowns: in gamepad mode an addon's dropdown makes WoW block its own later
+-- actions and blame the addon.
+local steps = {} -- The choice of each step button, by its initializer
+
+-- Each choice is a saved value and its label.
+local function CreateStepButton(name, choices, db, key, default, onChange, tooltip)
+	local function GetIndex()
+		for index, choice in ipairs(choices) do
+			if choice[1] == db[key] then
+				return index
+			end
+		end
+		return 1
+	end
+	local initializer
+	local function Choose(value)
+		db[key] = value
+		initializer.data.buttonText = choices[GetIndex()][2]
+	end
+	initializer = CreateSettingsButtonInitializer(name, choices[GetIndex()][2], function(widget)
+		Choose(choices[GetIndex() % #choices + 1][1])
+		widget:SetText(initializer.data.buttonText)
+		onChange()
+	end, "Press for the next choice. " .. tooltip, true)
+	steps[initializer] = { Choose = Choose, default = default }
+	return initializer
+end
+
+-- WoW's Defaults button resets only registered settings, which the step buttons are not.
+local function ResetSteps()
+	for _, step in pairs(steps) do
+		step.Choose(step.default)
+	end
+	SettingsPanel:GetSettingsList().ScrollBox:ForEachFrame(function(row)
+		local initializer = row:GetElementData()
+		if steps[initializer] then
+			row.Button:SetText(initializer.data.buttonText)
+		end
+	end)
+	ns.ScheduleUpdate()
+	ns.ApplyButtons()
+end
+
 local function CreateOptions()
 	local layout
 	category, layout = Settings.RegisterVerticalLayoutCategory("Steam Skill Mapper")
-	local function AddSetting(id, name, db, key, default, onChange)
-		local variable = "SteamSkillMapper_" .. id
-		local setting = Settings.RegisterAddOnSetting(category, variable, key, db, type(default), name, default)
-		Settings.SetOnValueChangedCallback(variable, onChange)
-		return setting
-	end
 	local function AddCheckbox(key, name, onChange, tooltip)
-		Settings.CreateCheckbox(category,
-			AddSetting(key, name, SteamSkillMapperDB, key, ns.CHECKBOX_DEFAULTS[key], onChange), tooltip)
+		local variable = "SteamSkillMapper_" .. key
+		local setting = Settings.RegisterAddOnSetting(category, variable, key, SteamSkillMapperDB,
+			Settings.VarType.Boolean, name, ns.CHECKBOX_DEFAULTS[key])
+		Settings.SetOnValueChangedCallback(variable, onChange)
+		Settings.CreateCheckbox(category, setting, tooltip)
 	end
-	-- Each choice is a saved value and its label.
-	local function AddDropdown(id, name, choices, db, key, default, onChange, tooltip)
-		Settings.CreateDropdown(category, AddSetting(id, name, db, key, default, onChange), function()
-			local container = Settings.CreateControlTextContainer()
-			for _, choice in ipairs(choices) do
-				container:Add(choice[1], choice[2])
-			end
-			return container:GetData()
-		end, tooltip)
+	local function AddStepButton(...)
+		layout:AddInitializer(CreateStepButton(...))
 	end
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Gamepad bars"))
@@ -41,10 +74,10 @@ local function CreateOptions()
 		"Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in WoW's "
 		.. "gamepad bar editor, it moves on the action bar too. Untick to put back what the gamepad bars held before.")
 	for _, group in ipairs(ns.GROUPS) do
-		AddDropdown("source_" .. group.id, group.name, ns.SOURCES, SteamSkillMapperDB.sources, group.id, group.default,
+		AddStepButton(group.name, ns.SOURCES, SteamSkillMapperDB.sources, group.id, group.default,
 			ns.ScheduleUpdate, "Rows with the same choice share it: the upper row takes the first four actions, the lower "
-			.. "row the next four. Class means totems, forms, stances or auras. Commands means your target's target, your "
-			.. "last target, the first other party member, pet attack and pet follow.")
+			.. "row the next four. Class means totems, forms, stances or auras. Commands means your target's target, pet "
+			.. "attack and follow, yourself, the first other party member and your last target.")
 	end
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
 		"Leaves out Cooking, Fishing and the like.")
@@ -53,14 +86,14 @@ local function CreateOptions()
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Consumables"))
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
-		AddDropdown("consumable_" .. index, name, ns.CONSUMABLE_KINDS, SteamSkillMapperDB.consumableOrder, index,
+		AddStepButton(name, ns.CONSUMABLE_KINDS, SteamSkillMapperDB.consumableOrder, index,
 			ns.DEFAULT_CONSUMABLE_ORDER[index], ns.ScheduleUpdate,
 			"The 1st choice gets a button first. What you do not choose here is not used.")
 	end
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Buttons"))
 	for _, button in ipairs(ns.BUTTONS) do
-		AddDropdown("button_" .. button.id, button.name, ns.GetButtonChoices(button), SteamSkillMapperDB, button.id,
+		AddStepButton(button.name, ns.GetButtonChoices(button), SteamSkillMapperDB, button.id,
 			button.default, ns.ApplyButtons, "Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.")
 	end
 
@@ -69,6 +102,13 @@ local function CreateOptions()
 		"Helps to find out why WoW says that this addon was blocked. To keep the "
 			.. "record, quit WoW right after the message. It is in Logs/taint.log until you start WoW again.")
 	Settings.RegisterAddOnCategory(category)
+
+	EventRegistry:RegisterCallback("Settings.CategoryDefaulted", function(_, defaulted)
+		if defaulted:GetID() == category:GetID() then
+			ResetSteps()
+		end
+	end, steps)
+	EventRegistry:RegisterCallback("Settings.Defaulted", ResetSteps, steps)
 end
 
 local function OpenOptions()

@@ -49,7 +49,7 @@ function tests.fills_letters_then_dpad_without_gaps()
 	equal(group(game, "LT", LETTERS), "62 - - -")
 end
 
-function tests.a_dropdown_changes_what_a_group_shows()
+function tests.a_choice_changes_what_a_group_shows()
 	local game = wow.new()
 	put(game, BAR2, 62)
 	put(game, BAR6, 146)
@@ -149,9 +149,9 @@ function tests.trade_skills_and_items_can_be_skipped()
 	game.items[77] = { 5, "", 1 }
 	put(game, BAR4, 500, { "item", 77 }, 27, 502)
 	game.login()
-	equal(group(game, "both", DPAD), "item:77 27 - -")
-	change(game, function() SteamSkillMapperDB.skipItems = true end)
 	equal(group(game, "both", DPAD), "27 - - -")
+	change(game, function() SteamSkillMapperDB.skipItems = false end)
+	equal(group(game, "both", DPAD), "item:77 27 - -")
 	change(game, function() SteamSkillMapperDB.skipTrade, SteamSkillMapperDB.skipItems = false, false end)
 	equal(group(game, "both", DPAD), "500 item:77 27 502")
 end
@@ -179,13 +179,14 @@ end
 function tests.commands_become_macros_once()
 	local game = wow.new()
 	put(game, BAR1, 11)
+	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
 	game.login()
 	equal(#game.macros, 1)
 	game.choose("LT + D-pad", "Commands")
-	equal(group(game, "LT", DPAD), "macro:Assist macro:Last Target macro:Party 1 -")
+	equal(group(game, "LT", DPAD), "macro:Assist macro:Target Self macro:Party 1 macro:Last Target")
 	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
 	game.runTimers()
-	equal(#game.macros, 4)
+	equal(#game.macros, 5)
 end
 
 function tests.commands_include_the_pet_of_a_hunter()
@@ -195,16 +196,15 @@ function tests.commands_include_the_pet_of_a_hunter()
 	game.login()
 	game.choose("LT + D-pad", "Commands")
 	equal(group(game, "LT", DPAD),
-		"macro:Assist macro:Last Target macro:Party 1 macro:Pet Attack")
+		"macro:Assist macro:Pet Attack macro:Pet Follow macro:Target Self")
 end
 
 function tests.commands_wait_until_macros_can_be_loaded()
 	local game = wow.new()
 	put(game, BAR1, 11)
-	SteamSkillMapperDB = { sources = { ltDpad = "COMMANDS" } }
 	local ns = game.login()
-	equal(#game.macros, 4)
-	equal(group(game, "LT", DPAD), "macro:Assist macro:Last Target macro:Party 1 -")
+	equal(#game.macros, 5)
+	equal(group(game, "LT", DPAD), "macro:Assist macro:Target Self macro:Party 1 macro:Last Target")
 	assert(ns.GetCommands())
 	-- Before the timers of a login run, nothing may be created.
 	local early = {}
@@ -351,6 +351,7 @@ end
 
 function tests.editor_move_between_bars_moves_later_actions_along()
 	local game = wow.new()
+	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11, 12, 13)
 	put(game, BAR2, 61, 62)
 	game.login()
@@ -363,6 +364,7 @@ end
 
 function tests.editor_move_to_a_bar_with_a_full_end_moves_as_little_as_possible()
 	local game = wow.new()
+	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11)
 	put(game, BAR2, false, 61)
 	put(game, BAR2 + 11, 62)
@@ -383,6 +385,7 @@ end
 
 function tests.editor_changes_that_would_lose_an_action_are_undone()
 	local game = wow.new()
+	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11, 12)
 	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22)
 	game.login()
@@ -421,6 +424,7 @@ end
 
 function tests.editor_pictures_follow_each_change()
 	local game = wow.new()
+	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
 	game.hasTotems = true
 	put(game, TOTEMS, 71)
 	put(game, BAR1, 1, 2, 3, 4, 5, 6, 7, 8, 9)
@@ -462,6 +466,7 @@ end
 
 function tests.editor_shows_the_bars_behind_the_gamepad_bars()
 	local game = wow.new()
+	SteamSkillMapperDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11, false, 12)
 	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9)
 	game.stanceBar = 7

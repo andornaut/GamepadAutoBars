@@ -14,7 +14,7 @@ ns.GROUPS = {
 	{ id = "rtLetters", name = "RT + A, X, Y, B", first = 16, positions = LETTERS, default = "BAR1", isStanceBar = true },
 	{ id = "rtDpad", name = "RT + D-pad", first = 16, positions = DPAD, default = "BAR1", isStanceBar = true },
 	{ id = "ltLetters", name = "LT + A, X, Y, B", first = 8, positions = LETTERS, default = "BAR2" },
-	{ id = "ltDpad", name = "LT + D-pad", first = 8, positions = DPAD, default = "BAR2" },
+	{ id = "ltDpad", name = "LT + D-pad", first = 8, positions = DPAD, default = "COMMANDS" },
 	{ id = "bothLetters", name = "LT + RT + A, X, Y, B", first = 24, positions = LETTERS, default = "CLASS" },
 	{ id = "bothDpad", name = "LT + RT + D-pad", first = 24, positions = DPAD, default = "BAR4" },
 }
@@ -33,7 +33,7 @@ ns.SOURCES = {
 	{ "COMMANDS", "Commands" },
 	{ "MANUAL", "Leave as it is" },
 }
-ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = false, logProblems = true }
+ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = true, logProblems = true }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")

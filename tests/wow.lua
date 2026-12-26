@@ -60,16 +60,15 @@ local function AddControls(game, frames, timers, editor)
 		return ns
 	end
 
-	-- Picks a choice in an option's dropdown by its label.
+	-- Presses the button that an option shows until it shows the label.
 	function game.choose(option, label)
-		for _, choice in ipairs(game.dropdowns[option].getChoices()) do
-			if choice.label == label then
-				game.dropdowns[option].setting:SetValue(choice.value)
-				game.runTimers()
-				return
-			end
-		end
-		error(option .. " does not offer " .. label)
+		local row = game.options[option]
+		local first = row.text
+		repeat
+			row.onClick(row.Button)
+			assert(row.text == label or row.text ~= first, option .. " does not offer " .. label)
+		until row.text == label
+		game.runTimers()
 	end
 
 	-- Fires an event of WoW's own interface code.
@@ -237,6 +236,24 @@ end
 local function GetOptions(game)
 	return {
 		CreateSettingsListSectionHeaderInitializer = function() return {} end,
+		CreateSettingsButtonInitializer = function(name, text, onClick, _, addSearchTags)
+			assert(addSearchTags ~= nil, "WoW requires this argument")
+			local initializer = { data = { buttonText = text } }
+			local row = { onClick = onClick, text = text, GetElementData = function() return initializer end }
+			row.Button = { SetText = function(_, value) row.text = value end }
+			game.options[name] = row
+			return initializer
+		end,
+		SettingsPanel = {
+			GetSettingsList = function()
+				return { ScrollBox = { ForEachFrame = function(_, callback)
+					callback({ GetElementData = function() return {} end }) -- A heading has no button
+					for _, row in pairs(game.options) do
+						callback(row)
+					end
+				end } }
+			end,
+		},
 		CONTROLS_LABEL = "Controls",
 		EventRegistry = {
 			RegisterCallback = function(_, event, callback)
@@ -259,16 +276,7 @@ local function GetOptions(game)
 			end,
 			SetOnValueChangedCallback = function(variable, callback) game.onChange[variable] = callback end,
 			CreateCheckbox = function(_, setting) game.checkboxes[setting.name] = setting end,
-			CreateDropdown = function(_, setting, getChoices)
-				game.dropdowns[setting.name] = { setting = setting, getChoices = getChoices }
-			end,
-			CreateControlTextContainer = function()
-				local data = {}
-				return {
-					Add = function(_, value, label) table.insert(data, { value = value, label = label }) end,
-					GetData = function() return data end,
-				}
-			end,
+			VarType = { Boolean = "boolean" },
 			RegisterAddOnCategory = noop,
 			OpenToCategory = function(id) game.opened = id end,
 		},
@@ -359,7 +367,7 @@ function wow.new()
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1", InputDeviceInterfaceStyle = "1" },
-		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {}, dropdowns = {}, checkboxes = {}, onChange = {},
+		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {}, options = {}, checkboxes = {}, onChange = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}

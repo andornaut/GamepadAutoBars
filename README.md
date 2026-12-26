@@ -91,7 +91,8 @@ Each group of four buttons takes its actions from one [source](#sources):
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | D-pad                                                                                  | Consumables                                             |
 | <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, then D-pad     | Action Bar 1. A form or stance uses its own bar instead |
-| <kbd>LT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, then D-pad     | Action Bar 2                                            |
+| <kbd>LT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>                 | Action Bar 2                                            |
+| <kbd>LT</kbd> + D-pad                                                                  | Commands                                                |
 | <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class, then Bar 3                                       |
 | <kbd>LT</kbd> + <kbd>RT</kbd> + D-pad                                                  | Action Bar 4                                            |
 
@@ -115,7 +116,7 @@ Holding <kbd>View</kbd> switches between Gamepad (Alpha) mode and WoW's mouse an
 
 ## Configuration
 
-Open the options with `/ssm` or from the addon menu by the minimap. They apply to every character on the account. WoW's "Defaults" button resets everything on the page.
+Open the options with `/ssm` or from the addon menu by the minimap. They apply to every character on the account. Press a button there for its next choice. WoW's "Defaults" button resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
@@ -127,12 +128,12 @@ Open the options with `/ssm` or from the addon menu by the minimap. They apply t
 | Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left |
 | Trade skills      | Skills that act on the world, such as Fishing, then profession windows                                          |
 | Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                |
-| Commands          | Assist (your target's target), last target, party 1 (the first other member), then pet attack and pet follow    |
+| Commands          | Assist (your target's target), pet attack, pet follow, yourself, party 1 (the first other member), last target  |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
 
-Commands are general macros named Assist, Last Target, Party 1, Pet Attack and Pet Follow. The addon creates those that are missing when a group uses them, and only hunters and warlocks get the pet ones. You can edit them, or delete them once no group uses Commands.
+Commands are general macros named Assist, Pet Attack, Pet Follow, Target Self, Party 1 and Last Target. The addon creates those that are missing when a group uses them, and only hunters and warlocks get the pet ones. You can edit them, or delete them once no group uses Commands.
 
-"Skip trade skills on bars" (on by default) and "Skip items on bars" (off by default) apply to every action bar source.
+"Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
 Untick "Fill the gamepad bars" to put back what they held before the addon changed them.
 
