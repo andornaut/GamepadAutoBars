@@ -151,7 +151,7 @@ function tests.every_choice_offers_its_default()
 		game.choose(name, row.text)
 		count = count + 1
 	end
-	assert(count == 28, count .. " choices")
+	assert(count == 25, count .. " choices")
 end
 
 function tests.right_click_goes_back_and_ends_with_the_row()

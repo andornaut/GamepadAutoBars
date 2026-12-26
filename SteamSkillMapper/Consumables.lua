@@ -13,15 +13,16 @@ ns.DEFAULT_CONSUMABLE_ORDER = { "POTIONS", "BANDAGES", "FOOD", "BUFFS", "OTHER" 
 
 -- D-pad directions, in the order that kinds fill them.
 local UP, RIGHT, DOWN, LEFT = 1, 2, 3, 4
--- The types in each kind and the directions that suit them. Any free direction takes what does not fit there.
+-- The types in each kind and the directions that suit them, the most important type first. Any free direction takes
+-- what does not fit there.
 local TYPES = {
 	POTIONS = {
-		{ name = "healthPotion", directions = { LEFT } },
 		{ name = "manaPotion", directions = { RIGHT } },
+		{ name = "healthPotion", directions = { LEFT } },
 		{ name = "healthstone", directions = { LEFT, UP } },
 	},
 	BANDAGES = { { name = "bandage", directions = { LEFT, UP } } },
-	FOOD = { { name = "food", directions = { UP } }, { name = "drink", directions = { DOWN } } },
+	FOOD = { { name = "drink", directions = { DOWN } }, { name = "food", directions = { UP } } },
 }
 
 local requested = {}
@@ -138,16 +139,25 @@ function ns.GetConsumables()
 	end
 	local anywhere = { UP, RIGHT, DOWN, LEFT }
 	for _, kind in ipairs(SteamSkillMapperDB.consumableOrder) do
-		local types = TYPES[kind] or {}
-		for _, itemType in ipairs(types) do
+		local present = {}
+		for _, itemType in ipairs(TYPES[kind] or {}) do
 			if best[itemType.name] then
-				Place(best[itemType.name].id, itemType.directions)
+				table.insert(present, itemType)
 			end
 		end
-		for _, itemType in ipairs(types) do
-			if best[itemType.name] then
-				Place(best[itemType.name].id, anywhere)
-			end
+		-- When there are too few free directions, the last types go without.
+		local free = 0
+		for _, direction in ipairs(anywhere) do
+			free = free + (actions[direction] and 0 or 1)
+		end
+		for index = #present, free + 1, -1 do
+			present[index] = nil
+		end
+		for _, itemType in ipairs(present) do
+			Place(best[itemType.name].id, itemType.directions)
+		end
+		for _, itemType in ipairs(present) do
+			Place(best[itemType.name].id, anywhere)
 		end
 		for _, item in ipairs(lists[kind] or {}) do
 			Place(item.id, anywhere)

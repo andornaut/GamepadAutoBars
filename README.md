@@ -98,7 +98,7 @@ Each group of four buttons takes its actions from one [source](#sources):
 
 Actions go to <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, or to D-pad up, right, down, left. Empty buttons on a bar are skipped, so only the order matters.
 
-Groups with the same source share it: the first group takes four actions, and the next continues where it stopped.
+Groups with the same source share it: the first group takes four actions, and the next continues where it stopped. Commands and pet commands instead keep their places: each group shows the same four.
 
 ### Gamepad bar editor
 
@@ -132,7 +132,7 @@ Open the options with `/ssm` or from the addon menu by the minimap. They apply t
 | Pet commands      | Attack, follow, passive, stay, defensive and assist. Only for hunters and warlocks                              |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
 
-Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "1st choice" and the rest in the options set their order, and "Nothing" leaves one out. The order of pet commands shows only on a hunter or warlock. The addon creates those that are missing when a group uses them. You can edit them, or delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
+Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "Nothing" leaves it empty. By default these are Assist, Party 1, Focus and Follow, and for pets Attack, Follow, Passive and Stay. The options show pet commands only on a hunter or warlock. The addon creates those that are missing when a group uses them. You can edit them, or delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
@@ -174,14 +174,14 @@ While the addon is on, it uses these keys, except <kbd>Esc</kbd>, in place of an
 
 | Choice | Kind                | Contents                         | D-pad              |
 | ------ | ------------------- | -------------------------------- | ------------------ |
-| 1st    | Potions             | Best healing potion, mana potion | Left, right        |
+| 1st    | Potions             | Best mana potion, healing potion | Right, left        |
 |        |                     | Healthstone                      | Left, else up      |
 | 2nd    | Bandages            | Best bandage                     | Left, else up      |
-| 3rd    | Food and drink      | Best food, drink                 | Up, down           |
+| 3rd    | Food and drink      | Best drink, food                 | Down, up           |
 | 4th    | Scrolls and elixirs | Items that last for minutes      | Any free direction |
 | 5th    | Other items         | Any other consumable             | Any free direction |
 
-When its direction is taken, an item goes to any free one. "Nothing" leaves a choice out, and a kind that is not chosen is not used.
+When its direction is taken, an item goes to any free one. When there are too few, mana potions come before healing potions, and drink before food. "Nothing" leaves a choice out, and a kind that is not chosen is not used.
 
 Items are recognized by their English descriptions, so this source stays empty or incomplete in other languages.
 

@@ -186,7 +186,7 @@ function tests.commands_become_macros_once()
 	equal(group(game, "LT", DPAD), "macro:Assist macro:Party 1 macro:Focus macro:Follow")
 	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
 	game.runTimers()
-	equal(#game.macros, 6)
+	equal(#game.macros, 5)
 end
 
 function tests.pet_commands_are_for_classes_with_a_pet()
@@ -200,24 +200,28 @@ function tests.pet_commands_are_for_classes_with_a_pet()
 		game.login()
 		game.choose("LT + D-pad", "Pet commands")
 		equal(group(game, "LT", DPAD), expected)
-		equal(game.options["Pet commands, 1st choice"] ~= nil, class == "HUNTER")
+		equal(game.options["Pet commands, Top"] ~= nil, class == "HUNTER")
 	end
 end
 
-function tests.commands_follow_the_order_in_the_options()
+function tests.commands_stay_at_their_places()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	game.login()
-	game.choose("Commands, 1st choice", "Target Self")
-	game.choose("Commands, 2nd choice", "Nothing")
-	equal(group(game, "LT", DPAD), "macro:Target Self macro:Focus macro:Follow -")
+	game.choose("Commands, Top", "Target Self")
+	game.choose("Commands, Right", "Nothing")
+	equal(group(game, "LT", DPAD), "macro:Target Self - macro:Focus macro:Follow")
+	-- A, X, Y, B are the bottom, left, top and right button. A second group shows the same commands.
+	game.choose("LT + A, X, Y, B", "Commands")
+	equal(group(game, "LT", LETTERS), "macro:Focus macro:Follow macro:Target Self -")
+	equal(group(game, "LT", DPAD), "macro:Target Self - macro:Focus macro:Follow")
 end
 
 function tests.commands_wait_until_macros_can_be_loaded()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	local ns = game.login()
-	equal(#game.macros, 6)
+	equal(#game.macros, 5)
 	equal(group(game, "LT", DPAD), "macro:Assist macro:Party 1 macro:Focus macro:Follow")
 	assert(ns.GetCommands())
 	-- Before the timers of a login run, nothing may be created.
@@ -225,7 +229,7 @@ function tests.commands_wait_until_macros_can_be_loaded()
 	local fresh = wow.new()
 	assert(loadfile("SteamSkillMapper/Commands.lua"))("SteamSkillMapper", early)
 	fresh.class = "HUNTER"
-	SteamSkillMapperDB = { commandOrder = { "Assist" }, petCommandOrder = { "Pet Attack" } }
+	SteamSkillMapperDB = { commands = { "Assist" }, petCommands = { "Pet Attack" } }
 	assert(early.GetCommands() == nil)
 	assert(early.GetPetCommands() == nil)
 	equal(#fresh.macros, 1)
@@ -516,6 +520,7 @@ local ITEMS = {
 	[9] = { 2, "Increases maximum health by 50 for 60 min.", 1 },
 	[3012] = { 4, "Increases the target's Agility by 5 for 30 min.", 10 },
 	[7] = { 8, "Throws a snowball.", 1 },
+	[8] = { 4, "Increases Stamina by 4 for 30 min.", 1 },
 }
 
 local function consumables(level, bags, choices)
@@ -532,6 +537,17 @@ end
 -- Results list D-pad up, right, down and left.
 function tests.dpad_puts_potions_at_the_sides_food_on_top_and_drink_below()
 	equal(consumables(14, { 118, 929, 2455, 4540, 159, 9 }), "4540 2455 159 929")
+end
+
+function tests.dpad_prefers_mana_to_health_and_drink_to_food()
+	-- Three scrolls and elixirs leave only the left direction.
+	local buffs, order = { 3012, 9, 8 }, { ["Consumables, 1st choice"] = "Scrolls and elixirs" }
+	local function WithBuffs(...)
+		return { buffs[1], buffs[2], buffs[3], ... }
+	end
+	equal(consumables(14, WithBuffs(4540, 159), order):match("%S+$"), "159")
+	order["Consumables, 2nd choice"] = "Potions"
+	equal(consumables(14, WithBuffs(929, 2455), order):match("%S+$"), "2455")
 end
 
 function tests.dpad_prefers_a_bandage_to_food()

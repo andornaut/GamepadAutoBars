@@ -4,6 +4,9 @@ local _, ns = ...
 -- Positions on a gamepad bar: 1 to 4 are D-pad left, up, right, down, and 5 to 8 are X, Y, B, A.
 local LETTERS = { 8, 5, 6, 7 } -- A, X, Y, B
 local DPAD = { 2, 3, 4, 1 } -- up, right, down, left
+-- Commands keep their places, which are numbered top, right, bottom, left.
+local HAS_PLACES = { COMMANDS = true, PET = true }
+local PLACES = { 4, 1, 2, 3, 4, 1, 2, 3 } -- By position
 ns.BUTTONS_PER_BAR = 12
 -- First action slot of each normal bar. Bars that WoW does not show work too.
 local BARS = { BAR1 = 1, BAR2 = 61, BAR3 = 49, BAR4 = 25, BAR5 = 37, BAR6 = 145, BAR7 = 157, BAR8 = 169 }
@@ -184,10 +187,13 @@ local function CreateReader(firstOfBar1)
 		}
 		return actions
 	end
-	local function Take(source)
+	local function Take(source, position)
 		lists[source] = lists[source] or Load(source)
 		if not lists[source] then
 			return nil
+		end
+		if HAS_PLACES[source] then
+			return lists[source][PLACES[position]] or {}
 		end
 		taken[source] = (taken[source] or 0) + 1
 		local action = lists[source][taken[source]]
@@ -213,7 +219,7 @@ local function FillGroup(group, take, fill, getSlot)
 		return true
 	end
 	for _, position in ipairs(group.positions) do
-		local action = take(source)
+		local action = take(source, position)
 		if not action then
 			return false
 		end
@@ -375,8 +381,8 @@ frame:SetScript("OnEvent", function(_, event, slot)
 			db.sources[group.id] = db.sources[group.id] or group.default
 		end
 		db.consumableOrder = db.consumableOrder or { unpack(ns.DEFAULT_CONSUMABLE_ORDER) }
-		db.commandOrder = db.commandOrder or { unpack(ns.DEFAULT_COMMAND_ORDER) }
-		db.petCommandOrder = db.petCommandOrder or { unpack(ns.DEFAULT_PET_COMMAND_ORDER) }
+		db.commands = db.commands or { unpack(ns.DEFAULT_COMMANDS) }
+		db.petCommands = db.petCommands or { unpack(ns.DEFAULT_PET_COMMANDS) }
 		for _, name in ipairs({ "PLAYER_ENTERING_WORLD", "ACTIONBAR_SLOT_CHANGED", "UPDATE_BONUS_ACTIONBAR",
 			"PLAYER_REGEN_ENABLED", "CURSOR_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP",
 			"SPELLS_CHANGED", "UPDATE_SHAPESHIFT_FORMS", "UPDATE_MULTI_CAST_ACTIONBAR" }) do

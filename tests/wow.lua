@@ -255,8 +255,9 @@ local function GetOptions(game)
 			function row.GetElementData() return initializer end
 			function row.show() initializer:InitFrame(row) end
 			function row.hide() initializer:Resetter(row) end
-			-- The orders share the names of their rows.
-			name = name:find(" choice$") and game.heading .. ", " .. name or name
+			-- Sections share the names of some rows.
+			local isShared = name:find(" choice$") or ("Top Right Bottom Left"):find(name, 1, true)
+			name = isShared and game.heading .. ", " .. name or name
 			assert(not game.options[name], "two options are named " .. name)
 			game.options[name] = row
 			return initializer
