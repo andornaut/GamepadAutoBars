@@ -106,6 +106,12 @@ local function CreateOptions()
 			"The 1st choice gets a button first. What you do not choose here is not used.")
 	end
 
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Buttons"))
+	for _, button in ipairs(ns.BUTTONS) do
+		AddStepButton(button.name, ns.GetButtonChoices(button), SteamSkillMapperDB, button.id,
+			button.default, ns.ApplyButtons, "Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.")
+	end
+
 	local function AddPlaces(heading, choices, chosen, defaults)
 		layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(heading))
 		for place, name in ipairs({ "Top", "Right", "Bottom", "Left" }) do
@@ -114,15 +120,8 @@ local function CreateOptions()
 		end
 	end
 	AddPlaces("Commands", ns.COMMANDS, SteamSkillMapperDB.commands, ns.DEFAULT_COMMANDS)
-	if ns.HasPet() then
-		AddPlaces("Pet commands", ns.PET_COMMANDS, SteamSkillMapperDB.petCommands, ns.DEFAULT_PET_COMMANDS)
-	end
-
-	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Buttons"))
-	for _, button in ipairs(ns.BUTTONS) do
-		AddStepButton(button.name, ns.GetButtonChoices(button), SteamSkillMapperDB, button.id,
-			button.default, ns.ApplyButtons, "Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.")
-	end
+	-- Shown to every class, because the options are for the whole account.
+	AddPlaces("Pet commands", ns.PET_COMMANDS, SteamSkillMapperDB.petCommands, ns.DEFAULT_PET_COMMANDS)
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Problems"))
 	AddCheckbox("logProblems", "Record blocked actions", ApplyLog,

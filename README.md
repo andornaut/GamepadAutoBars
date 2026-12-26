@@ -132,7 +132,7 @@ Open the options with `/ssm` or from the addon menu by the minimap. They apply t
 | Pet commands      | Attack, follow, passive, stay, defensive and assist. Only for hunters and warlocks                              |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
 
-Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "Nothing" leaves it empty. By default these are Assist, Party 1, Focus and Self, and for pets Attack, Follow, Passive and Stay. The options show pet commands only on a hunter or warlock. The addon creates those that are missing when a group uses them. You can edit them, or delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
+Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "Nothing" leaves it empty. By default these are Assist, Party 1, Focus and Self, and for pets Attack, Follow, Passive and Stay. Every character can set the pet commands, but only hunters and warlocks get them on their buttons. The addon creates those that are missing when a group uses them. You can edit them, or delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 

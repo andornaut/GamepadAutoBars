@@ -75,17 +75,13 @@ local commandsByName, petCommandsByName
 commandsByName, ns.COMMANDS, ns.DEFAULT_COMMANDS = Index(COMMANDS)
 petCommandsByName, ns.PET_COMMANDS, ns.DEFAULT_PET_COMMANDS = Index(PET_COMMANDS)
 
-function ns.HasPet()
-	return PET_CLASSES[select(2, UnitClass("player"))] or false
-end
-
 function ns.GetCommands()
 	return GetActions(commandsByName, SteamSkillMapperDB.commands)
 end
 
 -- Empty for a class without a pet.
 function ns.GetPetCommands()
-	if not ns.HasPet() then
+	if not PET_CLASSES[select(2, UnitClass("player"))] then
 		return {}
 	end
 	return GetActions(petCommandsByName, SteamSkillMapperDB.petCommands)

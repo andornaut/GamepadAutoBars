@@ -200,7 +200,8 @@ function tests.pet_commands_are_for_classes_with_a_pet()
 		game.login()
 		game.choose("LT + D-pad", "Pet commands")
 		equal(group(game, "LT", DPAD), expected)
-		equal(game.options["Pet commands, Top"] ~= nil, class == "HUNTER")
+		game.choose("Pet commands, Top", "Pet Stay")
+		equal(SteamSkillMapperDB.petCommands[1], "Pet Stay")
 	end
 end
 

@@ -144,7 +144,6 @@ end
 
 function tests.every_choice_offers_its_default()
 	local game = wow.new()
-	game.class = "HUNTER" -- Shows the pet commands
 	game.login()
 	local count = 0
 	for name, row in pairs(game.options) do
