@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64"><defs>
+<radialGradient id="b" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#4b2a75"/><stop offset="1" stop-color="#130822"/></radialGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#e8a317"/></linearGradient>
+<linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6efff"/><stop offset="1" stop-color="#4aa3e8"/></linearGradient>
+<linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2ffd0"/><stop offset="1" stop-color="#5cc93a"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a86"/><stop offset="1" stop-color="#e02a1c"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07070b" stop-opacity="0"/><stop offset=".2" stop-color="#07070b"/></linearGradient></defs>
+<rect width="64" height="64" fill="url(#b)"/><g stroke="#0a0a0f" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"><path d="M-21 -4.5 L-11 -4.5 L-11 -10 L0 0 L-11 10 L-11 4.5 L-21 4.5 Z" fill="url(#g)" transform="translate(26 22) scale(0.95)"/><g transform="translate(43 22) scale(0.66)"><circle r="19" fill="none" stroke-width="8.5"/><circle r="19" fill="none" stroke="url(#g)" stroke-width="4.5"/><rect x="-2.25" y="-25" width="4.5" height="11" fill="url(#g)" transform="rotate(0)"/><rect x="-2.25" y="-25" width="4.5" height="11" fill="url(#g)" transform="rotate(90)"/><rect x="-2.25" y="-25" width="4.5" height="11" fill="url(#g)" transform="rotate(180)"/><rect x="-2.25" y="-25" width="4.5" height="11" fill="url(#g)" transform="rotate(270)"/><path d="M-17 0 Q0 -15 17 0 Q0 15 -17 0 Z" fill="#f7ecff"/><circle r="7" fill="#8b3fe0"/><circle r="2.6" fill="#0a0a0f" stroke="none"/></g></g>
+<!-- WoW writes the name of the macro here. -->
+<rect y="38" width="64" height="26" fill="url(#k)"/></svg>

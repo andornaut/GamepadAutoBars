@@ -20,8 +20,8 @@ local function AddOptions()
 	for _, group in ipairs(ns.GROUPS) do
 		ns.AddDropdown(group.name, ns.SOURCES, db.sources, group.id, group.default, ns.ScheduleUpdate,
 			"Rows with the same choice share it: the upper row takes the first four actions, the lower row the next four. "
-			.. "Class means totems, forms, stances or auras. Commands means targeting: your target's target, the first "
-			.. "other party member, focus, yourself and follow.")
+			.. "Class means totems, forms, stances or auras. Commands means targeting, following "
+			.. "and attacking.")
 	end
 
 	ns.AddHeading("Consumables")

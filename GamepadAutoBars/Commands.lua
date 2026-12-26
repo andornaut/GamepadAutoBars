@@ -1,5 +1,5 @@
--- Lists targeting and pet commands. WoW has no action for these that fits on a bar, so each is a macro. The names are
--- short because the buttons show them.
+-- Lists targeting and pet commands. WoW has no action for these that fits on a bar, so each is a macro. The buttons
+-- show the names, and cut off long ones.
 local _, ns = ...
 
 -- The first four are the defaults for the top, right, bottom and left button. The pet icons are those of WoW's pet bar,
@@ -10,10 +10,18 @@ local COMMANDS = {
 	{ name = "Assist", icon = OURS .. "Assist", text = "/assist" },
 	-- WoW numbers the party without you.
 	{ name = "Party 1", icon = OURS .. "Party1", text = "/target party1" },
-	{ name = "Focus", icon = OURS .. "Focus", text = "/focus" },
+	{ name = "Set Focus", icon = OURS .. "SetFocus", text = "/focus" },
 	{ name = "Self", icon = OURS .. "Self", text = "/target player" },
 	-- Follows the player you have selected.
 	{ name = "Follow", icon = OURS .. "Follow", text = "/follow" },
+	{ name = "Party 2", icon = OURS .. "Party2", text = "/target party2" },
+	{ name = "Party 3", icon = OURS .. "Party3", text = "/target party3" },
+	{ name = "Party 4", icon = OURS .. "Party4", text = "/target party4" },
+	{ name = "To Focus", icon = OURS .. "ToFocus", text = "/target focus" },
+	{ name = "Next Enemy", icon = OURS .. "NextEnemy", text = "/targetenemy" },
+	{ name = "Previous Enemy", icon = OURS .. "PreviousEnemy", text = "/targetenemy 1" },
+	{ name = "Last Target", icon = OURS .. "LastTarget", text = "/targetlasttarget" },
+	{ name = "Attack", icon = OURS .. "Attack", text = "/startattack" },
 }
 local PET_COMMANDS = {
 	{ name = "Pet Attack", icon = WOWS .. "Ability_GhoulFrenzy", text = "/petattack" },
