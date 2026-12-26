@@ -12,7 +12,7 @@ Steam Skill Mapper is a World of Warcraft Forever addon and Steam Input layout t
 - Fills WoW's own [gamepad bars](#gamepad-bars) from your action bars, in order and without gaps
 - [Class abilities](#sources): totems, forms, stances and auras, without putting them on a bar
 - [Trade skills](#sources) and the best [potions, bandages, food and drink](#consumables) in your bags
-- [Configurable](#configuration): choose what each group of four buttons shows, per character
+- [Configurable](#configuration): choose what each group of four buttons shows
 - [Right pad](#controls) as a mouse, where one tap or press selects and two use
 - [Rebindable](#buttons) A, Y and back buttons
 - Move an action in WoW's [gamepad bar editor](#gamepad-bar-editor), and it moves on your action bar too. Nothing else changes your action bars
@@ -115,7 +115,7 @@ Holding <kbd>View</kbd> switches between Gamepad (Alpha) mode and WoW's mouse an
 
 ## Configuration
 
-Open the options with `/ssm` or from the addon menu by the minimap. The gamepad bars and consumables are set per character, and the buttons for every character. WoW's "Defaults" button resets everything on the page.
+Open the options with `/ssm` or from the addon menu by the minimap. They apply to every character on the account. WoW's "Defaults" button resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 

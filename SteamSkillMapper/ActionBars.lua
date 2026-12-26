@@ -139,7 +139,7 @@ end
 
 -- Skips empty buttons: a button's place on the keyboard means nothing on a gamepad.
 local function ReadBar(first, tradeNames)
-	local db, actions, before = SteamSkillMapperCharDB, {}, {}
+	local db, actions, before = SteamSkillMapperDB, {}, {}
 	for slot = first, first + ns.BUTTONS_PER_BAR - 1 do
 		local action = Read(slot)
 		before[slot] = action
@@ -202,7 +202,7 @@ end
 
 -- Returns false while the source is still loading.
 local function FillGroup(group, take, fill, getSlot)
-	local source = SteamSkillMapperCharDB.sources[group.id]
+	local source = SteamSkillMapperDB.sources[group.id]
 	if source == "MANUAL" then
 		return true
 	end
@@ -288,7 +288,7 @@ local function Update()
 	if waiting or not HasActions() then
 		return
 	end
-	if not SteamSkillMapperCharDB.fill then
+	if not SteamSkillMapperDB.fill then
 		lastFills, hasEdits = nil, false
 		Restore()
 		return
@@ -354,9 +354,11 @@ end
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(_, event, slot)
 	if event == "PLAYER_LOGIN" then
+		-- The options are for the whole account. What the gamepad bars held before belongs to each character.
 		SteamSkillMapperCharDB = SteamSkillMapperCharDB or {}
-		local db = SteamSkillMapperCharDB
-		db.backup = db.backup or {}
+		SteamSkillMapperCharDB.backup = SteamSkillMapperCharDB.backup or {}
+		SteamSkillMapperDB = SteamSkillMapperDB or {}
+		local db = SteamSkillMapperDB
 		for key, default in pairs(ns.CHECKBOX_DEFAULTS) do
 			if db[key] == nil then
 				db[key] = default

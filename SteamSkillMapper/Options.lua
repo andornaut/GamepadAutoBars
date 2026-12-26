@@ -13,7 +13,7 @@ local function CreateOptions()
 	end
 	local function AddCheckbox(key, name, tooltip)
 		Settings.CreateCheckbox(category,
-			AddSetting(key, name, SteamSkillMapperCharDB, key, ns.CHECKBOX_DEFAULTS[key], ns.ScheduleUpdate), tooltip)
+			AddSetting(key, name, SteamSkillMapperDB, key, ns.CHECKBOX_DEFAULTS[key], ns.ScheduleUpdate), tooltip)
 	end
 	-- Each choice is a saved value and its label.
 	local function AddDropdown(id, name, choices, db, key, default, onChange, tooltip)
@@ -26,26 +26,26 @@ local function CreateOptions()
 		end, tooltip)
 	end
 
-	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Gamepad bars, for this character"))
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Gamepad bars"))
 	AddCheckbox("fill", "Fill the gamepad bars",
 		"Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in WoW's "
 		.. "gamepad bar editor, it moves on the action bar too. Untick to put back what the gamepad bars held before.")
 	for _, group in ipairs(ns.GROUPS) do
-		AddDropdown("source_" .. group.id, group.name, ns.SOURCES, SteamSkillMapperCharDB.sources, group.id, group.default,
+		AddDropdown("source_" .. group.id, group.name, ns.SOURCES, SteamSkillMapperDB.sources, group.id, group.default,
 			ns.ScheduleUpdate, "Rows with the same choice share it: the upper row takes the first four actions, the lower "
 			.. "row the next four. Class means totems, forms, stances or auras.")
 	end
 	AddCheckbox("skipTrade", "Skip trade skills on bars", "Leaves out Cooking, Fishing and the like.")
 	AddCheckbox("skipItems", "Skip items on bars", "Leaves out potions, food and other items.")
 
-	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Consumables, for this character"))
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Consumables"))
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
-		AddDropdown("consumable_" .. index, name, ns.CONSUMABLE_KINDS, SteamSkillMapperCharDB.consumableOrder, index,
+		AddDropdown("consumable_" .. index, name, ns.CONSUMABLE_KINDS, SteamSkillMapperDB.consumableOrder, index,
 			ns.DEFAULT_CONSUMABLE_ORDER[index], ns.ScheduleUpdate,
 			"The 1st choice gets a button first. What you do not choose here is not used.")
 	end
 
-	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Buttons, for every character"))
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Buttons"))
 	for _, button in ipairs(ns.BUTTONS) do
 		AddDropdown("button_" .. button.id, button.name, ns.GetButtonChoices(button), SteamSkillMapperDB, button.id,
 			button.default, ns.ApplyButtons, "Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.")

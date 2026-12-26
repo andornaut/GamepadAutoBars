@@ -150,9 +150,9 @@ function tests.trade_skills_and_items_can_be_skipped()
 	put(game, BAR4, 500, { "item", 77 }, 27, 502)
 	game.login()
 	equal(group(game, "both", DPAD), "item:77 27 - -")
-	change(game, function() SteamSkillMapperCharDB.skipItems = true end)
+	change(game, function() SteamSkillMapperDB.skipItems = true end)
 	equal(group(game, "both", DPAD), "27 - - -")
-	change(game, function() SteamSkillMapperCharDB.skipTrade, SteamSkillMapperCharDB.skipItems = false, false end)
+	change(game, function() SteamSkillMapperDB.skipTrade, SteamSkillMapperDB.skipItems = false, false end)
 	equal(group(game, "both", DPAD), "500 item:77 27 502")
 end
 
@@ -161,7 +161,7 @@ function tests.trade_skills_put_actions_before_windows()
 	withProfessions(game)
 	put(game, BAR1, 11)
 	game.login()
-	change(game, function() SteamSkillMapperCharDB.sources.ltLetters = "TRADE" end)
+	change(game, function() SteamSkillMapperDB.sources.ltLetters = "TRADE" end)
 	equal(group(game, "LT", LETTERS), "502 500 501 -")
 end
 
@@ -170,9 +170,9 @@ function tests.groups_can_use_other_bars_or_be_left_alone()
 	put(game, BAR1, 11, 12, 13, 14, 15)
 	put(game, BAR6, 146)
 	game.login()
-	change(game, function() SteamSkillMapperCharDB.sources.rtDpad = "BAR6" end)
+	change(game, function() SteamSkillMapperDB.sources.rtDpad = "BAR6" end)
 	equal(group(game, "RT", DPAD), "146 - - -")
-	change(game, function() SteamSkillMapperCharDB.sources.rtDpad, game.actions[BAR6] = "MANUAL", nil end)
+	change(game, function() SteamSkillMapperDB.sources.rtDpad, game.actions[BAR6] = "MANUAL", nil end)
 	equal(group(game, "RT", DPAD), "146 - - -")
 end
 
@@ -200,6 +200,28 @@ function tests.unticking_fill_puts_the_earlier_bars_back()
 	equal(game.cvars.GamepadStanceBarOverride, "1")
 	game.tick("Fill the gamepad bars", true)
 	equal(game.actions[slot][2], 11)
+end
+
+function tests.options_apply_to_every_character_but_each_gets_its_own_bars_back()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	put(game, BAR6, 146)
+	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
+	game.actions[slot] = { "spell", 999 }
+	SteamSkillMapperDB = { sources = { ltLetters = "BAR6" } }
+	game.login()
+	equal(group(game, "LT", LETTERS), "146 - - -")
+	local account = SteamSkillMapperDB
+
+	local other = wow.new()
+	put(other, BAR1, 21)
+	other.actions[slot] = { "spell", 888 }
+	SteamSkillMapperDB = account
+	other.login()
+	equal(SteamSkillMapperDB.sources.ltLetters, "BAR6")
+	equal(other.actions[slot][2], 21)
+	other.tick("Fill the gamepad bars", false)
+	equal(other.actions[slot][2], 888)
 end
 
 function tests.unticking_fill_waits_for_combat_to_end_and_for_item_data()
