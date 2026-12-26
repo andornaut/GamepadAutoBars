@@ -9,7 +9,7 @@ local COMMANDS = {
 	{ name = "Assist", icon = "Ability_Hunter_Pet_Assist", text = "/assist" },
 	-- WoW numbers the party without you.
 	{ name = "Party 1", icon = "INV_Misc_GroupLooking", text = "/target party1" },
-	{ name = "Set Focus", icon = "Ability_Hunter_MasterMarksman", text = "/focus" },
+	{ name = "Focus", icon = "Ability_Hunter_MasterMarksman", text = "/focus" },
 	-- Follows the player you have selected.
 	{ name = "Follow", icon = "Ability_Rogue_Sprint", text = "/follow" },
 	-- Last, because WoW's gamepad mode has a button for it.
