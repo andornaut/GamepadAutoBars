@@ -133,6 +133,10 @@ Open the options with `/ssm` or from the addon menu by the minimap. They apply t
 
 Untick "Fill the gamepad bars" to put back what they held before the addon changed them.
 
+### Problems
+
+If WoW says that Steam Skill Mapper "has been blocked from an action", press Ignore and enter `/reload`. WoW then saves the cause in `_forever_/Logs/taint.log`. "Record blocked actions" (on by default) sets WoW's `taintLog` console variable to 2, and unticking it sets 0.
+
 ### Buttons
 
 <kbd>A</kbd> and <kbd>Y</kbd> without a trigger, <kbd>R4</kbd>, <kbd>L5</kbd> and <kbd>R5</kbd> can each open a window, jump, select, auto-run, travel or do nothing. <kbd>Y</kbd> can also keep WoW's own target menu.

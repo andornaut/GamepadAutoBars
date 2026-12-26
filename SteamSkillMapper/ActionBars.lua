@@ -32,7 +32,7 @@ ns.SOURCES = {
 	{ "CONSUMABLES", "Consumables" },
 	{ "MANUAL", "Leave as it is" },
 }
-ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = false }
+ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = false, logProblems = true }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")

@@ -120,6 +120,14 @@ function tests.every_dropdown_offers_its_default()
 	assert(count == 17, count .. " dropdowns")
 end
 
+function tests.records_blocked_actions_unless_unticked()
+	local game = wow.new()
+	game.login()
+	assert(game.cvars.taintLog == "2")
+	game.tick("Record blocked actions", false)
+	assert(game.cvars.taintLog == "0")
+end
+
 function tests.the_slash_command_and_the_addon_menu_open_the_options()
 	for _, name in ipairs({ "slash command", "addon menu" }) do
 		local game = wow.new()

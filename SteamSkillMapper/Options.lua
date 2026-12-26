@@ -2,6 +2,15 @@
 local _, ns = ...
 local category
 
+-- WoW's own log of what it blocks an addon from doing, in Logs/taint.log. WoW writes the file on /reload or exit.
+local LOG_CVAR = "taintLog"
+local function ApplyLog()
+	local level = SteamSkillMapperDB.logProblems and "2" or "0"
+	if C_CVar.GetCVar(LOG_CVAR) ~= level then
+		C_CVar.SetCVar(LOG_CVAR, level)
+	end
+end
+
 local function CreateOptions()
 	local layout
 	category, layout = Settings.RegisterVerticalLayoutCategory("Steam Skill Mapper")
@@ -11,9 +20,9 @@ local function CreateOptions()
 		Settings.SetOnValueChangedCallback(variable, onChange)
 		return setting
 	end
-	local function AddCheckbox(key, name, tooltip)
+	local function AddCheckbox(key, name, onChange, tooltip)
 		Settings.CreateCheckbox(category,
-			AddSetting(key, name, SteamSkillMapperDB, key, ns.CHECKBOX_DEFAULTS[key], ns.ScheduleUpdate), tooltip)
+			AddSetting(key, name, SteamSkillMapperDB, key, ns.CHECKBOX_DEFAULTS[key], onChange), tooltip)
 	end
 	-- Each choice is a saved value and its label.
 	local function AddDropdown(id, name, choices, db, key, default, onChange, tooltip)
@@ -27,7 +36,7 @@ local function CreateOptions()
 	end
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Gamepad bars"))
-	AddCheckbox("fill", "Fill the gamepad bars",
+	AddCheckbox("fill", "Fill the gamepad bars", ns.ScheduleUpdate,
 		"Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in WoW's "
 		.. "gamepad bar editor, it moves on the action bar too. Untick to put back what the gamepad bars held before.")
 	for _, group in ipairs(ns.GROUPS) do
@@ -35,8 +44,10 @@ local function CreateOptions()
 			ns.ScheduleUpdate, "Rows with the same choice share it: the upper row takes the first four actions, the lower "
 			.. "row the next four. Class means totems, forms, stances or auras.")
 	end
-	AddCheckbox("skipTrade", "Skip trade skills on bars", "Leaves out Cooking, Fishing and the like.")
-	AddCheckbox("skipItems", "Skip items on bars", "Leaves out potions, food and other items.")
+	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
+		"Leaves out Cooking, Fishing and the like.")
+	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
+		"Leaves out potions, food and other items.")
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Consumables"))
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
@@ -50,6 +61,10 @@ local function CreateOptions()
 		AddDropdown("button_" .. button.id, button.name, ns.GetButtonChoices(button), SteamSkillMapperDB, button.id,
 			button.default, ns.ApplyButtons, "Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.")
 	end
+
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Problems"))
+	AddCheckbox("logProblems", "Record blocked actions", ApplyLog,
+		"Helps to find out why WoW says that this addon was blocked. WoW saves the record in Logs/taint.log on /reload.")
 	Settings.RegisterAddOnCategory(category)
 end
 
@@ -65,6 +80,7 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function()
 	CreateOptions()
+	ApplyLog()
 	SLASH_STEAMSKILLMAPPER1 = "/ssm"
 	SlashCmdList.STEAMSKILLMAPPER = OpenOptions
 	SteamSkillMapper_OpenOptions = OpenOptions -- Named in the .toc for the addon menu
