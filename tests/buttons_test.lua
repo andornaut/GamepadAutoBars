@@ -62,6 +62,23 @@ function tests.turns_off_use_on_click_only_once()
 	assert(game.cvars.interactOnLeftClick == "1")
 end
 
+function tests.turns_off_use_on_click_again_after_wows_options_are_reset()
+	local function Category(name)
+		return { GetName = function() return name end }
+	end
+	for _, case in ipairs({
+		{ "Settings.Defaulted", nil, "0" },
+		{ "Settings.CategoryDefaulted", Category("Controls"), "0" },
+		{ "Settings.CategoryDefaulted", Category("Audio"), "1" },
+	}) do
+		local game = wow.new()
+		game.login()
+		game.cvars.interactOnLeftClick = "1"
+		game.trigger(case[1], case[2])
+		assert(game.cvars.interactOnLeftClick == case[3], case[1])
+	end
+end
+
 function tests.a_dropdown_changes_a_button_after_combat()
 	local game = wow.new()
 	game.login()

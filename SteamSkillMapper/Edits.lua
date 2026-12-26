@@ -139,9 +139,9 @@ local function Apply(plan)
 	end
 end
 
--- Compares the gamepad bars with the last fill and reorders the normal bars to match.
--- Returns a message if the edit cannot be kept. The next fill then undoes it.
-function ns.ApplyEdits(fill)
+-- Compares the gamepad bars with the last fill. Returns what to change on each normal bar, or nothing and a message if
+-- the edit cannot be kept.
+local function GetPlans(fill)
 	local plans, lost = {}, {}
 	for _, bar in pairs(fill.bars) do
 		local hasChanged = false
@@ -150,12 +150,12 @@ function ns.ApplyEdits(fill)
 		end
 		if hasChanged then
 			if not IsBarUntouched(bar) then
-				return
+				return {}
 			end
 			local order, removed, added = GetNewOrder(bar, fill.cells, fill.classAbilities)
 			local targets, dropped = GetTargets(bar, removed, added)
 			if not targets then
-				return bar.name .. " is full, so take an action off it first."
+				return {}, bar.name .. " is full, so take an action off it first."
 			end
 			table.insert(plans, { bar = bar, order = order, targets = targets, dropped = dropped })
 			for _, action in ipairs(removed) do
@@ -166,10 +166,49 @@ function ns.ApplyEdits(fill)
 	-- Only bars keep an order, so an action dropped on another source would vanish.
 	for _, cell in ipairs(fill.cells) do
 		if not cell.bar and HasChanged(cell) and Find(lost, ns.Read(cell.slot)) then
-			return "An action can only move between buttons that show an action bar."
+			return {}, "An action can only move between buttons that show an action bar."
 		end
 	end
+	return plans
+end
+
+-- Reorders the normal bars to match the gamepad bars. Returns a message if the edit cannot be kept. The next fill then
+-- undoes it.
+function ns.ApplyEdits(fill)
+	local plans, problem = GetPlans(fill)
 	for _, plan in ipairs(plans) do
 		Apply(plan)
 	end
+	return problem
+end
+
+-- Returns, for each bar of the fill, what its slots will hold once the edit is applied: the slot that has the action
+-- now, and whether a gamepad button will show it.
+function ns.PreviewEdits(fill)
+	local previews = {}
+	for _, bar in pairs(fill.bars) do
+		local preview = {}
+		for slot in pairs(bar.before) do
+			preview[slot] = { from = slot }
+		end
+		for _, action in ipairs(bar.actions) do
+			preview[action.slot].isShown = action.shown
+		end
+		previews[bar] = preview
+	end
+	for _, plan in ipairs((GetPlans(fill))) do
+		local preview, room = previews[plan.bar], 0
+		for _, cell in ipairs(fill.cells) do
+			if cell.bar == plan.bar and not (cell.source == "CLASS" and Find(fill.classAbilities, cell.action)) then
+				room = room + 1
+			end
+		end
+		for slot in pairs(plan.dropped) do
+			preview[slot] = {}
+		end
+		for index, entry in ipairs(plan.order) do
+			preview[plan.targets[index]] = { from = entry.slot or entry.from, isShown = index <= room }
+		end
+	end
+	return previews
 end

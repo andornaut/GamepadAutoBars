@@ -118,7 +118,8 @@ function ns.ApplyButtons()
 			SetOverrideBinding(frame, true, button.key, action)
 		end
 	end
-	-- Once per account: with the option on, the click that follows a pad press also uses the target.
+	-- Once per account, and after a reset of WoW's options. With the option on, the click that follows a pad press also
+	-- uses the target.
 	if not SteamSkillMapperDB.leftClickCleared then
 		C_CVar.SetCVar(LEFT_CLICK_CVAR, "0")
 		if C_CVar.GetCVar(LEFT_CLICK_CVAR) == "0" then
@@ -136,6 +137,11 @@ function ns.GetButtonChoices(button)
 	return choices
 end
 
+local function ClearLeftClickAgain()
+	SteamSkillMapperDB.leftClickCleared = nil
+	ns.ApplyButtons()
+end
+
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(_, event)
 	if event == "PLAYER_LOGIN" then
@@ -146,6 +152,13 @@ frame:SetScript("OnEvent", function(_, event)
 		for _, name in ipairs({ "PLAYER_REGEN_ENABLED", "SPELLS_CHANGED", "NEW_MOUNT_ADDED", "PLAYER_LEVEL_UP" }) do
 			frame:RegisterEvent(name)
 		end
+		-- WoW's Defaults button turns its option on again.
+		EventRegistry:RegisterCallback("Settings.Defaulted", ClearLeftClickAgain)
+		EventRegistry:RegisterCallback("Settings.CategoryDefaulted", function(_, category)
+			if category:GetName() == CONTROLS_LABEL then
+				ClearLeftClickAgain()
+			end
+		end)
 	elseif event == "PLAYER_REGEN_ENABLED" and not pending then
 		return
 	end

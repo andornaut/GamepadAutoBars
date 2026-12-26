@@ -333,14 +333,8 @@ function tests.editor_reorders_the_bar_behind_class_abilities()
 	equal(group(game, "both", LETTERS), "71 72 32 31")
 end
 
-function tests.editor_shows_the_bars_behind_the_gamepad_bars()
-	local game = wow.new()
-	put(game, BAR1, 11, false, 12)
-	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9)
-	game.stanceBar = 7
-	put(game, 73, 91)
-	game.login()
-	game.edit(function() end)
+-- Lists the pictures that are not dimmed, by bar.
+local function pictures(game)
 	local rows = {}
 	for _, region in ipairs(game.editorBars.regions) do
 		if rawget(region, "text") then
@@ -349,7 +343,59 @@ function tests.editor_shows_the_bars_behind_the_gamepad_bars()
 			rows[#rows] = rows[#rows] .. " " .. region.texture
 		end
 	end
-	equal(table.concat(rows, ", "), "Action Bar 1: icon 11 icon 12, Action Bar 2: icon 1 icon 2 icon 3 icon 4 icon 5 "
+	return table.concat(rows, ", ")
+end
+
+function tests.editor_pictures_follow_each_change()
+	local game = wow.new()
+	game.hasTotems = true
+	put(game, TOTEMS, 71)
+	put(game, BAR1, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+	put(game, BAR2, 61)
+	put(game, BAR3, 71, 31)
+	game.login()
+	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + A - 1
+	local shown
+	local function See()
+		game.fire("ACTIONBAR_SLOT_CHANGED", slot)
+		shown = pictures(game)
+	end
+	game.edit(function()
+		game.actions[slot] = nil
+		See()
+		equal(shown, "Action Bar 1: icon 2 icon 3 icon 4 icon 5 icon 6 icon 7 icon 8 icon 9, Action Bar 2: icon 61, "
+			.. "Action Bar 3: icon 71 icon 31, Action Bar 4:")
+		game.actions[wow.GAMEPAD_SLOT + LAYERS.LT + LEFT - 1] = { "spell", 1 }
+		See()
+		equal(shown, "Action Bar 1: icon 2 icon 3 icon 4 icon 5 icon 6 icon 7 icon 8 icon 9, "
+			.. "Action Bar 2: icon 61 icon 1, Action Bar 3: icon 71 icon 31, Action Bar 4:")
+	end)
+	equal(bar(game, BAR1, 9), "- 2 3 4 5 6 7 8 9")
+	game.edit(function() end)
+	equal(pictures(game), shown)
+end
+
+function tests.editor_pictures_stay_when_a_change_will_be_undone()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	game.login()
+	game.edit(function()
+		local from, to = wow.GAMEPAD_SLOT + LAYERS.RT + A - 1, wow.GAMEPAD_SLOT + LAYERS.none + LEFT - 1
+		game.actions[from], game.actions[to] = nil, game.actions[from]
+		game.fire("ACTIONBAR_SLOT_CHANGED", to)
+		equal(pictures(game), "Action Bar 1: icon 11 icon 12, Action Bar 2:, Action Bar 3:, Action Bar 4:")
+	end)
+end
+
+function tests.editor_shows_the_bars_behind_the_gamepad_bars()
+	local game = wow.new()
+	put(game, BAR1, 11, false, 12)
+	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+	game.stanceBar = 7
+	put(game, 73, 91)
+	game.login()
+	game.edit(function() end)
+	equal(pictures(game), "Action Bar 1: icon 11 icon 12, Action Bar 2: icon 1 icon 2 icon 3 icon 4 icon 5 "
 		.. "icon 6 icon 7 icon 8, Action Bar 3:, Action Bar 4:, Form or stance bar: icon 91")
 end
 

@@ -315,11 +315,12 @@ local function Update()
 	end
 end
 
--- Returns the bars behind the gamepad bars, by number and with the bar of the current form last.
+-- Returns the bars behind the gamepad bars, by number and with the bar of the current form last. Each comes with what
+-- it will hold once the changes made in the editor are applied.
 function ns.GetFilledBars()
 	local bars, seen = {}, {}
 	for _, fill in ipairs(lastFills or {}) do
-		local names = {}
+		local names, previews = {}, ns.PreviewEdits(fill)
 		for name in pairs(fill.bars) do
 			table.insert(names, name)
 		end
@@ -328,7 +329,7 @@ function ns.GetFilledBars()
 			local bar = fill.bars[name]
 			if not seen[bar.first] then
 				seen[bar.first] = true
-				table.insert(bars, bar)
+				table.insert(bars, { name = bar.name, first = bar.first, preview = previews[bar] })
 			end
 		end
 	end

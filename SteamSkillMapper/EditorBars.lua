@@ -1,5 +1,5 @@
--- Shows the action bars behind the gamepad bars while WoW's gamepad bar editor is open. WoW hides its own then. These
--- are pictures only: they cannot be clicked or used.
+-- Shows the action bars behind the gamepad bars while WoW's gamepad bar editor is open. WoW hides its own then. The
+-- pictures follow each change as it is made. They cannot be clicked or used.
 local _, ns = ...
 
 local ICON_SIZE, GAP, LABEL_WIDTH, PADDING = 32, 4, 140, 12
@@ -26,16 +26,12 @@ end
 -- Dims the actions that no gamepad button shows, such as those that the Skip options leave out.
 local function UpdateRow(row, bar)
 	row.label:SetText(bar.name)
-	local isShown = {}
-	for _, action in ipairs(bar.actions) do
-		isShown[action.slot] = action.shown
-	end
 	for position, icon in ipairs(row.icons) do
-		local slot = bar.first + position - 1
-		local texture = C_ActionBar.GetActionTexture(slot)
+		local button = bar.preview[bar.first + position - 1]
+		local texture = button.from and C_ActionBar.GetActionTexture(button.from)
 		icon:SetTexture(texture or EMPTY_ICON)
-		icon:SetDesaturated(texture ~= nil and not isShown[slot])
-		icon:SetAlpha(isShown[slot] and 1 or 0.4)
+		icon:SetDesaturated(texture ~= nil and not button.isShown)
+		icon:SetAlpha(button.isShown and 1 or 0.4)
 	end
 end
 
@@ -57,7 +53,13 @@ end
 
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
-frame:SetScript("OnEvent", function()
+frame:SetScript("OnEvent", function(_, event)
+	if event == "ACTIONBAR_SLOT_CHANGED" then
+		if GamepadActionBarEditFrame:IsShown() then
+			Update()
+		end
+		return
+	end
 	-- The editor is its parent, so both close together.
 	panel = CreateFrame("Frame", nil, GamepadActionBarEditFrame)
 	panel:SetPoint("TOP", UIParent, "TOP", 0, -20)
@@ -66,4 +68,5 @@ frame:SetScript("OnEvent", function()
 	background:SetAllPoints()
 	background:SetColorTexture(0, 0, 0, 0.6)
 	GamepadActionBarEditFrame:HookScript("OnShow", Update)
+	frame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
 end)

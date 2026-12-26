@@ -5,9 +5,9 @@ files["SteamSkillMapper"] = {
 	globals = { "SLASH_STEAMSKILLMAPPER1", "SlashCmdList", "SteamSkillMapperCharDB", "SteamSkillMapperDB",
 		"SteamSkillMapper_OpenOptions" },
 	read_globals = {
-		"C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
+		"CONTROLS_LABEL", "C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
 		"C_Timer", "ClearCursor", "ClearOverrideBindings", "CreateFrame",
-		"CreateSettingsListSectionHeaderInitializer", "Dismount", "Enum", "GamepadActionBarBindingUtil",
+		"CreateSettingsListSectionHeaderInitializer", "Dismount", "Enum", "EventRegistry", "GamepadActionBarBindingUtil",
 		"GamepadActionBarEditFrame", "GamepadMainActionBarFrame", "GetActionInfo", "GetActionText", "GetCursorInfo",
 		"GetMacroIndexByName", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
 		"HasMultiCastActionBar", "InCombatLockdown", "IsMounted", "NUM_BAG_SLOTS", "PickupAction",

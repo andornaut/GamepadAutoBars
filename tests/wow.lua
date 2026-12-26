@@ -35,7 +35,7 @@ function wow.new()
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1" },
-		level = 14, writes = 0, printed = {}, bindings = {}, dropdowns = {}, checkboxes = {}, onChange = {},
+		level = 14, writes = 0, printed = {}, bindings = {}, callbacks = {}, dropdowns = {}, checkboxes = {}, onChange = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}
@@ -79,6 +79,14 @@ function wow.new()
 			end
 		end
 		error(option .. " does not offer " .. label)
+	end
+
+	-- Fires an event of WoW's own interface code.
+	function game.trigger(event, ...)
+		for _, callback in ipairs(game.callbacks[event] or {}) do
+			callback("owner", ...)
+		end
+		game.runTimers()
 	end
 
 	-- Ticks or unticks a checkbox.
@@ -191,6 +199,13 @@ function wow.new()
 		SetOverrideBindingClick = function(_, _, key, button) game.bindings[key] = "CLICK " .. button end,
 
 		CreateSettingsListSectionHeaderInitializer = function() return {} end,
+		CONTROLS_LABEL = "Controls",
+		EventRegistry = {
+			RegisterCallback = function(_, event, callback)
+				game.callbacks[event] = game.callbacks[event] or {}
+				table.insert(game.callbacks[event], callback)
+			end,
+		},
 
 		Enum = {
 			GamepadStanceBarOverride = { Page1RightBar = 3 },

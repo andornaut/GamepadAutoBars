@@ -100,7 +100,7 @@ Groups with the same source share it: the first group takes four actions, and th
 
 ### Gamepad bar editor
 
-While WoW's gamepad bar editor is open, the top of the screen shows the action bars behind the gamepad bars. Actions that no gamepad button shows are dimmed. When you close the editor, those bars take the order of the gamepad bars:
+While WoW's gamepad bar editor is open, the top of the screen shows the action bars behind the gamepad bars. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. When you close the editor, those bars take the order of the gamepad bars:
 
 - An action moved to an empty button goes next to the others, and the gap that it left closes
 - An action moved to another group moves to that group's action bar
@@ -137,7 +137,7 @@ Travel is a random favorite mount if you can ride one, else Travel Form or Ghost
 ## Details and limitations
 
 - The bars and buttons cannot change in combat. Changes apply when it ends
-- The addon turns off WoW's "Interact on Left Click" once per account. With it on, a single click also uses the target
+- The addon turns off WoW's "Interact on Left Click" once per account, and again after you reset WoW's Controls options to their defaults. With it on, a single click also uses the target
 - Haptics, sensitivity and tap timing are set in Steam
 - WoW blocks addons from making <kbd>Y</kbd> jump, so the layout sends a key along with <kbd>A</kbd> and <kbd>Y</kbd>. In WoW's menus those keys still act, so <kbd>Y</kbd> can also make you jump
 
