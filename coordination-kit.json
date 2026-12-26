@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "steamskillmapper": {
+      "path": ".",
+      "name": "SteamSkillMapper",
+      "short": "steamski"
+    }
+  },
+  "schema": 4,
+  "launch": {
+    "mode": "bypass",
+    "harnesses": {
+      "claude": {
+        "remoteControl": true
+      }
+    }
+  }
+}
