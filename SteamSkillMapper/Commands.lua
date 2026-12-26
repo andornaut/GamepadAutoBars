@@ -1,11 +1,15 @@
--- Lists targeting and pet commands. WoW has no action for these that fits on a bar, so each is a macro.
+-- Lists targeting and pet commands. WoW has no action for these that fits on a bar, so each is a macro. The names are
+-- short because the buttons show them.
 local _, ns = ...
 
 local COMMANDS = {
-	{ name = "SSM Assist", icon = "Ability_Hunter_SniperShot", text = "/assist" },
-	{ name = "SSM Last Target", icon = "INV_Misc_Spyglass_03", text = "/targetlasttarget" },
-	{ name = "SSM Pet Attack", icon = "Ability_GhoulFrenzy", text = "/petattack", isPet = true },
-	{ name = "SSM Pet Follow", icon = "Ability_Tracking", text = "/petfollow", isPet = true },
+	-- Selects the target of your target.
+	{ name = "Assist", icon = "Ability_Hunter_SniperShot", text = "/assist" },
+	{ name = "Last Target", icon = "INV_Misc_Spyglass_03", text = "/targetlasttarget" },
+	-- WoW numbers the party without you.
+	{ name = "Party 1", icon = "INV_Misc_GroupLooking", text = "/target party1" },
+	{ name = "Pet Attack", icon = "Ability_GhoulFrenzy", text = "/petattack", isPet = true },
+	{ name = "Pet Follow", icon = "Ability_Tracking", text = "/petfollow", isPet = true },
 }
 local PET_CLASSES = { HUNTER = true, WARLOCK = true }
 local LOADING_SECONDS = 5

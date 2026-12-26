@@ -182,10 +182,10 @@ function tests.commands_become_macros_once()
 	game.login()
 	equal(#game.macros, 1)
 	game.choose("LT + D-pad", "Commands")
-	equal(group(game, "LT", DPAD), "macro:SSM Assist macro:SSM Last Target - -")
+	equal(group(game, "LT", DPAD), "macro:Assist macro:Last Target macro:Party 1 -")
 	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
 	game.runTimers()
-	equal(#game.macros, 3)
+	equal(#game.macros, 4)
 end
 
 function tests.commands_include_the_pet_of_a_hunter()
@@ -195,7 +195,7 @@ function tests.commands_include_the_pet_of_a_hunter()
 	game.login()
 	game.choose("LT + D-pad", "Commands")
 	equal(group(game, "LT", DPAD),
-		"macro:SSM Assist macro:SSM Last Target macro:SSM Pet Attack macro:SSM Pet Follow")
+		"macro:Assist macro:Last Target macro:Party 1 macro:Pet Attack")
 end
 
 function tests.commands_wait_until_macros_can_be_loaded()
@@ -203,8 +203,8 @@ function tests.commands_wait_until_macros_can_be_loaded()
 	put(game, BAR1, 11)
 	SteamSkillMapperDB = { sources = { ltDpad = "COMMANDS" } }
 	local ns = game.login()
-	equal(#game.macros, 3)
-	equal(group(game, "LT", DPAD), "macro:SSM Assist macro:SSM Last Target - -")
+	equal(#game.macros, 4)
+	equal(group(game, "LT", DPAD), "macro:Assist macro:Last Target macro:Party 1 -")
 	assert(ns.GetCommands())
 	-- Before the timers of a login run, nothing may be created.
 	local early = {}

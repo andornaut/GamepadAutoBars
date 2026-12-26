@@ -127,10 +127,10 @@ Open the options with `/ssm` or from the addon menu by the minimap. They apply t
 | Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left |
 | Trade skills      | Skills that act on the world, such as Fishing, then profession windows                                          |
 | Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                |
-| Commands          | Your target's target, your last target, and for hunters and warlocks pet attack and pet follow                  |
+| Commands          | Assist (your target's target), last target, party 1 (the first other member), then pet attack and pet follow    |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                              |
 
-Commands are general macros that the addon creates the first time a group uses them. Their names start with "SSM". You can edit them, or delete them once no group uses Commands.
+Commands are general macros named Assist, Last Target, Party 1, Pet Attack and Pet Follow. The addon creates those that are missing when a group uses them, and only hunters and warlocks get the pet ones. You can edit them, or delete them once no group uses Commands.
 
 "Skip trade skills on bars" (on by default) and "Skip items on bars" (off by default) apply to every action bar source.
 
