@@ -165,6 +165,19 @@ function tests.every_dropdown_offers_its_default()
 	assert(#game.dropdowns() == 25, #game.dropdowns() .. " dropdowns")
 end
 
+function tests.choices_are_alphabetical_with_the_one_that_turns_off_last()
+	local game = wow.new()
+	game.login()
+	for _, dropdown in ipairs(game.dropdowns()) do
+		local choices = dropdown.choices
+		local last = choices[#choices][2]
+		assert(last == "Nothing" or last == "Leave as it is", dropdown.title .. " ends with " .. last)
+		for index = 2, #choices - 1 do
+			assert(choices[index - 1][2] < choices[index][2], dropdown.title .. ": " .. choices[index][2])
+		end
+	end
+end
+
 function tests.the_gamepad_cursor_enters_the_list_and_comes_back()
 	local game = wow.new()
 	game.login()

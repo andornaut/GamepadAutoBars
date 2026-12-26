@@ -149,10 +149,23 @@ function ns.AddCheckbox(name, db, key, default, onChange, tooltip)
 	AddRow(checkbox, name, tooltip)
 end
 
+-- By label, with the choices that turn something off last.
+local LAST = { NONE = true, MANUAL = true }
+local function Sort(choices)
+	local sorted = { unpack(choices) }
+	table.sort(sorted, function(a, b)
+		if LAST[a[1]] ~= LAST[b[1]] then
+			return LAST[b[1]] == true
+		end
+		return a[2] < b[2]
+	end)
+	return sorted
+end
+
 -- Each choice is a saved value and its label.
 function ns.AddDropdown(name, choices, db, key, default, onChange, tooltip)
 	local dropdown = CreateFrame("Button", nil, content)
-	dropdown.choices, dropdown.onChange = choices, onChange
+	dropdown.choices, dropdown.onChange = Sort(choices), onChange
 	dropdown:SetSize(CONTROL_WIDTH, 25)
 	local background = dropdown:CreateTexture(nil, "BACKGROUND")
 	background:SetAtlas("common-dropdown-c-button")
