@@ -48,14 +48,9 @@ end
 function tests.y_can_keep_wows_target_menu()
 	local game = wow.new()
 	game.login()
-	local text
-	repeat
-		text = game.press("Y without a trigger")
-	until text:find("Target menu") or text == "Jump"
-	assert(text:find("Target menu"), "the choice is missing")
+	game.choose("Y without a trigger", "Target menu (WoW's own)")
 	assert(game.onScreen.ActionButton2.OnClick == "WoW's own")
 	assert(game.bindings["NUMPADMULTIPLY"] == nil)
-	assert(game.press("Y without a trigger") == "Nothing", "the choices do not wrap")
 end
 
 function tests.turns_off_use_on_click_only_once()
@@ -67,46 +62,31 @@ function tests.turns_off_use_on_click_only_once()
 	assert(game.cvars.interactOnLeftClick == "1")
 end
 
-function tests.a_group_steps_through_its_sources()
+function tests.a_dropdown_changes_a_button_after_combat()
 	local game = wow.new()
 	game.login()
-	assert(game.press("LT + A, X, Y, B") == "Action Bar 3")
-	assert(SteamSkillMapperCharDB.sources.ltLetters == "BAR3")
-end
-
-local function ChangeOneOfEach(game)
-	game.press("LT + A, X, Y, B")
-	game.press("1st choice")
-	game.press("R4 (upper right back button)")
-	assert(SteamSkillMapperCharDB.sources.ltLetters == "BAR3")
-	assert(SteamSkillMapperCharDB.consumableOrder[1] ~= "POTIONS")
+	game.inCombat = true
+	game.choose("R4 (upper right back button)", "Bags")
+	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
+	game.inCombat = false
+	game.fire("PLAYER_REGEN_ENABLED")
 	assert(game.bindings["CTRL-F12"] == "OPENALLBAGS")
 end
 
-local function AssertDefaults(game, texts)
-	assert(SteamSkillMapperCharDB.sources.ltLetters ~= "BAR3")
-	assert(SteamSkillMapperCharDB.consumableOrder[1] == "POTIONS")
-	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
-	for name, text in pairs(texts) do
-		assert(game.options[name].text == text, name .. " shows " .. game.options[name].text)
-	end
-end
-
-function tests.wows_defaults_reset_the_step_buttons_and_their_texts()
+-- WoW's Defaults button sets the default of each setting.
+function tests.every_dropdown_offers_its_default()
 	local game = wow.new()
 	game.login()
-	local texts = {}
-	for name, row in pairs(game.options) do
-		texts[name] = row.text
+	local count = 0
+	for name, dropdown in pairs(game.dropdowns) do
+		local isOffered = false
+		for _, choice in ipairs(dropdown.getChoices()) do
+			isOffered = isOffered or choice.value == dropdown.setting.default
+		end
+		assert(isOffered, name)
+		count = count + 1
 	end
-	ChangeOneOfEach(game)
-	game.trigger("Settings.CategoryDefaulted", { GetID = function() return 8 end })
-	assert(SteamSkillMapperCharDB.sources.ltLetters == "BAR3", "another category's defaults changed ours")
-	game.trigger("Settings.CategoryDefaulted", { GetID = function() return 7 end })
-	AssertDefaults(game, texts)
-	ChangeOneOfEach(game)
-	game.trigger("Settings.Defaulted")
-	AssertDefaults(game, texts)
+	assert(count == 17, count .. " dropdowns")
 end
 
 function tests.the_slash_command_and_the_addon_menu_open_the_options()

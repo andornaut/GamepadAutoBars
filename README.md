@@ -140,7 +140,6 @@ Travel is a random favorite mount if you can ride one, else Travel Form or Ghost
 - The addon turns off WoW's "Interact on Left Click" once per account. With it on, a single click also uses the target
 - Haptics, sensitivity and tap timing are set in Steam
 - WoW blocks addons from making <kbd>Y</kbd> jump, so the layout sends a key along with <kbd>A</kbd> and <kbd>Y</kbd>. In WoW's menus those keys still act, so <kbd>Y</kbd> can also make you jump
-- The options step through choices instead of using dropdowns, because in Gamepad (Alpha) mode a dropdown that an addon opened makes WoW block later actions
 
 ### Keys sent by the layout
 

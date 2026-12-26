@@ -35,7 +35,7 @@ function wow.new()
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", interactOnLeftClick = "1" },
-		level = 14, writes = 0, printed = {}, bindings = {}, options = {}, checkboxes = {}, onChange = {}, callbacks = {},
+		level = 14, writes = 0, printed = {}, bindings = {}, dropdowns = {}, checkboxes = {}, onChange = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}
@@ -69,20 +69,16 @@ function wow.new()
 		return ns
 	end
 
-	-- Presses the button that an option shows, and returns its new text.
-	function game.press(option)
-		local row = game.options[option]
-		row.onClick(row.Button)
-		game.runTimers()
-		return row.text
-	end
-
-	-- Fires an event of WoW's own interface code.
-	function game.trigger(event, ...)
-		for _, callback in ipairs(game.callbacks[event] or {}) do
-			callback("owner", ...)
+	-- Picks a choice in an option's dropdown by its label.
+	function game.choose(option, label)
+		for _, choice in ipairs(game.dropdowns[option].getChoices()) do
+			if choice.label == label then
+				game.dropdowns[option].setting:SetValue(choice.value)
+				game.runTimers()
+				return
+			end
 		end
-		game.runTimers()
+		error(option .. " does not offer " .. label)
 	end
 
 	-- Ticks or unticks a checkbox.
@@ -195,30 +191,6 @@ function wow.new()
 		SetOverrideBindingClick = function(_, _, key, button) game.bindings[key] = "CLICK " .. button end,
 
 		CreateSettingsListSectionHeaderInitializer = function() return {} end,
-		CreateSettingsButtonInitializer = function(name, text, onClick, _, addSearchTags)
-			assert(addSearchTags ~= nil, "WoW requires this argument")
-			local initializer = { data = { buttonText = text } }
-			local row = { onClick = onClick, text = text, GetElementData = function() return initializer end }
-			row.Button = { SetText = function(_, value) row.text = value end }
-			game.options[name] = row
-			return initializer
-		end,
-		EventRegistry = {
-			RegisterCallback = function(_, event, callback)
-				game.callbacks[event] = game.callbacks[event] or {}
-				table.insert(game.callbacks[event], callback)
-			end,
-		},
-		SettingsPanel = {
-			GetSettingsList = function()
-				return { ScrollBox = { ForEachFrame = function(_, callback)
-					callback({ GetElementData = function() return {} end }) -- A heading has no button
-					for _, row in pairs(game.options) do
-						callback(row)
-					end
-				end } }
-			end,
-		},
 
 		Enum = {
 			GamepadStanceBarOverride = { Page1RightBar = 3 },
@@ -242,15 +214,25 @@ function wow.new()
 			end,
 			RegisterAddOnSetting = function(_, variable, key, db, kind, name, default)
 				assert(type(db[key]) == kind and type(default) == kind, name)
-				local setting = { SetValue = function(_, value)
+				assert(not game.onChange[variable], "two settings share " .. variable)
+				local setting = { name = name, default = default, SetValue = function(_, value)
 					db[key] = value
 					game.onChange[variable]()
 				end }
-				game.checkboxes[name] = setting
 				return setting
 			end,
 			SetOnValueChangedCallback = function(variable, callback) game.onChange[variable] = callback end,
-			CreateCheckbox = noop,
+			CreateCheckbox = function(_, setting) game.checkboxes[setting.name] = setting end,
+			CreateDropdown = function(_, setting, getChoices)
+				game.dropdowns[setting.name] = { setting = setting, getChoices = getChoices }
+			end,
+			CreateControlTextContainer = function()
+				local data = {}
+				return {
+					Add = function(_, value, label) table.insert(data, { value = value, label = label }) end,
+					GetData = function() return data end,
+				}
+			end,
 			RegisterAddOnCategory = noop,
 			OpenToCategory = function(id) game.opened = id end,
 		},

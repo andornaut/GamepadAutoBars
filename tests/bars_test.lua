@@ -49,6 +49,16 @@ function tests.fills_letters_then_dpad_without_gaps()
 	equal(group(game, "LT", LETTERS), "62 - - -")
 end
 
+function tests.a_dropdown_changes_what_a_group_shows()
+	local game = wow.new()
+	put(game, BAR2, 62)
+	put(game, BAR6, 146)
+	game.login()
+	equal(group(game, "LT", LETTERS), "62 - - -")
+	game.choose("LT + A, X, Y, B", "Action Bar 6")
+	equal(group(game, "LT", LETTERS), "146 - - -")
+end
+
 function tests.writes_nothing_when_nothing_changed()
 	local game = wow.new()
 	put(game, BAR1, 11, { "macro", "Heal" }, { "item", 404 }, { "companion", 1 })
@@ -367,13 +377,13 @@ local ITEMS = {
 	[7] = { 8, "Throws a snowball.", 1 },
 }
 
-local function consumables(level, bags, presses)
+local function consumables(level, bags, choices)
 	local game = wow.new()
 	game.items, game.bags, game.level = ITEMS, bags, level
 	put(game, BAR1, 11)
 	game.login()
-	for _, option in ipairs(presses or {}) do
-		game.press(option)
+	for option, label in pairs(choices or {}) do
+		game.choose(option, label)
 	end
 	return (group(game, "none", DPAD):gsub("item:", ""))
 end
@@ -401,9 +411,9 @@ end
 function tests.dpad_follows_the_chosen_order_of_groups()
 	local bags = { 929, 1251, 2455, 4540, 159, 3012 }
 	-- The 2nd choice becomes food and drink, so nothing chooses bandages.
-	equal(consumables(14, bags, { "2nd choice" }), "4540 2455 159 929")
+	equal(consumables(14, bags, { ["2nd choice"] = "Food and drink" }), "4540 2455 159 929")
 	-- The 1st choice becomes scrolls and elixirs, so nothing chooses potions.
-	equal(consumables(14, bags, { "1st choice", "1st choice", "1st choice" }), "3012 4540 159 1251")
+	equal(consumables(14, bags, { ["1st choice"] = "Scrolls and elixirs" }), "3012 4540 159 1251")
 end
 
 return tests
