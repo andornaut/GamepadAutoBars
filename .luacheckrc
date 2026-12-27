@@ -8,7 +8,7 @@ files["GamepadAutoBars"] = {
 		"Constants", "C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_InputInterfaceStyle", "C_Item", "C_MountJournal", "C_Spell", "C_SpellBook",
 		"C_Timer", "ClearCursor", "ClearOverrideBindings", "CreateFrame", "CreateMacro", "EditMacro",
 		"CreateAnchor", "Dismount", "Enum", "GameTooltip", "GamepadActionBarBindingUtil",
-		"GamepadActionBarEditFrame", "GamepadActionBarEditFrameEnterEditMode", "GetActionInfo", "GetActionText", "GetCursorInfo", "GetFileIDFromPath",
+		"GamepadActionBarEditFrame", "GamepadActionBarEditFrameEnterEditMode", "GetActionInfo", "GetActionText", "GetCursorInfo", "GetFileIDFromPath", "GetLocale",
 		"GetMacroIndexByName", "GetMacroInfo", "GetNumMacros", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
 		"HasMultiCastActionBar", "HideUIPanel", "InCombatLockdown", "IsMounted", "NUM_BAG_SLOTS", "PickupAction",
 		"PickupMacro", "PlaceAction", "SetOverrideBinding", "SetOverrideBindingClick", "SetOverrideBindingSpell", "strtrim",

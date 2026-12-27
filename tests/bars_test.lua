@@ -265,6 +265,15 @@ function tests.commands_stay_at_their_places()
 	equal(group(game, "LT", DPAD), "macro:Follow - macro:Self macro:Last Target")
 end
 
+function tests.options_say_that_consumables_need_english_only_in_other_languages()
+	for locale, expected in pairs({ enUS = false, enGB = false, deDE = true }) do
+		local game = wow.new()
+		game.locale = locale
+		game.login()
+		equal(game.hasText("Only items with English descriptions"), expected)
+	end
+end
+
 -- WoW cuts off longer names, and the addon would then not find its own macro.
 function tests.command_names_fit_in_a_macro_name()
 	local ns = wow.new().login()
@@ -400,6 +409,19 @@ function tests.turning_off_automatic_bars_waits_until_macros_are_loaded()
 	game.login()
 	equal(group(game, "RT", LETTERS), "macro:Heal - - -")
 	equal(next(GamepadAutoBarsCharDB.backup), nil)
+end
+
+function tests.turning_off_automatic_bars_restores_the_form_bar_setting_without_any_filled_group()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	GamepadAutoBarsDB = { sources = {} }
+	for _, id in ipairs({ "dpad", "rtLetters", "rtDpad", "ltLetters", "ltDpad", "bothLetters", "bothDpad" }) do
+		GamepadAutoBarsDB.sources[id] = "MANUAL"
+	end
+	game.login()
+	equal(game.cvars.GamepadStanceBarOverride, "3")
+	game.tick("Enable automatic gamepad bars", false)
+	equal(game.cvars.GamepadStanceBarOverride, "1")
 end
 
 function tests.turning_off_automatic_bars_leaves_alone_what_is_left_as_it_is()

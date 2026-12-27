@@ -31,6 +31,9 @@ local function AddOptions()
 
 	ns.AddHeading("Consumables")
 	ns.AddText("For buttons set to Consumables: the best items in your bags. The 1st choice gets a button first.")
+	if not GetLocale():find("^en") then
+		ns.AddText("Only items with English descriptions are recognized, so these buttons can stay empty in your language.")
+	end
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
 			ns.ScheduleUpdate, "What you do not choose here is not used.", AreAutoBarsOn)
@@ -54,11 +57,11 @@ local function AddOptions()
 	ns.AddHeading("Steam Controller")
 	ns.AddText("These options need the WoW Forever layout in Steam. This addon cannot add it to Steam or check that "
 		.. "it is in use, and without it they do nothing.\n\n"
-		.. "1. Get the layout file from github.com/andornaut/GamepadAutoBars or this addon's SteamLayout folder\n"
-		.. "2. Save it in Steam's controller_base/templates folder\n"
-		.. "3. Restart Steam\n"
-		.. "4. Choose the \"WoW Forever\" template in Steam's controller settings\n"
-		.. "5. Tick \"Enable Steam layout\"")
+		.. "1. Copy the file in this addon's SteamLayout folder into Steam's controller_base/templates folder\n"
+		.. "2. Restart Steam\n"
+		.. "3. Choose the \"WoW Forever\" template in Steam's controller settings\n"
+		.. "4. Tick \"Enable Steam layout\"\n\n"
+		.. "Full steps, with the folder for your system: github.com/andornaut/GamepadAutoBars")
 	AddCheckbox("steam", "Enable Steam layout", function()
 		ns.ApplyController()
 		ns.UpdateRows()

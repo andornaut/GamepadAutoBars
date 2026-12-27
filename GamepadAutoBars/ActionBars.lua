@@ -204,7 +204,7 @@ end
 -- Puts back what the gamepad bars held before the first fill, except in groups that are left as they are.
 local function Restore()
 	local db = GamepadAutoBarsCharDB
-	if not next(db.backup) or not ns.AreMacrosLoaded() then
+	if not next(db.backup) and not db.stanceBar or not ns.AreMacrosLoaded() then
 		return
 	end
 	for slot, action in pairs(db.backup) do

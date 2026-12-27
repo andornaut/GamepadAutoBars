@@ -74,6 +74,18 @@ local function AddControls(game, frames, timers, editor)
 		end
 	end
 
+	-- Whether any frame has a text that contains this one.
+	function game.hasText(part)
+		for _, widget in ipairs(frames) do
+			for _, region in ipairs(widget.regions) do
+				if type(rawget(region, "text")) == "string" and region.text:find(part, 1, true) then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
 	-- Logs in and lets the addon settle.
 	function game.login()
 		local ns = {}
@@ -183,6 +195,7 @@ local function GetInterface(game, frames, timers, editor)
 		end,
 		InCombatLockdown = function() return game.inCombat end,
 		UnitLevel = function() return game.level end,
+		GetLocale = function() return game.locale end,
 		UIParent = Widget(),
 		GamepadActionBarEditFrame = editor,
 		GamepadActionBarEditFrameEnterEditMode = Widget(),
@@ -422,7 +435,7 @@ function wow.new()
 		actions = {}, bags = {}, items = {}, unloadedItems = {}, unloadedSpells = {},
 		spells = {}, unusable = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", InputDeviceInterfaceStyle = "1" },
-		level = 14, time = 0, writes = 0, printed = {}, bindings = {},
+		level = 14, locale = "enUS", time = 0, writes = 0, printed = {}, bindings = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}
