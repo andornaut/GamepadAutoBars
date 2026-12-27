@@ -10,13 +10,13 @@ local function AddOptions()
 	local function AreAutoBarsOn() return db.autoBars end
 
 	ns.AddHeading("Gamepad bars")
-	ns.AddText("Choose what goes on each group of buttons. The addon keeps them up to date as your action bars "
-		.. "and bags change.")
+	ns.AddText("Choose what goes on each group of four buttons. The addon updates your gamepad bars when your action "
+		.. "bars or bags change.")
 	AddCheckbox("autoBars", "Enable automatic gamepad bars", function()
 		ns.ScheduleUpdate()
 		ns.UpdateRows()
-	end, "Fills your gamepad bars automatically using the options below. Moving an action in WoW's gamepad bar "
-		.. "editor also moves it on your action bar. Turn it off to revert.")
+	end, "Fills your gamepad bars automatically using the options below. If you move an action in WoW's gamepad bar "
+		.. "editor, it moves on your action bar too. Turn it off to revert.")
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
 		"Ignores trade skills on your action bars, such as Cooking and Fishing.", AreAutoBarsOn)
 	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
@@ -29,15 +29,15 @@ local function AddOptions()
 	for _, group in ipairs(ns.GROUPS) do
 		ns.AddDropdownPair(group.name, group.id, UpdateSources, {
 			choices = ns.SOURCES, db = db.sources, default = group.default, isUsable = AreAutoBarsOn,
-			tooltip = "Choose what goes on these four buttons. If you choose the same thing for two rows, the second row "
-				.. "continues where the first one stops. Commands repeat on every row instead. Class abilities are your "
-				.. "totems, forms, stances or auras. Choose \"Leave as it is\" to set up the buttons yourself in WoW's "
-				.. "gamepad bar editor.",
+			tooltip = "Choose what goes on these four buttons. If you choose the same thing for two rows, the upper row "
+				.. "gets the first four actions and the lower row gets the next four. If you choose \"Commands\" or \"Pet "
+				.. "commands\" for both rows, they get the same four commands. Class abilities are your totems, forms, "
+				.. "stances or auras. Choose \"Leave as it is\" to set up the buttons yourself in WoW's gamepad bar editor.",
 		}, {
 			choices = ns.FALLBACKS, db = db.fallbacks, default = group.fallback or "NONE",
 			isUsable = function() return db.autoBars and db.sources[group.id] ~= "MANUAL" end,
-			tooltip = "Choose what to use when there aren't enough actions for all four buttons. Actions that are already on "
-				.. "another button are skipped.",
+			tooltip = "Choose what goes on any buttons that \"Fill with\" leaves empty. The addon only uses actions that "
+				.. "aren't already on your gamepad bars.",
 		})
 	end
 
@@ -49,7 +49,7 @@ local function AddOptions()
 	end
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
-			ns.ScheduleUpdate, "Items that you don't choose here won't be used.", AreAutoBarsOn)
+			ns.ScheduleUpdate, "The addon only uses the kinds of items you choose here.", AreAutoBarsOn)
 	end
 
 	local function AddPlaces(heading, text, choices, chosen, defaults)
@@ -57,15 +57,16 @@ local function AddOptions()
 		ns.AddText(text)
 		for place, name in ipairs({ "Top", "Right", "Bottom", "Left" }) do
 			ns.AddDropdown(name, choices, chosen, place, defaults[place], ns.ScheduleUpdate,
-				"The command for this side of the D-pad. If you put commands on A, X, Y and B, it goes on the button in "
-				.. "the same position.", AreAutoBarsOn)
+				"Choose a command for this side of the D-pad. If you put commands on A, X, Y and B, the button in the "
+				.. "same position gets this command.", AreAutoBarsOn)
 		end
 	end
 	AddPlaces("Commands",
-		"Choose what the buttons set to Commands do. Each command is a macro, so you can edit it.",
+		"Choose what each button does in rows set to \"Commands\". Each command is a macro, so you can edit it.",
 		ns.COMMANDS, db.commands, ns.DEFAULT_COMMANDS)
 	-- Shown to every class, because the options are for the whole account.
-	AddPlaces("Pet commands", "Choose what the buttons set to Pet commands do. Only hunters and warlocks can use these.",
+	AddPlaces("Pet commands", "Choose what each button does in rows set to \"Pet commands\". Only hunters and "
+		.. "warlocks can use pet commands.",
 		ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS)
 
 	ns.AddHeading("Steam Controller")
@@ -79,8 +80,8 @@ local function AddOptions()
 	AddCheckbox("steam", "Enable Steam layout", function()
 		ns.ApplyController()
 		ns.UpdateRows()
-	end, "Turns on the pads and the buttons below. In gamepad mode, a single left click in the world then only "
-		.. "selects things, and you can't turn the camera by dragging with the left mouse button.")
+	end, "Turns on the pads and the buttons below. In gamepad mode, a single left click in the game world only "
+		.. "selects what you click. You also can't turn the camera by dragging with the left mouse button.")
 	for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
 		local choices = button.isHold and ns.HOLD_ACTIONS or ns.BUTTON_ACTIONS
 		local tooltip = button.isHold and "You can't use these in combat."
