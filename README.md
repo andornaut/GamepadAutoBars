@@ -130,7 +130,7 @@ Commands and pet commands are general macros named as on their buttons, such as 
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
-Turn off "Enable automatic gamepad bars" to put back what the gamepad bars held before the addon changed them. Your other choices are kept. Groups set to "Leave as it is" keep what they hold now.
+Turn off "Enable automatic gamepad bars" to revert your gamepad bars. Groups set to "Leave as it is" stay as they are now.
 
 The bars cannot change in combat. Changes apply when it ends.
 
