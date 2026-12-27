@@ -16,7 +16,7 @@ Consumables are recognized by their English descriptions, so they are missing or
 ## With the 2026 Steam Controller
 
 - Right pad: mouse. Left pad: zoom. On both, one tap or press selects and two use
-- L4, R4, R5, L5, and holding View or Menu: choose what they do
+- L4, L5, R4, R5, and holding View or Menu: choose what they do
 
 This part is off until you set it up, because it needs a layout in Steam:
 

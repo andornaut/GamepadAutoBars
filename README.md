@@ -189,9 +189,9 @@ SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
 | Right pad                                  | Move the mouse. Tap or press to select, twice to use |
 | Left pad                                   | Swipe up or down to zoom. Tap or press as above      |
 | <kbd>L4</kbd>                              | Auto-run                                             |
+| <kbd>L5</kbd>                              | Travel                                               |
 | <kbd>R4</kbd>                              | Map                                                  |
 | <kbd>R5</kbd>                              | Bags                                                 |
-| <kbd>L5</kbd>                              | Travel                                               |
 | Hold <kbd>View</kbd>                       | Switch gamepad mode on or off                        |
 | Hold <kbd>Menu</kbd>                       | Edit the gamepad bars                                |
 | All others, and a short press of those two | WoW's own                                            |
@@ -210,7 +210,7 @@ While this part is on in gamepad mode, a left click in the world only selects, e
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Either pad, on press                        | <kbd>Ctrl</kbd>+<kbd>F11</kbd>                                                                       |
 | <kbd>L4</kbd>                               | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd>                                                      |
-| <kbd>R4</kbd>, <kbd>R5</kbd>, <kbd>L5</kbd> | <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F11</kbd>     |
+| <kbd>L5</kbd>, <kbd>R4</kbd>, <kbd>R5</kbd> | <kbd>Shift</kbd>+<kbd>F11</kbd>, <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd>     |
 | Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>, then <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> |
 | Hold <kbd>Menu</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd>                                                      |
 
