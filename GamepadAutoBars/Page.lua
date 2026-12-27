@@ -3,6 +3,8 @@
 local _, ns = ...
 
 local LABEL_X, CONTROL_X, CONTROL_WIDTH = 37, 270, 230
+-- Two dropdowns in one row
+local HALF_WIDTH, SECOND_X = 160, 445
 local EDIT_WIDTH = CONTROL_X - LABEL_X - 20
 local ROW_HEIGHT, HEADING_HEIGHT, LINE_HEIGHT = 30, 45, 30
 local LIST_ROW_HEIGHT, LIST_PADDING = 22, 8
@@ -16,7 +18,7 @@ local scroll = CreateFrame("ScrollFrame", nil, page, "ScrollFrameTemplate")
 scroll:SetPoint("TOPLEFT", 0, -4)
 scroll:SetPoint("BOTTOMRIGHT", -22, 4)
 local content = CreateFrame("Frame", nil, scroll)
-content:SetSize(CONTROL_X + CONTROL_WIDTH + 20, 1)
+content:SetSize(SECOND_X + HALF_WIDTH + 20, 1)
 scroll:SetScrollChild(content)
 
 local controls, items = {}, {}
@@ -37,7 +39,6 @@ list:Hide()
 list:SetFrameStrata("DIALOG")
 list:SetClampedToScreen(true)
 list:EnableMouse(true)
-list:SetWidth(CONTROL_WIDTH)
 local listBackground = list:CreateTexture(nil, "BACKGROUND")
 listBackground:SetAtlas("common-dropdown-c-bg")
 listBackground:SetPoint("TOPLEFT", -17, 12)
@@ -63,7 +64,8 @@ end
 local function AddItem()
 	local item = CreateFrame("Button", nil, list)
 	item:SetPoint("TOPLEFT", 4, -LIST_PADDING - #items * LIST_ROW_HEIGHT)
-	item:SetSize(CONTROL_WIDTH - 8, LIST_ROW_HEIGHT)
+	item:SetPoint("RIGHT", -4, 0)
+	item:SetHeight(LIST_ROW_HEIGHT)
 	item:SetNormalFontObject("GameFontHighlight")
 	item:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
 	item:SetScript("OnClick", function(self)
@@ -87,6 +89,7 @@ local function OpenList(dropdown)
 	list.dropdown = dropdown
 	list:ClearAllPoints()
 	list:SetPoint("TOPLEFT", dropdown, "BOTTOMLEFT", 0, -2)
+	list:SetWidth(dropdown:GetWidth())
 	list:SetHeight(#dropdown.choices * LIST_ROW_HEIGHT + 2 * LIST_PADDING)
 	local current = items[1]
 	for index, item in ipairs(items) do
@@ -115,12 +118,17 @@ local function ShowTooltip(control)
 	GameTooltip:Show()
 end
 
-local function AddControl(control, title, tooltip)
-	control:SetPoint("LEFT", content, "TOPLEFT", CONTROL_X, -height - ROW_HEIGHT / 2)
+-- Puts a control in the row that starts at the given height.
+local function PlaceControl(control, x, top, title, tooltip)
+	control:SetPoint("LEFT", content, "TOPLEFT", x, -top - ROW_HEIGHT / 2)
 	control.title, control.tooltip = title, tooltip
 	control:SetScript("OnEnter", ShowTooltip)
 	control:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	table.insert(controls, control)
+end
+
+local function AddControl(control, title, tooltip)
+	PlaceControl(control, CONTROL_X, height, title, tooltip)
 	height = height + ROW_HEIGHT
 	content:SetHeight(height + 10)
 end
@@ -140,7 +148,9 @@ function ns.UpdateRows()
 			local isUsable = control.isUsable()
 			control:SetEnabled(isUsable)
 			control:SetAlpha(isUsable and 1 or 0.5)
-			control.label:SetFontObject(isUsable and "GameFontNormal" or "GameFontDisable")
+			if control.label then
+				control.label:SetFontObject(isUsable and "GameFontNormal" or "GameFontDisable")
+			end
 		end
 	end
 end
@@ -195,10 +205,10 @@ local function Sort(choices)
 end
 
 -- Each choice is a saved value and its label.
-function ns.AddDropdown(name, choices, db, key, default, onChange, tooltip, isUsable)
+local function CreateDropdown(width, choices, db, key, default, onChange)
 	local dropdown = CreateFrame("Button", nil, content)
 	dropdown.choices, dropdown.onChange = Sort(choices), onChange
-	dropdown:SetSize(CONTROL_WIDTH, 25)
+	dropdown:SetSize(width, 25)
 	local background = dropdown:CreateTexture(nil, "BACKGROUND")
 	background:SetAtlas("common-dropdown-c-button")
 	background:SetPoint("TOPLEFT", -7, 7)
@@ -223,7 +233,34 @@ function ns.AddDropdown(name, choices, db, key, default, onChange, tooltip, isUs
 	while #items < #choices do
 		AddItem()
 	end
-	AddRow(dropdown, name, tooltip, isUsable)
+	return dropdown
+end
+
+function ns.AddDropdown(name, choices, db, key, default, onChange, tooltip, isUsable)
+	AddRow(CreateDropdown(CONTROL_WIDTH, choices, db, key, default, onChange), name, tooltip, isUsable)
+end
+
+-- Names the columns above rows of two dropdowns.
+function ns.AddColumnNames(...)
+	for index, x in ipairs({ CONTROL_X, SECOND_X }) do
+		local text = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		text:SetPoint("BOTTOM", content, "TOPLEFT", x + HALF_WIDTH / 2, -height - 16)
+		text:SetText((select(index, ...)))
+	end
+	height = height + 20
+end
+
+-- A row of two dropdowns. Each comes as a table with its choices, db, default, tooltip and isUsable, and both have the
+-- same key in their db.
+function ns.AddDropdownPair(name, key, onChange, first, second)
+	local top = height
+	local function Create(half)
+		return CreateDropdown(HALF_WIDTH, half.choices, half.db, key, half.default, onChange)
+	end
+	AddRow(Create(first), name, first.tooltip, first.isUsable)
+	local dropdown = Create(second)
+	dropdown.isUsable = second.isUsable
+	PlaceControl(dropdown, SECOND_X, top, section .. ": " .. name .. ", then", second.tooltip)
 end
 
 local function ResetAll()

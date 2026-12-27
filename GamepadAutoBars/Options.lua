@@ -21,12 +21,23 @@ local function AddOptions()
 		"Leaves out Cooking, Fishing and the like.", AreAutoBarsOn)
 	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
 		"Leaves out potions, food and other items.", AreAutoBarsOn)
+	local function UpdateSources()
+		ns.ScheduleUpdate()
+		ns.UpdateRows()
+	end
+	ns.AddColumnNames("Show", "Fill empty slots with")
 	for _, group in ipairs(ns.GROUPS) do
-		ns.AddDropdown(group.name, ns.SOURCES, db.sources, group.id, group.default, ns.ScheduleUpdate,
-			"Rows with the same choice share it: the upper row takes the first four actions, the lower row the next four. "
-			.. "Class means totems, forms, stances or auras. Commands means targeting, following and attacking, and is "
-			.. "the same in every row. Leave as it is means that you fill the buttons yourself in WoW's gamepad bar "
-			.. "editor.", AreAutoBarsOn)
+		ns.AddDropdownPair(group.name, group.id, UpdateSources, {
+			choices = ns.SOURCES, db = db.sources, default = group.default, isUsable = AreAutoBarsOn,
+			tooltip = "Rows with the same choice share it: the upper row takes the first four actions, the lower row the "
+				.. "next four. Class abilities are totems, forms, stances or auras. Commands are targeting, following and "
+				.. "attacking, and are the same in every row. Leave as it is means that you fill the buttons yourself in "
+				.. "WoW's gamepad bar editor.",
+		}, {
+			choices = ns.FALLBACKS, db = db.fallbacks, default = group.fallback or "NONE",
+			isUsable = function() return db.autoBars and db.sources[group.id] ~= "MANUAL" end,
+			tooltip = "Fills the buttons that the first choice leaves empty, with what no other row shows.",
+		})
 	end
 
 	ns.AddHeading("Consumables")
@@ -34,7 +45,7 @@ local function AddOptions()
 	if not GetLocale():find("^en") then
 		ns.AddText("Only items with English descriptions are recognized, so these buttons can stay empty in your language.")
 	end
-	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
+	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
 			ns.ScheduleUpdate, "What you do not choose here is not used.", AreAutoBarsOn)
 	end

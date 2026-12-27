@@ -2,14 +2,13 @@
 local _, ns = ...
 
 ns.CONSUMABLE_KINDS = {
-	{ "POTIONS", "Potions" },
+	{ "POTIONS", "Potions (health, mana, energy)" },
 	{ "BANDAGES", "Bandages" },
 	{ "FOOD", "Food and drink" },
 	{ "BUFFS", "Scrolls and elixirs" },
-	{ "OTHER", "Other items" },
 	{ "NONE", "None" },
 }
-ns.DEFAULT_CONSUMABLE_ORDER = { "POTIONS", "BANDAGES", "FOOD", "BUFFS", "OTHER" }
+ns.DEFAULT_CONSUMABLE_ORDER = { "POTIONS", "BANDAGES", "FOOD", "BUFFS" }
 
 -- D-pad directions, in the order that kinds fill them.
 local UP, RIGHT, DOWN, LEFT = 1, 2, 3, 4
@@ -20,6 +19,7 @@ local TYPES = {
 		{ name = "manaPotion", directions = { RIGHT } },
 		{ name = "healthPotion", directions = { LEFT } },
 		{ name = "healthstone", directions = { LEFT, UP } },
+		{ name = "combatPotion", directions = { UP, DOWN } },
 	},
 	BANDAGES = { { name = "bandage", directions = { LEFT, UP } } },
 	FOOD = { { name = "drink", directions = { DOWN } }, { name = "food", directions = { UP } } },
@@ -30,6 +30,16 @@ local requested = {}
 -- Scrolls, elixirs and the like last for minutes or hours. Food, heals and combat effects last for seconds.
 local function IsBuff(text)
 	return text:find("%d+ min") ~= nil or text:find("%d+ hour") ~= nil
+end
+
+-- Energy and rage help some classes as mana does others.
+local function IsPower(text)
+	return text:find("%f[%a]energy%f[%A]") ~= nil or text:find("%f[%a]rage%f[%A]") ~= nil
+end
+
+-- Whether it helps in a fight, at once or for seconds.
+local function IsCombatPotion(text)
+	return not text:find("seated") and (IsPower(text) or not IsBuff(text) and text:find("%d+ sec") ~= nil)
 end
 
 -- Returns the types of a consumable that have a place of their own on the D-pad.
@@ -88,15 +98,18 @@ end
 
 -- Does not depend on the order of the bags, so sorting them moves nothing on the D-pad.
 local function IsBefore(a, b)
+	if a.isPower ~= b.isPower then
+		return a.isPower
+	end
 	if a.level ~= b.level then
 		return a.level > b.level
 	end
 	return a.id > b.id
 end
 
--- Returns the best item of each type and lists of the other consumables by kind, or nil while WoW is loading data.
+-- Returns the best item of each type and a list of scrolls and elixirs, or nil while WoW is loading data.
 local function FindItems()
-	local best, buffs, others, isLoading = {}, {}, {}, false
+	local best, potions, buffs, isLoading = {}, {}, {}, false
 	for _, item in ipairs(GetBagConsumables()) do
 		local minLevel = select(5, C_Item.GetItemInfo(item.id))
 		local text = (C_Spell.GetSpellDescription(item.spell) or ""):lower()
@@ -109,21 +122,25 @@ local function FindItems()
 				KeepBest(best, itemType, item.id, amount)
 			end
 			if #types == 0 and C_Item.IsUsableItem(item.id) then
-				table.insert(IsBuff(text) and buffs or others, { id = item.id, level = minLevel })
+				local list = IsCombatPotion(text) and potions or IsBuff(text) and buffs
+				if list then
+					table.insert(list, { id = item.id, level = minLevel, isPower = IsPower(text) })
+				end
 			end
 		end
 	end
 	if isLoading then
 		return nil
 	end
+	table.sort(potions, IsBefore)
 	table.sort(buffs, IsBefore)
-	table.sort(others, IsBefore)
-	return best, { BUFFS = buffs, OTHER = others }
+	best.combatPotion = potions[1] -- Only one, to leave room for bandages and food
+	return best, buffs
 end
 
 -- Returns the actions for D-pad up, right, down and left.
 function ns.GetConsumables()
-	local best, lists = FindItems()
+	local best, buffs = FindItems()
 	if not best then
 		C_Timer.After(2, ns.ScheduleUpdate)
 		return nil
@@ -159,7 +176,7 @@ function ns.GetConsumables()
 		for _, itemType in ipairs(present) do
 			Place(best[itemType.name].id, anywhere)
 		end
-		for _, item in ipairs(lists[kind] or {}) do
+		for _, item in ipairs(kind == "BUFFS" and buffs or {}) do
 			Place(item.id, anywhere)
 		end
 	end

@@ -11,14 +11,16 @@ ns.BUTTONS_PER_BAR = 12
 -- First action slot of each normal bar. Bars that WoW does not show work too.
 local BARS = { BAR1 = 1, BAR2 = 61, BAR3 = 49, BAR4 = 25, BAR5 = 37, BAR6 = 145, BAR7 = 157, BAR8 = 169 }
 
--- Groups with the same source share it in this order: the first takes four abilities, the next the following four.
+-- Groups with the same source share it in this order: the first takes four abilities, the next the following four. A
+-- fallback is None unless named here.
 ns.GROUPS = {
 	{ id = "dpad", name = "D-pad", first = 0, positions = DPAD, default = "CONSUMABLES" },
 	{ id = "rtLetters", name = "RT + A, X, Y, B", first = 16, positions = LETTERS, default = "BAR1", isStanceBar = true },
 	{ id = "rtDpad", name = "RT + D-pad", first = 16, positions = DPAD, default = "BAR1", isStanceBar = true },
 	{ id = "ltLetters", name = "LT + A, X, Y, B", first = 8, positions = LETTERS, default = "BAR2" },
 	{ id = "ltDpad", name = "LT + D-pad", first = 8, positions = DPAD, default = "COMMANDS" },
-	{ id = "bothLetters", name = "LT + RT + A, X, Y, B", first = 24, positions = LETTERS, default = "CLASS" },
+	{ id = "bothLetters", name = "LT + RT + A, X, Y, B", first = 24, positions = LETTERS, default = "CLASS",
+		fallback = "BAR3" },
 	{ id = "bothDpad", name = "LT + RT + D-pad", first = 24, positions = DPAD, default = "BAR4" },
 }
 ns.SOURCES = {
@@ -30,7 +32,7 @@ ns.SOURCES = {
 	{ "BAR6", "Action Bar 6" },
 	{ "BAR7", "Action Bar 7" },
 	{ "BAR8", "Action Bar 8" },
-	{ "CLASS", "Class, then Bar 3" },
+	{ "CLASS", "Class abilities" },
 	{ "TRADE", "Trade skills" },
 	{ "CONSUMABLES", "Consumables" },
 	{ "COMMANDS", "Commands" },
@@ -38,6 +40,12 @@ ns.SOURCES = {
 	{ "NONE", "None" },
 	{ "MANUAL", "Leave as it is" },
 }
+ns.FALLBACKS = {}
+for _, choice in ipairs(ns.SOURCES) do
+	if choice[1] ~= "MANUAL" then
+		table.insert(ns.FALLBACKS, choice)
+	end
+end
 ns.CHECKBOX_DEFAULTS = { autoBars = true, skipTrade = true, skipItems = true, steam = false }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
@@ -90,14 +98,10 @@ end
 local function CreateReader(firstOfBar1)
 	local tradeSkills, tradeNames = ns.GetTradeSkills()
 	local lists, taken = {}, {}
-	local fill = { cells = {}, bars = {}, classAbilities = {} }
-	local function Load(source)
+	local fill = { cells = {}, bars = {}, others = {} } -- The others are the actions that do not come from a bar
+	local function LoadOther(source)
 		if source == "CLASS" then
-			local abilities = ns.GetClassAbilities()
-			for _, ability in pairs(abilities) do
-				table.insert(fill.classAbilities, ability)
-			end
-			return abilities
+			return ns.GetClassAbilities()
 		elseif source == "TRADE" then
 			return tradeSkills
 		elseif source == "CONSUMABLES" then
@@ -106,8 +110,16 @@ local function CreateReader(firstOfBar1)
 			return ns.GetCommands()
 		elseif source == "PET" then
 			return ns.GetPetCommands()
-		elseif source == "NONE" then
-			return {}
+		end
+		return {}
+	end
+	local function Load(source)
+		if not BARS[source] then
+			local actions = LoadOther(source)
+			for _, action in pairs(actions or {}) do
+				table.insert(fill.others, action)
+			end
+			return actions
 		end
 		local first = source == "BAR1" and firstOfBar1 or BARS[source]
 		local actions, before = ReadBar(first, tradeNames)
@@ -117,52 +129,29 @@ local function CreateReader(firstOfBar1)
 		}
 		return actions
 	end
-	local function Take(source, position)
+	-- A fallback passes isSkipped, which also makes it pass over gaps.
+	local function Take(source, position, isSkipped)
 		lists[source] = lists[source] or Load(source)
-		if not lists[source] then
+		local list = lists[source]
+		if not list then
 			return nil
 		end
 		if HAS_PLACES[source] then
-			return lists[source][PLACES[position]] or {}
+			local action = list[PLACES[position]] or {}
+			return isSkipped and isSkipped(source, action) and {} or action
 		end
-		taken[source] = (taken[source] or 0) + 1
-		local action = lists[source][taken[source]]
-		if action then
-			action.shown = true
-		end
-		if action or source ~= "CLASS" then
-			return action or {}
-		end
-		-- An ability that is on Action Bar 3 too gets one button.
+		local action, isDone
 		repeat
-			action = Take("BAR3")
-			action.hidden = action.kind and ns.Find(fill.classAbilities, action) ~= nil
-		until not action.hidden
-		return action
+			taken[source] = (taken[source] or 0) + 1
+			action = list[taken[source]]
+			isDone = not action or not isSkipped or action.kind ~= nil and not isSkipped(source, action)
+			if action then
+				action.shown, action.hidden = true, not isDone
+			end
+		until isDone
+		return action or {}
 	end
 	return Take, fill
-end
-
--- Returns false while the source is still loading.
-local function FillGroup(group, take, fill, getSlot)
-	local source = GamepadAutoBarsDB.sources[group.id]
-	if source == "MANUAL" then
-		return true
-	end
-	for _, position in ipairs(group.positions) do
-		local action = take(source, position)
-		if not action then
-			return false
-		end
-		local slot = getSlot(position)
-		local key = action.kind and action.kind .. tostring(action.macro or action.id)
-		if not WriteWithBackup(slot, action, group) and not reported[key] then
-			reported[key] = true
-			ns.Say(("WoW does not allow one of the actions for %s on the gamepad. Its button stays empty."):format(group.name))
-		end
-		table.insert(fill.cells, { slot = slot, source = source, action = action, actual = Read(slot) })
-	end
-	return true
 end
 
 local function HasActions()
@@ -184,17 +173,85 @@ local function IsBlocked()
 		or editor:IsShown() and not isMoving
 end
 
--- Fills the groups that the filter accepts, and remembers the result unless a source was still loading.
-local function FillGroups(firstOfBar1, isIncluded, getSlot)
+-- Chooses the actions for the groups: first from every group's source, then from the fallbacks for the buttons that are
+-- still empty. Groups that the filter does not accept are filled elsewhere. They only keep the others from taking
+-- their actions.
+-- Returns the fill, and whether no source was still loading.
+local function ChooseActions(firstOfBar1, isIncluded, getSlot)
+	local db = GamepadAutoBarsDB
 	local take, fill = CreateReader(firstOfBar1)
-	local isComplete = true
-	for _, group in ipairs(ns.GROUPS) do
+	local used, usedOthers, empty, isComplete = {}, {}, {}, true
+	local function Add(group, position, source, action)
+		if action.kind then
+			table.insert(used, action)
+			if not BARS[source] then
+				table.insert(usedOthers, action)
+			end
+		end
 		if isIncluded(group) then
-			isComplete = FillGroup(group, take, fill, function(position) return getSlot(group, position) end) and isComplete
+			table.insert(fill.cells, { slot = getSlot(group, position), group = group, action = action,
+				from = action.kind and source })
+		else
+			action.hidden = true
 		end
 	end
+	-- An action does not get a second button, unless it is on two action bars.
+	local function IsUsed(source, action)
+		return ns.Find(BARS[source] and usedOthers or used, action) ~= nil
+	end
+	-- The first bar of a form or stance is not what the other groups show.
+	local function IsShared(group, source)
+		return isIncluded(group) or source ~= "BAR1"
+	end
+	for _, group in ipairs(ns.GROUPS) do
+		local source = db.sources[group.id]
+		for _, position in ipairs(source ~= "MANUAL" and IsShared(group, source) and group.positions or {}) do
+			local action = take(source, position)
+			if not action then
+				isComplete = false
+				break
+			elseif action.kind then
+				Add(group, position, source, action)
+			else
+				table.insert(empty, { group = group, position = position })
+			end
+		end
+	end
+	for _, button in ipairs(empty) do
+		local fallback = db.fallbacks[button.group.id]
+		if IsShared(button.group, fallback) then
+			local action = take(fallback, button.position, IsUsed)
+			if action then
+				Add(button.group, button.position, fallback, action)
+			else
+				isComplete = false
+			end
+		end
+	end
+	return fill, isComplete
+end
+
+local function WriteCell(cell)
+	local action = cell.action
+	local key = action.kind and action.kind .. tostring(action.macro or action.id)
+	if not WriteWithBackup(cell.slot, action, cell.group) and not reported[key] then
+		reported[key] = true
+		ns.Say(("WoW does not allow one of the actions for %s on the gamepad. Its button stays empty."):format(
+			cell.group.name))
+	end
+	cell.actual = Read(cell.slot)
+end
+
+-- Fills the groups that the filter accepts, and remembers the result unless a source was still loading.
+local function FillGroups(firstOfBar1, isIncluded, getSlot)
+	local fill, isComplete = ChooseActions(firstOfBar1, isIncluded, getSlot)
 	for _, cell in ipairs(fill.cells) do
-		cell.bar = fill.bars[cell.source == "CLASS" and "BAR3" or cell.source]
+		WriteCell(cell)
+		-- The bar that an action joins when the editor puts it on this button
+		local source, fallback = GamepadAutoBarsDB.sources[cell.group.id], GamepadAutoBarsDB.fallbacks[cell.group.id]
+		cell.bar = fill.bars[cell.from] or fill.bars[source] or fill.bars[fallback]
+		cell.isMixed = not BARS[source] or not BARS[fallback] and fallback ~= "NONE"
+		cell.isFixed = cell.from == source and not BARS[source]
 	end
 	if isComplete then
 		table.insert(lastFills, fill)
@@ -411,10 +468,11 @@ frame:SetScript("OnEvent", function(_, event, slot)
 				db[key] = default
 			end
 		end
-		db.sources = db.sources or {}
+		db.sources, db.fallbacks = db.sources or {}, db.fallbacks or {}
 		db.macros = db.macros or {} -- What the addon last gave each macro it made
 		for _, group in ipairs(ns.GROUPS) do
 			db.sources[group.id] = db.sources[group.id] or group.default
+			db.fallbacks[group.id] = db.fallbacks[group.id] or group.fallback or "NONE"
 		end
 		db.consumableOrder = db.consumableOrder or { unpack(ns.DEFAULT_CONSUMABLE_ORDER) }
 		db.commands = db.commands or { unpack(ns.DEFAULT_COMMANDS) }

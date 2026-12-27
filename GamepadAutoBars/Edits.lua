@@ -19,13 +19,13 @@ end
 
 -- Returns the new order of a bar's actions, those that left it and the number that joined it.
 -- An action that joined has the gamepad slot to take it from. One that stayed has the slot where it is now.
-local function GetNewOrder(bar, cells, classAbilities)
+local function GetNewOrder(bar, cells, others)
 	local order, kept, removed, added = {}, {}, {}, 0
 	for _, cell in ipairs(cells) do
 		if cell.bar == bar then
 			local action = ns.HasChanged(cell) and ns.Read(cell.slot) or cell.action
-			local isClass = cell.source == "CLASS" and ns.Find(classAbilities, action)
-			if action.kind and not isClass then
+			local isOther = cell.isMixed and ns.Find(others, action)
+			if action.kind and not isOther then
 				table.insert(order, action.slot and action or { from = cell.slot, action = action })
 				kept[action] = true
 			end
@@ -154,7 +154,7 @@ local function GetPlans(fills)
 			return {}, bar.name .. " changed in more than one way at once."
 		end
 		seen[bar.first] = true
-		local order, removed, added = GetNewOrder(bar, fill.cells, fill.classAbilities)
+		local order, removed, added = GetNewOrder(bar, fill.cells, fill.others)
 		local targets, dropped = GetTargets(bar, removed, added)
 		if not targets then
 			return {}, bar.name .. " is full, so take an action off it first."
@@ -204,8 +204,7 @@ function ns.PreviewEdits(fills)
 	for _, plan in ipairs((GetPlans(fills))) do
 		local preview, room = previews[plan.bar], 0
 		for _, cell in ipairs(plan.fill.cells) do
-			if cell.bar == plan.bar
-				and not (cell.source == "CLASS" and ns.Find(plan.fill.classAbilities, cell.action)) then
+			if cell.bar == plan.bar and not cell.isFixed then
 				room = room + 1
 			end
 		end

@@ -51,12 +51,19 @@ Each group of four buttons takes its actions from one [source](#sources):
 | <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, then D-pad     | Action Bar 1. A form or stance uses its own bar instead |
 | <kbd>LT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>                 | Action Bar 2                                            |
 | <kbd>LT</kbd> + D-pad                                                                  | Commands                                                |
-| <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class, then Bar 3                                       |
+| <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class abilities, then Action Bar 3                      |
 | <kbd>LT</kbd> + <kbd>RT</kbd> + D-pad                                                  | Action Bar 4                                            |
 
 Actions go to <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, or to D-pad up, right, down, left. Empty buttons on a bar are skipped, so only the order matters.
 
 Groups with the same source share it: the first group takes four actions, and the next continues where it stopped. Commands and pet commands instead keep their places: each group shows the same four.
+
+"Fill empty slots with" in the options names a second source for the buttons that a group leaves empty:
+
+- It is None by default, except for <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>
+- It takes only what no group shows from its first source, so choosing the same source twice adds nothing
+- An action gets no second button, unless it is on two action bars
+- After Consumables, a button can change: when you run out of potions, it shows an action from the second source
 
 ### Gamepad bar editor
 
@@ -73,7 +80,7 @@ When you close the editor, your action bars take the order of the gamepad bars:
 - An action moved to another group moves to that group's action bar
 - An action removed from a gamepad bar is removed from its action bar
 
-Only groups that show an action bar keep changes. In these cases the changes made on the gamepad bars are undone, and a chat message says so:
+Only groups with an action bar as a source keep changes. In these cases the changes made on the gamepad bars are undone, and a chat message says so:
 
 - You moved an action from an action bar to consumables, trade skills or commands
 - You moved an action to an action bar that is full
@@ -92,9 +99,9 @@ Open the options with `/gab` or from the addon menu by the minimap. They apply t
 | Source            | Contents                                                                                                                                                    |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Action Bar 1 to 8 | The actions on that bar. A bar that WoW does not show works too                                                                                             |
-| Class, then Bar 3 | The totem picked in each of WoW's totem menus, or your forms, stances or auras. Action Bar 3 fills what is left                                             |
+| Class abilities   | The totem picked in each of WoW's totem menus, or your forms, stances or auras                                                                              |
 | Trade skills      | Skills that act on the world, such as Fishing, then profession windows. Skills you cannot use now come last, such as Fishing without a fishing pole in hand |
-| Consumables       | [Potions, bandages, food, drink, scrolls, elixirs and other items](#consumables)                                                                            |
+| Consumables       | [Potions, bandages, food, drink, scrolls and elixirs](#consumables)                                                                                         |
 | Commands          | Targeting, following and attacking, as listed below                                                                                                         |
 | Pet commands      | Attack, follow, passive, stay, defensive and assist. Only for hunters and warlocks                                                                          |
 | None              | Empty buttons                                                                                                                                               |
@@ -129,18 +136,18 @@ The bars cannot change in combat. Changes apply when it ends.
 
 ### Consumables
 
-"1st choice" to "5th choice" in the options set which kind gets a button first. By default:
+"1st choice" to "4th choice" in the options set which kind gets a button first. By default:
 
-| Choice | Kind                | Contents                         | D-pad              |
-| ------ | ------------------- | -------------------------------- | ------------------ |
-| 1st    | Potions             | Best mana potion, healing potion | Right, left        |
-|        |                     | Healthstone                      | Left, else up      |
-| 2nd    | Bandages            | Best bandage                     | Left, else up      |
-| 3rd    | Food and drink      | Best drink, food                 | Down, up           |
-| 4th    | Scrolls and elixirs | Items that last for minutes      | Any free direction |
-| 5th    | Other items         | Any other consumable             | Any free direction |
+| Choice | Kind                | Contents                                                                                                     | D-pad              |
+| ------ | ------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------ |
+| 1st    | Potions             | Best mana potion, healing potion                                                                             | Right, left        |
+|        |                     | Healthstone                                                                                                  | Left, else up      |
+|        |                     | Best item that gives energy or rage, such as Thistle Tea, or else a short effect, such as a Swiftness Potion | Up, else down      |
+| 2nd    | Bandages            | Best bandage                                                                                                 | Left, else up      |
+| 3rd    | Food and drink      | Best drink, food                                                                                             | Down, up           |
+| 4th    | Scrolls and elixirs | Items that last for minutes                                                                                  | Any free direction |
 
-When its direction is taken, an item goes to any free one. When there are too few, mana potions come before healing potions, and drink before food. "None" leaves a choice out, and a kind that is not chosen is not used.
+When its direction is taken, an item goes to any free one. When there are too few, mana potions come before healing potions, then Healthstones, then other potions, and drink before food. "None" leaves a choice out, and a kind that is not chosen is not used. Other consumables, such as fireworks, never get a button.
 
 Items are recognized by their English descriptions, so this source stays empty or incomplete in other languages.
 

@@ -119,6 +119,69 @@ function tests.totems_keep_their_buttons_and_bar_3_fills_the_rest()
 	equal(group(game, "both", LETTERS), "3599 8154 50 36")
 end
 
+function tests.a_fallback_fills_empty_buttons_with_what_no_group_shows()
+	local game = wow.new()
+	put(game, BAR1, 11, 12, 13, 14, 15)
+	put(game, BAR2, 61, 62, 63, 64, 65, 66)
+	game.login()
+	game.choose("RT + D-pad, then", "Action Bar 2")
+	equal(group(game, "RT", DPAD), "15 65 66 -")
+	equal(group(game, "LT", LETTERS), "61 62 63 64")
+	game.choose("RT + D-pad, then", "Action Bar 1")
+	equal(group(game, "RT", DPAD), "15 - - -")
+end
+
+function tests.a_fallback_fills_the_places_of_missing_commands()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	put(game, BAR4, 25, 26)
+	game.login()
+	game.choose("Commands: Right", "None")
+	game.choose("LT + D-pad, then", "Action Bar 4")
+	game.choose("LT + RT + D-pad", "None")
+	equal(group(game, "LT", DPAD), "macro:Party 1 25 macro:Self macro:Last Target")
+	game.choose("LT + D-pad, then", "Commands")
+	equal(group(game, "LT", DPAD), "macro:Party 1 - macro:Self macro:Last Target")
+end
+
+function tests.a_fallback_repeats_an_action_only_from_bar_to_bar()
+	local game = wow.new()
+	game.forms = { 5487, 768 }
+	put(game, BAR1, 11)
+	put(game, BAR2, 768, 11, 61)
+	game.login()
+	game.choose("LT + A, X, Y, B", "None")
+	game.choose("RT + D-pad, then", "Action Bar 2")
+	equal(group(game, "RT", DPAD), "11 61 - -")
+	game.choose("RT + D-pad", "Class abilities")
+	game.choose("LT + RT + A, X, Y, B", "None")
+	equal(group(game, "RT", DPAD), "5487 768 11 61")
+end
+
+function tests.a_group_that_is_left_alone_has_no_fallback()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	put(game, BAR6, 146)
+	game.login()
+	game.choose("LT + D-pad, then", "Action Bar 6")
+	assert(game.option("LT + D-pad, then").enabled)
+	game.choose("LT + D-pad", "Leave as it is")
+	assert(not game.option("LT + D-pad, then").enabled)
+	assert(GamepadAutoBarsDB.fallbacks.ltDpad == "BAR6")
+end
+
+-- The form's bar replaces only the RT bar. What the other groups show must not appear there too.
+function tests.a_fallback_in_a_form_takes_what_the_other_groups_leave()
+	local game = wow.new()
+	GamepadAutoBarsDB = { fallbacks = { rtLetters = "BAR2" } }
+	put(game, BAR1, 11, 12, 13, 14)
+	put(game, 73, 91)
+	put(game, BAR2, 61, 62, 63, 64, 65, 66)
+	game.stanceBar = 7
+	game.login()
+	equal(group(game, nil, LETTERS, wow.STANCE_SLOT), "91 65 66 -")
+end
+
 function tests.forms_come_before_travel_form()
 	local game = wow.new()
 	game.forms = { 5487, 783, 768 }
@@ -629,6 +692,37 @@ function tests.editor_moves_from_a_form_to_another_bar()
 	equal(bar(game, BAR1, 2), "11 -")
 end
 
+function tests.editor_moves_an_action_within_a_fallback()
+	local game = wow.new()
+	GamepadAutoBarsDB = { fallbacks = { rtDpad = "BAR2" } }
+	put(game, BAR1, 11, 12, 13, 14, 15)
+	put(game, BAR2, 61, 62, 63, 64, 65, 66)
+	game.login()
+	equal(group(game, "RT", DPAD), "15 65 66 -")
+	local right, down = wow.GAMEPAD_SLOT + LAYERS.RT + 2, wow.GAMEPAD_SLOT + LAYERS.RT + 3
+	game.edit(function()
+		game.actions[right], game.actions[down] = game.actions[down], game.actions[right]
+	end)
+	equal(bar(game, BAR2, 6), "61 62 63 64 66 65")
+	equal(group(game, "RT", DPAD), "15 66 65 -")
+end
+
+function tests.editor_changes_on_buttons_with_forms_keep_the_fallback_bar()
+	local game = wow.new()
+	GamepadAutoBarsDB = { sources = { ltDpad = "CLASS", bothLetters = "NONE" }, fallbacks = { ltDpad = "BAR2" } }
+	game.forms = { 5487 }
+	put(game, BAR1, 11)
+	put(game, BAR2, 61, 62, 63, 64, 65, 66)
+	game.login()
+	equal(group(game, "LT", DPAD), "5487 65 66 -")
+	local up, right = wow.GAMEPAD_SLOT + LAYERS.LT + 1, wow.GAMEPAD_SLOT + LAYERS.LT + 2
+	game.edit(function()
+		game.actions[up], game.actions[right] = game.actions[right], game.actions[up]
+	end)
+	equal(bar(game, BAR2, 7), "61 62 63 64 65 66 -")
+	equal(group(game, "LT", DPAD), "5487 65 66 -")
+end
+
 function tests.editor_swap_in_a_form_between_groups_of_one_bar_loses_nothing()
 	local game = wow.new()
 	GamepadAutoBarsDB = { sources = { rtLetters = "BAR2", rtDpad = "BAR2", ltLetters = "BAR2" } }
@@ -924,6 +1018,10 @@ local ITEMS = {
 	[3012] = { 4, "Increases the target's Agility by 5 for 30 min.", 10 },
 	[7] = { 8, "Throws a snowball.", 1 },
 	[8] = { 4, "Increases Stamina by 4 for 30 min.", 1 },
+	[2459] = { 1, "Increases run speed by 50% for 15 sec.", 5 },
+	[5634] = { 1, "Makes you immune to stun effects for the next 30 sec.", 10 },
+	[7676] = { 0, "Instantly restores 100 energy.", 5 },
+	[5] = { 0, "Improves your average luck.", 1 },
 }
 
 local function consumables(level, bags, choices)
@@ -949,7 +1047,7 @@ function tests.dpad_prefers_mana_to_health_and_drink_to_food()
 		return { buffs[1], buffs[2], buffs[3], ... }
 	end
 	equal(consumables(14, WithBuffs(4540, 159), order):match("%S+$"), "159")
-	order["Consumables: 2nd choice"] = "Potions"
+	order["Consumables: 2nd choice"] = "Potions (health, mana, energy)"
 	equal(consumables(14, WithBuffs(929, 2455), order):match("%S+$"), "2455")
 end
 
@@ -964,8 +1062,16 @@ function tests.dpad_skips_items_above_the_level_and_weaker_potions()
 	equal(consumables(14, {}), "- - - -")
 end
 
-function tests.dpad_fills_what_is_left_with_scrolls_and_elixirs_then_other_items()
-	equal(consumables(14, { 7, 3012, 929 }), "3012 7 - 929")
+function tests.dpad_fills_what_is_left_with_scrolls_and_elixirs_only()
+	equal(consumables(14, { 7, 3012, 929 }), "3012 - - 929")
+end
+
+function tests.dpad_counts_what_helps_in_a_fight_as_potions()
+	-- Energy comes before other effects, whatever their level. Only one goes before bandages, food and drink.
+	equal(consumables(14, { 2459, 5634, 7676, 929, 2455 }), "7676 2455 - 929")
+	equal(consumables(14, { 2459, 929, 2455, 1251, 4540 }), "2459 2455 1251 929")
+	equal(consumables(14, { 2459, 5634 }), "5634 - - -")
+	equal(consumables(14, { 5 }), "- - - -")
 end
 
 function tests.dpad_waits_for_the_description_of_a_new_item()
