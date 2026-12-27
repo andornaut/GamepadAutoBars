@@ -14,9 +14,9 @@ local function AddOptions()
 	AddCheckbox("autoBars", "Enable automatic gamepad bars", function()
 		ns.ScheduleUpdate()
 		ns.UpdateRows()
-	end, "Fills the buttons below with what you choose for them, in order and with no gaps. If you move an action in "
-		.. "WoW's gamepad bar editor, it moves on the action bar too. Turn it off to put back what the "
-		.. "bars held before. Your choices below are kept.")
+	end, "Fills the buttons below with your selections, in order and with no gaps. If you move an action in WoW's "
+		.. "gamepad bar editor, it moves on the action bar too. Turn it off to restore your previous gamepad bars. "
+		.. "Your selections are kept.")
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
 		"Leaves Cooking, Fishing and similar skills off the bars.", AreAutoBarsOn)
 	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
@@ -29,14 +29,14 @@ local function AddOptions()
 	for _, group in ipairs(ns.GROUPS) do
 		ns.AddDropdownPair(group.name, group.id, UpdateSources, {
 			choices = ns.SOURCES, db = db.sources, default = group.default, isUsable = AreAutoBarsOn,
-			tooltip = "Rows with the same choice share it: the top row takes the first four actions, the row below the "
+			tooltip = "Rows with the same selection share it: the top row takes the first four actions, the row below the "
 				.. "next four. Class abilities are totems, forms, stances or auras. Commands (targeting, following, "
 				.. "attacking) are the same in every row. Leave as it is means you fill the buttons yourself in "
 				.. "WoW's gamepad bar editor.",
 		}, {
 			choices = ns.FALLBACKS, db = db.fallbacks, default = group.fallback or "NONE",
 			isUsable = function() return db.autoBars and db.sources[group.id] ~= "MANUAL" end,
-			tooltip = "Fills the buttons the left dropdown leaves empty, with only what no row shows.",
+			tooltip = "Fills any buttons that are still empty, with actions that are not already on another button.",
 		})
 	end
 
@@ -47,7 +47,7 @@ local function AddOptions()
 	end
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
-			ns.ScheduleUpdate, "What you do not choose here is not used.", AreAutoBarsOn)
+			ns.ScheduleUpdate, "Only the kinds you select are used.", AreAutoBarsOn)
 	end
 
 	local function AddPlaces(heading, text, choices, chosen, defaults)
@@ -59,10 +59,10 @@ local function AddOptions()
 		end
 	end
 	AddPlaces("Commands",
-		"Buttons set to Commands do what you choose here. Each command is a macro you can edit.",
+		"Buttons set to Commands use the selections below. Each command is a macro you can edit.",
 		ns.COMMANDS, db.commands, ns.DEFAULT_COMMANDS)
 	-- Shown to every class, because the options are for the whole account.
-	AddPlaces("Pet commands", "Buttons set to Pet commands do what you choose here. Only hunters and warlocks get them.",
+	AddPlaces("Pet commands", "Buttons set to Pet commands use the selections below. Only hunters and warlocks get them.",
 		ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS)
 
 	ns.AddHeading("Steam Controller")
