@@ -52,7 +52,7 @@ local notice = CreateFrame("Frame", nil, UIParent)
 notice:Hide()
 notice:SetFrameStrata("FULLSCREEN_DIALOG")
 notice:SetPoint("CENTER", 0, 120)
-notice:SetSize(620, 60)
+notice:SetSize(620, 90)
 local noticeBackground = notice:CreateTexture(nil, "BACKGROUND")
 noticeBackground:SetAllPoints()
 noticeBackground:SetColorTexture(0, 0, 0, 0.8)
@@ -75,7 +75,8 @@ modeButton:SetScript("OnClick", function()
 	if InCombatLockdown() then
 		SwitchMode() -- Says why it cannot
 	elseif not notice:IsShown() then
-		noticeText:SetText(("Switching to %s mode..."):format(ns.IsGamepadMode() and "mouse and keyboard" or "gamepad"))
+		noticeText:SetText(("Switching to %s mode.\nPlease wait..."):format(
+			ns.IsGamepadMode() and "mouse and keyboard" or "gamepad"))
 		notice:Show()
 		C_Timer.After(NOTICE_SECONDS, SwitchMode)
 	end
