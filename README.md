@@ -117,9 +117,9 @@ Open the options with `/gab` or from the addon menu by the minimap. They apply t
 
 Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack:
 
-- The addon creates those that are missing when a group uses them, and keeps them up to date
+- The addon creates those that are missing when a group or a Steam Controller button uses them, and keeps them up to date
 - You can edit them, and the addon then leaves them alone
-- You can delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text
+- You can delete them once nothing uses them. A deleted one that is still in use comes back with its original icon and text
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
@@ -196,7 +196,7 @@ SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
 | Hold <kbd>Menu</kbd>                       | Edit the gamepad bars                                |
 | All others, and a short press of those two | WoW's own                                            |
 
-The options change what the back buttons and the two holds do. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
+The options change what the back buttons and the two holds do. Besides WoW's windows, they offer every command and pet command from the tables above, so a trigger's buttons can hold a normal action bar instead. These work even with automatic gamepad bars off. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
 
 Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. A notice names the new mode first, and you can then let go. Use mouse and keyboard mode to rearrange your action bars where you normally see them: the gamepad bars follow.
 

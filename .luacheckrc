@@ -11,7 +11,7 @@ files["GamepadAutoBars"] = {
 		"GamepadActionBarEditFrame", "GamepadActionBarEditFrameEnterEditMode", "GetActionInfo", "GetActionText", "GetCursorInfo", "GetFileIDFromPath", "GetLocale",
 		"GetMacroIndexByName", "GetMacroInfo", "GetNumMacros", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
 		"HasMultiCastActionBar", "HideUIPanel", "InCombatLockdown", "IsMounted", "NUM_BAG_SLOTS", "PickupAction",
-		"PickupMacro", "PlaceAction", "SetOverrideBinding", "SetOverrideBindingClick", "SetOverrideBindingSpell", "strtrim",
+		"PickupMacro", "PlaceAction", "SetOverrideBinding", "SetOverrideBindingClick", "SetOverrideBindingMacro", "SetOverrideBindingSpell", "strtrim",
 		"Settings", "SettingsPanel", "SmartNavigation", "SmartNavigation_MarkFrameIgnored",
 		"SmartNavigation_SetCustomCursorAnchorPointForFrame", "UIParent", "UnitClass", "UnitLevel", "hooksecurefunc",
 	},

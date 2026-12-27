@@ -15,7 +15,7 @@ ns.CONTROLLER_BUTTONS = {
 local SELECT_KEY = "CTRL-F11"
 -- Holding View sends this key shortly after its own.
 local SWITCH_KEY = "CTRL-SHIFT-F9"
--- Values other than NONE, TRAVEL and those in CLICKS are the names of WoW's own bindings.
+-- Values other than NONE, TRAVEL, commands and those in CLICKS are the names of WoW's own bindings.
 ns.CONTROLLER_ACTIONS = {
 	{ "NONE", "None" },
 	{ "TOGGLEWORLDMAP", "Map" },
@@ -31,6 +31,13 @@ ns.CONTROLLER_ACTIONS = {
 	{ "EDITBARS", "Edit the gamepad bars" },
 	{ "MODE", "Switch gamepad mode" },
 }
+for _, choices in ipairs({ ns.COMMANDS, ns.PET_COMMANDS }) do
+	for _, choice in ipairs(choices) do
+		if choice[1] ~= "NONE" then
+			table.insert(ns.CONTROLLER_ACTIONS, choice)
+		end
+	end
+end
 local TRAVEL_SPELLS = { 783, 2645 } -- Travel Form, Ghost Wolf
 local MODE_CVAR = "InputDeviceInterfaceStyle"
 
@@ -141,6 +148,10 @@ function ns.ApplyController()
 			BindTravel(button.key)
 		elseif CLICKS[action] then
 			SetOverrideBindingClick(frame, true, button.key, CLICKS[action])
+		elseif ns.IsCommand(action) then
+			if ns.PrepareCommand(action) then
+				SetOverrideBindingMacro(frame, true, button.key, action)
+			end
 		elseif action ~= "NONE" then
 			SetOverrideBinding(frame, true, button.key, action)
 		end

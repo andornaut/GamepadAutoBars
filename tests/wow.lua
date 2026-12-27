@@ -292,6 +292,7 @@ local function GetBars(game)
 			game.bindings[key] = command
 		end,
 		SetOverrideBindingSpell = function(_, _, key, spell) game.bindings[key] = "SPELL " .. spell end,
+		SetOverrideBindingMacro = function(_, _, key, macro) game.bindings[key] = "MACRO " .. macro end,
 		SetOverrideBindingClick = function(_, _, key, button) game.bindings[key] = "CLICK " .. button end,
 		GamepadActionBarBindingUtil = {
 			-- Units 5 to 8 are the letters without a trigger, which WoW reserves and does not store.

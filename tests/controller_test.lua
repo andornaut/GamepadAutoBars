@@ -122,6 +122,40 @@ function tests.a_choice_changes_a_button_after_combat()
 	assert(game.bindings["CTRL-F12"] == "OPENALLBAGS")
 end
 
+function tests.every_command_can_go_on_a_button()
+	local game = new()
+	game.class = "HUNTER"
+	local ns = game.login()
+	for _, choices in ipairs({ ns.COMMANDS, ns.PET_COMMANDS }) do
+		for _, choice in ipairs(choices) do
+			game.choose("Hold Menu", choice[2])
+			local expected = choice[1] ~= "NONE" and "MACRO " .. choice[1] or nil
+			assert(game.bindings["CTRL-SHIFT-F10"] == expected, choice[1])
+			assert(not expected or GetMacroInfo(choice[1]), choice[1] .. " has no macro")
+		end
+	end
+end
+
+function tests.a_pet_command_does_nothing_for_other_classes()
+	local game = new()
+	GamepadAutoBarsDB.l4 = "Pet Attack"
+	game.class = "MAGE"
+	game.login()
+	assert(game.bindings["CTRL-SHIFT-F11"] == nil)
+	assert(not GetMacroInfo("Pet Attack"))
+end
+
+function tests.a_command_waits_until_macros_are_loaded_without_automatic_bars()
+	local game = new()
+	GamepadAutoBarsDB.autoBars = false
+	GamepadAutoBarsDB.l4 = "Assist"
+	game.macros = {}
+	C_Timer.After(3, function() table.insert(game.macros, { name = "Assist", text = "/assist" }) end)
+	game.login()
+	assert(game.bindings["CTRL-SHIFT-F11"] == "MACRO Assist")
+	assert(#game.macros == 1, "the macro was created twice")
+end
+
 local function ChangeOneOfEach(game)
 	game.choose("LT + A, X, Y, B", "Action Bar 3")
 	game.choose("Consumables: 1st choice", "Other items")

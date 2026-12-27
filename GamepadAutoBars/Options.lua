@@ -69,7 +69,8 @@ local function AddOptions()
 		.. "only selects, and dragging with the left button does not turn the camera.")
 	for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
 		ns.AddDropdown(button.name, ns.CONTROLLER_ACTIONS, db, button.id, button.default, ns.ApplyController,
-			"Travel is your mount, else Travel Form or Ghost Wolf, else auto-run.", function() return db.steam end)
+			"Travel is your mount, else Travel Form or Ghost Wolf, else auto-run. The commands are the same as on the "
+			.. "gamepad bars. Pet commands are only for hunters and warlocks.", function() return db.steam end)
 	end
 	ns.UpdateRows()
 
