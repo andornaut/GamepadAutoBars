@@ -3,7 +3,7 @@
 [![Test](https://github.com/andornaut/GamepadAutoBars/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/andornaut/GamepadAutoBars/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
 
-Gamepad Auto Bars is a World of Warcraft Forever addon that fills WoW's gamepad bars automatically. It works with any controller, and an optional part adds the pads and back buttons of the 2026 Steam Controller.
+Gamepad Auto Bars is a World of Warcraft Forever addon that fills WoW's gamepad bars for you. It works with any controller, with optional support for the pads and back buttons of the 2026 Steam Controller.
 
 [![Gamepad bars filled by Gamepad Auto Bars](./screenshots/bars.png)](./screenshots/bars.png)
 
@@ -12,19 +12,19 @@ Gamepad Auto Bars is a World of Warcraft Forever addon that fills WoW's gamepad 
 With any controller:
 
 - Fills WoW's own [gamepad bars](#gamepad-bars) from your action bars, in order and without gaps
-- [Class abilities](#sources): totems, forms, stances and auras, without putting them on a bar
-- [Trade skills](#sources) and the best [potions, bandages, food and drink](#consumables) in your bags
-- [Configurable](#configuration): choose what each group of four buttons shows
-- Move an action in WoW's [gamepad bar editor](#gamepad-bar-editor), and it moves on your action bar too. Nothing else changes your action bars
+- Shows [class abilities](#sources) like totems, forms, stances and auras without taking up space on an action bar
+- Shows your [trade skills](#sources) and the best [potions, bandages, food and drink](#consumables) in your bags
+- Lets you [choose](#configuration) what goes on each group of four buttons
+- Moves an action on your action bar when you move it in WoW's [gamepad bar editor](#gamepad-bar-editor). Nothing else changes your action bars
 
 With the 2026 Steam Controller and the included [Steam layout](#steam-controller):
 
-- Right pad as a mouse, left pad to zoom. On both, one tap or press selects and two use
-- Choose what the four back buttons do, and holding <kbd>View</kbd> or <kbd>Menu</kbd>
+- Use the right pad as a mouse and the left pad to zoom. On either pad, tap or press once to select and twice to use
+- Choose what the four back buttons do and what happens when you hold <kbd>View</kbd> or <kbd>Menu</kbd>
 
 ## Getting started
 
-Requires World of Warcraft Forever and a controller that works in it.
+You need World of Warcraft Forever and a controller that works in it.
 
 Copy the [`GamepadAutoBars`](./GamepadAutoBars) folder into WoW's `AddOns` folder:
 
@@ -33,9 +33,9 @@ git clone https://github.com/andornaut/GamepadAutoBars.git
 cp -r GamepadAutoBars/GamepadAutoBars "/path/to/World of Warcraft/_forever_/Interface/AddOns/"
 ```
 
-Restart WoW, then turn on Gamepad (Alpha) mode in its options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>: it uses the first action on Action Bar 1.
+Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>. It uses the first action on Action Bar 1.
 
-With a Steam Controller, also [set up its layout](#set-up-the-steam-layout).
+If you have a Steam Controller, also [set up its layout](#set-up-the-steam-layout).
 
 To update, replace the addon folder and restart WoW.
 
@@ -43,117 +43,121 @@ To update, replace the addon folder and restart WoW.
 
 ### Gamepad bars
 
-Each group of four buttons takes its actions from one [source](#sources):
+Each row in the options sets the [source](#sources) for four buttons. Here are the defaults:
 
-| Group                                                                                  | Default source                                          |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| D-pad                                                                                  | Consumables                                             |
-| <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, then D-pad     | Action Bar 1. A form or stance uses its own bar instead |
-| <kbd>LT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>                 | Action Bar 2                                            |
-| <kbd>LT</kbd> + D-pad                                                                  | Commands                                                |
-| <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class abilities, then Action Bar 3                      |
-| <kbd>LT</kbd> + <kbd>RT</kbd> + D-pad                                                  | Action Bar 4                                            |
+| Buttons                                                                                | Default source                                                 |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| D-pad                                                                                  | Consumables                                                    |
+| <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, then D-pad     | Action Bar 1. A form or stance uses its own action bar instead |
+| <kbd>LT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>                 | Action Bar 2                                                   |
+| <kbd>LT</kbd> + D-pad                                                                  | Commands                                                       |
+| <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class abilities, then Action Bar 3                             |
+| <kbd>LT</kbd> + <kbd>RT</kbd> + D-pad                                                  | Action Bar 4                                                   |
 
-Actions go to <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, or to D-pad up, right, down, left. Empty buttons on a bar are skipped, so only the order matters.
+The addon fills <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> in that order. On the D-pad, it goes up, right, down, left. It skips empty buttons on your action bars, so only the order matters.
 
-Groups with the same source share it: the first group takes four actions, and the next continues where it stopped. Commands and pet commands instead keep their places: each group shows the same four.
+If two rows have the same choice, the lower row continues where the upper row stops. For "Commands" and "Pet commands", each row shows the same four commands in the same places.
 
-"Fill with" in the options names the source of a group, and "If empty" a second source for the buttons that the first leaves empty:
+"Fill with" sets the source of a row, and "If empty" sets a second one for any buttons left empty:
 
-- It is None by default, except for <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>
-- It takes only what no group shows from its first source, so choosing the same source twice adds nothing
-- An action gets no second button, unless it is on two action bars
-- After Consumables, a button can change: when you run out of potions, it shows an action from the second source
+- "If empty" defaults to "None" except for <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>
+- The addon fills all rows from "Fill with" first. "If empty" only uses actions that no row got from "Fill with", so choosing the same source in both columns adds nothing
+- An action won't appear on two buttons unless it's on two action bars
+- If you set "Fill with" to "Consumables" and run out of potions, the button can show an action from "If empty" instead
 
 ### Gamepad bar editor
 
-While WoW's gamepad bar editor is open, the top of the screen shows action bars 1 to 8, even those that WoW does not show, and the bar of your form or stance. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. They appear only while "Enable automatic gamepad bars" is on.
+When "Enable automatic gamepad bars" is on, WoW's gamepad bar editor shows Action Bars 1 to 8 across the top of the screen, even the ones WoW doesn't show. It also shows the action bar for your form or stance. The icons update as you make changes. A dim icon means no gamepad button shows that action.
 
-You can also change your action bars there, and the gamepad bars follow at once:
+You can edit your action bars here too, and your gamepad bars update right away:
 
-- To move an action, drag its picture to another button of any of these bars with the mouse, or click the picture and then the other button
-- To remove an action, drop it outside the bars, as on WoW's own bars
+- To move an action, drag its icon to another button with the mouse, or click the icon and then the other button
+- To remove an action, drop it outside the action bars
 
-When you close the editor, your action bars take the order of the gamepad bars:
+When you close the editor, your action bars take the order of your gamepad bars:
 
-- An action moved to an empty button goes next to the others, and the gap that it left closes
-- An action moved to another group moves to that group's action bar
-- An action removed from a gamepad bar is removed from its action bar
+- An action you move to an empty button goes next to the others, and the gap it left closes
+- An action you move to another row goes to that row's action bar
+- An action you remove also comes off its action bar
 
-Only groups with an action bar as a source keep changes. In these cases the changes made on the gamepad bars are undone, and a chat message says so:
+Only rows filled from an action bar keep changes you make on the gamepad bars. The addon undoes your changes and tells you in chat if you:
 
-- You moved an action from an action bar to consumables, trade skills or commands
-- You moved an action to an action bar that is full
-- You closed the editor while you were still moving an action
+- Move an action from an action bar to a row set to "Consumables", "Trade skills" or "Commands"
+- Move an action to a full action bar
+- Close the editor while you're still moving an action
 
-A picture dropped on a gamepad button that the addon fills goes back to its action bar, also with a message.
+If you drop an icon on a gamepad button that the addon fills, it goes back to its action bar, also with a chat message.
 
 ## Configuration
 
-Open the options with `/gab` or from the addon menu by the minimap. They apply to every character on the account. At the bottom, "Edit the gamepad bars" opens WoW's gamepad bar editor, and "Reset to defaults" resets everything on the page.
+Open the options with `/gab` or from the addon menu by the minimap. The options apply to every character on your account. At the bottom, "Edit the gamepad bars" opens WoW's gamepad bar editor and "Reset to defaults" resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
 ### Sources
 
-| Source            | Contents                                                                                                                                                    |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Action Bar 1 to 8 | The actions on that bar. A bar that WoW does not show works too                                                                                             |
-| Class abilities   | The totem picked in each of WoW's totem menus, or your forms, stances or auras                                                                              |
-| Trade skills      | Skills that act on the world, such as Fishing, then profession windows. Skills you cannot use now come last, such as Fishing without a fishing pole in hand |
-| Consumables       | [Potions, bandages, food, drink, scrolls and elixirs](#consumables)                                                                                         |
-| Commands          | Targeting, following and attacking, as listed below                                                                                                         |
-| Pet commands      | Attack, follow, passive, stay, defensive and assist. Only for hunters and warlocks                                                                          |
-| None              | Empty buttons                                                                                                                                               |
-| Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                                                                          |
+| Source            | Contents                                                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Action Bar 1 to 8 | The actions on that action bar, even if WoW doesn't show it                                                                                               |
+| Class abilities   | The totem you picked in each of WoW's totem menus, or your forms, stances or auras                                                                        |
+| Trade skills      | Skills you use in the world, like Fishing, then profession windows. Skills you can't use right now come last, like Fishing without a fishing pole in hand |
+| Consumables       | [Potions, bandages, food, drink, scrolls and elixirs](#consumables)                                                                                       |
+| Commands          | Commands for targeting, following and attacking, listed below                                                                                             |
+| Pet commands      | Attack, Follow, Passive, Stay, Defensive and Assist. Only hunters and warlocks can use them                                                               |
+| None              | Empty buttons                                                                                                                                             |
+| Leave as it is    | Whatever you put on the buttons in WoW's gamepad bar editor                                                                                               |
 
-| In the options           | On the button  | Effect                                                          |
-| ------------------------ | -------------- | --------------------------------------------------------------- |
-| Assist (target's target) | Assist         | Selects your target's target                                    |
-| Attack target            | Attack         | Attacks your target. Pressing it again does not stop the attack |
-| Follow target            | Follow         | Follows the player you have selected                            |
-| Set focus                | Set Focus      | Makes your target your focus                                    |
-| Target focus             | To Focus       | Selects your focus                                              |
-| Target last target       | Last Target    | Selects what you had selected before                            |
-| Target next enemy        | Next Enemy     | Selects the next enemy                                          |
-| Target party 1 to 4      | Party 1 to 4   | Selects that member of the party. WoW does not count you        |
-| Target previous enemy    | Previous Enemy | Selects the previous enemy                                      |
-| Target self              | Self           | Selects yourself                                                |
+| In the options           | On the button  | Effect                                                       |
+| ------------------------ | -------------- | ------------------------------------------------------------ |
+| Assist (target's target) | Assist         | Selects your target's target                                 |
+| Attack target            | Attack         | Attacks your target. Pressing it again won't stop the attack |
+| Follow target            | Follow         | Follows the player you've selected                           |
+| Set focus                | Set Focus      | Makes your target your focus                                 |
+| Target focus             | To Focus       | Selects your focus                                           |
+| Target last target       | Last Target    | Selects your last target                                     |
+| Target next enemy        | Next Enemy     | Selects the next enemy                                       |
+| Target party 1 to 4      | Party 1 to 4   | Selects that party member. WoW doesn't count you             |
+| Target previous enemy    | Previous Enemy | Selects the previous enemy                                   |
+| Target self              | Self           | Selects you                                                  |
 
-"Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Party 1, Assist, Self and Last Target, and for pets Follow, Assist, Stay and Attack. Every character can set the pet commands, but only hunters and warlocks get them on their buttons.
+"Top", "Right", "Bottom" and "Left" set the command on each button. "None" leaves it empty.
 
-Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack:
+By default, the buttons show Party 1, Assist, Self and Last Target, in that order. For "Pet commands", they show Follow, Assist, Stay and Attack. Any character can set up pet commands, but only hunters and warlocks see them on their buttons.
 
-- The addon creates those that are missing when a group or a Steam Controller button uses them, and keeps them up to date
-- You can edit them, and the addon then leaves them alone
-- You can delete them once nothing uses them. A deleted one that is still in use comes back with its original icon and text
+Commands and pet commands are general macros, named like Assist and Pet Attack:
 
-"Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
+- When a row or a Steam Controller button uses a command, the addon creates the macro if it's missing and keeps it up to date
+- If you edit a macro, the addon leaves it alone
+- You can delete a macro once nothing uses it. If it's still in use, it comes back with its original icon and text
 
-Turn off "Enable automatic gamepad bars" to revert your gamepad bars. Groups set to "Leave as it is" stay as they are now.
+"Skip trade skills on bars" and "Skip items on bars" are on by default. Both apply to every row filled from an action bar.
 
-The bars cannot change in combat. Changes apply when it ends.
+Turn off "Enable automatic gamepad bars" to revert your gamepad bars to how they were before the addon filled them. Buttons that were empty then are empty again. Rows set to "Leave as it is" don't change.
+
+The gamepad bars can't change in combat, so changes take effect when it ends.
 
 ### Consumables
 
-"1st choice" to "4th choice" in the options set which kind gets a button first. By default:
+Use "1st choice" through "4th choice" to choose which kinds of items get buttons first. Here are the defaults:
 
-| Choice | Kind                | Contents                                                                                                     | D-pad              |
-| ------ | ------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------ |
-| 1st    | Potions             | Best mana potion, healing potion                                                                             | Right, left        |
-|        |                     | Healthstone                                                                                                  | Left, else up      |
-|        |                     | Best item that gives energy or rage, such as Thistle Tea, or else a short effect, such as a Swiftness Potion | Up, else down      |
-| 2nd    | Bandages            | Best bandage                                                                                                 | Left, else up      |
-| 3rd    | Food and drink      | Best drink, food                                                                                             | Down, up           |
-| 4th    | Scrolls and elixirs | Items that last for minutes                                                                                  | Any free direction |
+| Choice | Kind                | Contents                                                                                                                      | D-pad                |
+| ------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| 1st    | Potions             | Best mana potion and best healing potion                                                                                      | Right and left       |
+|        |                     | Healthstone                                                                                                                   | Left, or up if taken |
+|        |                     | Best item that gives energy or rage, like Thistle Tea. If you have none, an item with a short effect, like a Swiftness Potion | Up, or down if taken |
+| 2nd    | Bandages            | Best bandage                                                                                                                  | Left, or up if taken |
+| 3rd    | Food and drink      | Best drink and best food                                                                                                      | Down and up          |
+| 4th    | Scrolls and elixirs | Items with effects that last for minutes                                                                                      | Any free direction   |
 
-When its direction is taken, an item goes to any free one. When there are too few, mana potions come before healing potions, then Healthstones, then other potions, and drink before food. "None" leaves a choice out, and a kind that is not chosen is not used. Other consumables, such as fireworks, never get a button.
+If an item's usual direction is taken, it can go on any free direction. If there aren't enough buttons, mana potions come first, then healing potions, Healthstones and other potions. Drink comes before food.
 
-Items are recognized by their English descriptions, so this source stays empty or incomplete in other languages.
+Choose "None" to skip a choice. The addon only uses the kinds you choose. Other consumables, like fireworks, never get a button.
+
+The addon recognizes items by their English descriptions. If you play in another language, some or all of the buttons for "Consumables" may stay empty.
 
 ## Steam Controller
 
-This part is optional and off by default. It needs a 2026 Steam Controller and the WoW Forever layout in Steam. The addon cannot add the layout to Steam or check that it is in use, and without it these options do nothing.
+Steam Controller support is optional and off by default. You need a 2026 Steam Controller and the WoW Forever layout in Steam. The addon can't install the layout or check that you're using it. Without it, these options do nothing.
 
 ### Set up the Steam layout
 
@@ -169,12 +173,12 @@ This part is optional and off by default. It needs a 2026 Steam Controller and t
 
    | How you start WoW                      | Where to choose it                                                |
    | -------------------------------------- | ----------------------------------------------------------------- |
-   | From Steam, as a game that you added   | That game's controller settings. The layout is active only in WoW |
+   | From Steam, as a game you added        | That game's controller settings. The layout is active only in WoW |
    | Outside Steam, such as from Battle.net | Settings, Controller, Desktop Layout                              |
 
 1. In WoW, enter `/gab` and tick "Enable Steam layout"
 
-To check that it works, press <kbd>R4</kbd>: the map opens. If it does not, choose the layout in Steam again. When an update changes the layout file, copy it again and restart Steam.
+Press <kbd>R4</kbd> to check that the map opens. If it doesn't, choose the layout in Steam again. When an update changes the layout file, copy it again and restart Steam.
 
 On Linux, Proton can show WoW the controller twice, and WoW then sees every button past the layout. If holding View shows "No interface frame to focus", start WoW with these environment variables:
 
@@ -183,7 +187,7 @@ SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
 PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
 ```
 
-WoW can also ignore the controller if you turn it on, or start Steam, after WoW has started. If only the pads work then, start WoW with this variable too:
+WoW can also ignore the controller if you turn it on or start Steam after WoW starts. If only the pads work, start WoW with this variable too:
 
 ```text
 SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
@@ -191,25 +195,31 @@ SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
 
 ### Controls
 
-| Control                                    | Action                                               |
-| ------------------------------------------ | ---------------------------------------------------- |
-| Right pad                                  | Move the mouse. Tap or press to select, twice to use |
-| Left pad                                   | Swipe up or down to zoom. Tap or press as above      |
-| <kbd>L4</kbd>                              | Auto-run                                             |
-| <kbd>L5</kbd>                              | Travel                                               |
-| <kbd>R4</kbd>                              | Map                                                  |
-| <kbd>R5</kbd>                              | Bags                                                 |
-| Hold <kbd>View</kbd>                       | Switch gamepad mode on or off                        |
-| Hold <kbd>Menu</kbd>                       | Edit the gamepad bars                                |
-| All others, and a short press of those two | WoW's own                                            |
+| Control                                    | Action                                                       |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| Right pad                                  | Move the mouse. Tap or press once to select and twice to use |
+| Left pad                                   | Swipe up or down to zoom. Tap or press as on the right pad   |
+| <kbd>L4</kbd>                              | Auto-run                                                     |
+| <kbd>L5</kbd>                              | Travel                                                       |
+| <kbd>R4</kbd>                              | Map                                                          |
+| <kbd>R5</kbd>                              | Bags                                                         |
+| Hold <kbd>View</kbd>                       | Switch gamepad mode on or off                                |
+| Hold <kbd>Menu</kbd>                       | Edit the gamepad bars                                        |
+| All others, and a short press of those two | WoW's usual controls                                         |
 
-The options change what the back buttons and the two holds do. The holds can switch gamepad mode, edit the gamepad bars or open the Gamepad Auto Bars options. Besides WoW's windows, the back buttons offer every command and pet command from the tables above, so a trigger's buttons can hold a normal action bar instead. These work even with automatic gamepad bars off. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf. Without any of these it does nothing.
+You can change the back buttons and the two holds in the options. A hold can switch gamepad mode, open the gamepad bar editor or open the Gamepad Auto Bars options.
 
-Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. A notice names the new mode first, and you can then let go. Use mouse and keyboard mode to rearrange your action bars where you normally see them: the gamepad bars follow.
+Besides auto-run, Travel and WoW's windows, the back buttons can use any command or pet command listed above. That lets you use a trigger's buttons for a normal action bar instead. All of these work even when automatic gamepad bars are off.
 
-What the pads do, their haptics, sensitivity and tap timing are set in Steam, because an addon cannot change them. By default, only pressing a pad gives a light click, a faster swipe moves the pointer further, and the pointer and the zoom stop when your finger does.
+Travel picks a random favorite mount if you can ride one. Otherwise, it uses Travel Form or Ghost Wolf. If you have none of these, it does nothing.
 
-While this part is on in gamepad mode, a left click in the world only selects, even with WoW's "Interact on Left Click" on. Dragging with the left mouse button then does not turn the camera, and the right button still does. Windows and buttons get normal clicks.
+Switching gamepad mode takes you from Gamepad (Alpha) mode to WoW's mouse and keyboard mode or back again. You can't switch in combat. When a notice names the new mode, you can let go of the button. WoW reloads its interface each time, which takes a few seconds.
+
+In mouse and keyboard mode, you can rearrange your action bars where you normally see them. Your gamepad bars update to match.
+
+Set the pad controls, haptics, sensitivity and tap timing in Steam. An addon can't change them. By default, you feel a light click only when you press a pad. A faster swipe moves the pointer farther. The pointer and zoom stop when your finger stops.
+
+With "Enable Steam layout" on in gamepad mode, a left click in the game world only selects, even if WoW's "Interact on Left Click" is on. Only dragging with the right mouse button turns the camera. Clicks work as usual on windows and buttons.
 
 ### Keys sent by the layout
 
@@ -221,7 +231,7 @@ While this part is on in gamepad mode, a left click in the world only selects, e
 | Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>, then <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> |
 | Hold <kbd>Menu</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd>                                                      |
 
-While this part is on, the addon uses these keys in place of anything you bound to them.
+While "Enable Steam layout" is on, the addon uses these keys instead of anything you bound to them.
 
 ## Developing
 
@@ -236,9 +246,9 @@ make package  # build dist/GamepadAutoBars-<version>.zip (requires zip)
 
 `npm install` adds a commit hook that formats the staged files with Prettier.
 
-The [tests](./tests) run the addon against a [stand-in for WoW's API](./tests/wow.lua). After changing or adding Lua files in the AddOns folder, enter `/reload` in WoW. A new picture needs a restart.
+The [tests](./tests) run the addon against a [stand-in for WoW's API](./tests/wow.lua). After changing or adding Lua files in the AddOns folder, enter `/reload` in WoW. Restart WoW after adding a new image.
 
-The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 TGA version. WoW skips pixels when it shrinks a larger one, which makes the icon in the addon list noisy:
+The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 TGA version. When WoW shrinks a larger image, it skips pixels, which makes the icon look noisy in the addon list:
 
 ```bash
 rsvg-convert -w 1024 media/icon.svg \
@@ -246,17 +256,22 @@ rsvg-convert -w 1024 media/icon.svg \
 rsvg-convert -w 400 media/icon.svg -o media/logo.png # For the addon sites
 ```
 
-The pictures of the commands are drawn in [`media/commands`](./media/commands) and converted the same way into [`GamepadAutoBars/Commands`](./GamepadAutoBars/Commands). The pet commands have the icons of WoW's pet bar.
+The command icons are drawn in [`media/commands`](./media/commands) and converted the same way into [`GamepadAutoBars/Commands`](./GamepadAutoBars/Commands). Pet commands use the icons from WoW's pet bar.
 
 ### Releasing
 
-Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive and creates the GitHub Release. It can also upload the archive to CurseForge and Wago Addons.
+Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag doesn't match. The [release workflow](.github/workflows/release.yml) builds the archive and creates the GitHub Release. It can also upload the archive to CurseForge and Wago Addons.
 
 ```bash
 git tag -a v0.0.1 -m "Release v0.0.1"
 git push origin v0.0.1
 ```
 
-Each upload needs a repository variable and a secret, and is skipped without the variable: `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`, `WAGO_PROJECT_ID` and `WAGO_TOKEN`. [docs/publishing.md](./docs/publishing.md) lists what to enter on both sites, also for an upload by hand. Their pages have the text of [docs/addon-page.md](./docs/addon-page.md): paste it there after changing it.
+Each upload needs a repository variable and a secret. The workflow skips the upload if the variable is missing.
+
+- CurseForge uses `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`
+- Wago Addons uses `WAGO_PROJECT_ID` and `WAGO_TOKEN`
+
+[docs/publishing.md](./docs/publishing.md) lists what to enter on both sites, including for manual uploads. Both sites use the text from [docs/addon-page.md](./docs/addon-page.md). After editing it, paste the updated text into both pages.
 
 This addon is not affiliated with Blizzard Entertainment or Valve.

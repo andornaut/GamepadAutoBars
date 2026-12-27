@@ -1,24 +1,25 @@
 # Gamepad Auto Bars
 
-Gamepad Auto Bars fills World of Warcraft Forever's own gamepad bars automatically, from your normal action bars, your class abilities and your bags. It works with any controller. An optional part adds the pads and back buttons of the 2026 Steam Controller.
+Gamepad Auto Bars fills World of Warcraft Forever's own gamepad bars for you. It works with any controller, with optional support for the pads and back buttons of the 2026 Steam Controller.
 
 ## With any controller
 
 - Fills the gamepad bars from your action bars, in order and without gaps
-- Finds class abilities such as totems, forms, stances and auras, your trade skills, and the best potions, bandages, food and drink in your bags
-- Lets you choose what each group of four buttons shows
-- Shows your action bars while WoW's gamepad bar editor is open. Move an action there, and it moves on your action bar too
+- Finds your trade skills and class abilities such as totems, forms, stances and auras
+- Picks the best potions, bandages, food and drink in your bags
+- Lets you choose what goes on each group of four buttons
+- Shows your action bars while WoW's gamepad bar editor is open. If you move an action in the editor, it moves on your action bar too
 
-Install the addon, turn on Gamepad (Alpha) mode in WoW's options, and hold RT, LT or both to see your actions. Enter `/gab` to open the options.
+Install the addon and turn on Gamepad (Alpha) mode in WoW's options. Hold RT, LT or both to see your actions. Enter `/gab` to open the options.
 
-Consumables are recognized by their English descriptions, so they are missing or incomplete in other languages.
+Only consumables with English descriptions work. If you play in another language, some or all consumables may be missing from your gamepad bars.
 
 ## With the 2026 Steam Controller
 
-- Right pad: mouse. Left pad: zoom. On both, one tap or press selects and two use
-- L4, L5, R4, R5, and holding View or Menu: choose what they do
+- Use the right pad to move the mouse pointer and the left pad to zoom. Tap or press either pad once to select what you're pointing at or twice to use it
+- Choose what happens when you press the back buttons (L4, L5, R4 and R5) or hold View or Menu
 
-This part is off until you set it up, because it needs a layout in Steam:
+These controls are optional and stay off until you set up the Steam layout:
 
 1. Open `World of Warcraft/_forever_/Interface/AddOns/GamepadAutoBars/SteamLayout`
 2. Copy `controller_neptune_wow_forever.vdf` into Steam's templates folder:
@@ -26,25 +27,25 @@ This part is off until you set it up, because it needs a layout in Steam:
    - Linux: `~/.local/share/Steam/controller_base/templates/`
    - Linux Flatpak: `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/controller_base/templates/`
 3. Restart Steam
-4. Choose the "WoW Forever" template. If you start WoW from Steam, choose it in that game's controller settings. If you start WoW from Battle.net, choose it in Settings, Controller, Desktop Layout
+4. Choose the "WoW Forever" template. If you start WoW from Steam, choose it in WoW's controller settings in Steam. If you start WoW from Battle.net, choose it in Settings, Controller, Desktop Layout
 5. In WoW, enter `/gab` and tick "Enable Steam layout"
 
-To check it, press R4: the map opens. If it does not, choose the template again.
+Press R4 to check that the map opens. If it doesn't, choose the template again.
 
-On Linux, Proton can show WoW the controller twice, and WoW then sees every button past the layout. If holding View shows "No interface frame to focus", start WoW with these environment variables:
+On Linux, Proton can make WoW see the same controller twice. WoW then sees every button past the layout. If holding View shows "No interface frame to focus", start WoW with these environment variables:
 
 ```text
 SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
 PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
 ```
 
-WoW can also ignore the controller if you turn it on, or start Steam, after WoW has started. If only the pads work then, start WoW with this variable too:
+If you turn on the controller or start Steam after WoW starts, WoW may ignore the controller. If only the pads work, start WoW with this variable too:
 
 ```text
 SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
 ```
 
-When an update changes the layout, its changelog says so. Copy the file again then.
+If an update changes the Steam layout, the changelog will say so. Copy the file again when that happens.
 
 This addon is not affiliated with Blizzard Entertainment or Valve.
 
