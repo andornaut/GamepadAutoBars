@@ -478,11 +478,15 @@
 			{
 				"activators"
 				{
-					"Full_Press"
+					"release"
 					{
 						"bindings"
 						{
 							"binding"		"xinput_button select"
+						}
+						"settings"
+						{
+							"interruptable"		"1"
 						}
 					}
 					"Long_Press"

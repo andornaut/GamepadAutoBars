@@ -166,7 +166,7 @@ To check that it works, press <kbd>R4</kbd>: the map opens. If it does not, choo
 
 The options change what the back buttons and the two holds do. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
 
-Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. A notice on the screen says so first, and you can then let go of the button. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
+Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. It starts as soon as the hold registers. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
 
 What the pads do, their haptics, sensitivity and tap timing are set in Steam, because an addon cannot change them. By default, only pressing a pad gives a light click, and the pointer and the zoom stop when your finger does.
 
