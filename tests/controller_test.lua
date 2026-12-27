@@ -128,12 +128,41 @@ function tests.every_command_can_go_on_a_button()
 	local ns = game.login()
 	for _, choices in ipairs({ ns.COMMANDS, ns.PET_COMMANDS }) do
 		for _, choice in ipairs(choices) do
-			game.choose("Hold Menu", choice[2])
+			game.choose("L4 (upper left back button)", choice[2])
 			local expected = choice[1] ~= "NONE" and "MACRO " .. choice[1] or nil
-			assert(game.bindings["CTRL-SHIFT-F10"] == expected, choice[1])
+			assert(game.bindings["CTRL-SHIFT-F11"] == expected, choice[1])
 			assert(not expected or GetMacroInfo(choice[1]), choice[1] .. " has no macro")
 		end
 	end
+end
+
+function tests.the_holds_offer_only_what_the_back_buttons_do_not()
+	local game = new()
+	game.login()
+	local function GetChoices(name)
+		game.page:Show()
+		local dropdown = game.option(name)
+		dropdown:OnClick()
+		local choices = game.listed()
+		dropdown:OnClick()
+		return choices
+	end
+	local names = { "Edit the gamepad bars", "Open the options", "Switch gamepad mode" }
+	local held, pressed = GetChoices("Hold View"), GetChoices("R5 (lower right back button)")
+	for _, name in ipairs(names) do
+		assert(held[name] and not pressed[name], name)
+		held[name] = nil
+	end
+	assert(next(held) == nil)
+end
+
+function tests.a_hold_opens_the_options()
+	local game = new()
+	game.login()
+	game.choose("Hold Menu", "Open the options")
+	assert(game.bindings["CTRL-SHIFT-F10"] == "CLICK GamepadAutoBarsOptionsButton")
+	game.GamepadAutoBarsOptionsButton.OnClick()
+	assert(game.opened == 7)
 end
 
 function tests.a_pet_command_does_nothing_for_other_classes()
@@ -285,8 +314,11 @@ function tests.choices_are_alphabetical_with_none_and_leave_as_it_is_last()
 	for _, dropdown in ipairs(game.dropdowns()) do
 		local choices = dropdown.choices
 		local count = #choices - (choices[#choices][2] == "Leave as it is" and 1 or 0)
-		assert(choices[count][2] == "None", dropdown.title .. " has " .. choices[count][2] .. " last")
-		for index = 2, count - 1 do
+		if not dropdown.title:find("Hold", 1, true) then -- The holds have no None
+			assert(choices[count][2] == "None", dropdown.title .. " has " .. choices[count][2] .. " last")
+			count = count - 1
+		end
+		for index = 2, count do
 			assert(choices[index - 1][2] < choices[index][2], dropdown.title .. ": " .. choices[index][2])
 		end
 	end
