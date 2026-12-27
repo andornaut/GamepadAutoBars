@@ -30,9 +30,9 @@ local function AddOptions()
 		ns.AddDropdownPair(group.name, group.id, UpdateSources, {
 			choices = ns.SOURCES, db = db.sources, default = group.default, isUsable = AreAutoBarsOn,
 			tooltip = "Choose what goes on these four buttons. If you choose the same thing for two rows, the upper row "
-				.. "gets the first four actions and the lower row gets the next four. If you choose \"Commands\" or \"Pet "
-				.. "commands\" for both rows, they get the same four commands. Class abilities are your totems, forms, "
-				.. "stances or auras. Choose \"Leave as it is\" to set up the buttons yourself in WoW's gamepad bar editor.",
+				.. "gets the first four actions and the lower row gets the next four. Class abilities are your totems, "
+				.. "forms, stances or auras. Choose \"Leave as it is\" to set up the buttons yourself in WoW's gamepad "
+				.. "bar editor.",
 		}, {
 			choices = ns.FALLBACKS, db = db.fallbacks, default = group.fallback or "NONE",
 			isUsable = function() return db.autoBars and db.sources[group.id] ~= "MANUAL" end,
