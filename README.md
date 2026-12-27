@@ -211,6 +211,7 @@ The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 T
 ```bash
 rsvg-convert -w 1024 media/icon.svg \
   | convert - -resize 64x64 -alpha set -orient TopLeft -depth 8 -compress none GamepadAutoBars/Icon.tga
+rsvg-convert -w 400 media/icon.svg -o media/logo.png # For the addon sites
 ```
 
 The pictures of the commands are drawn in [`media/commands`](./media/commands) and converted the same way into [`GamepadAutoBars/Commands`](./GamepadAutoBars/Commands). The pet commands have the icons of WoW's pet bar.
