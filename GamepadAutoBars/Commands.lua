@@ -1,5 +1,5 @@
 -- Lists targeting and pet commands. WoW has no action for these that fits on a bar, so each is a macro. The buttons
--- show the names, and cut off long ones.
+-- show the names, and cut off long ones. The options show the labels.
 local _, ns = ...
 
 -- The first four are the defaults for the top, right, bottom and left button. The pet icons are those of WoW's pet bar,
@@ -7,29 +7,29 @@ local _, ns = ...
 local OURS, WOWS = "Interface\\AddOns\\GamepadAutoBars\\Commands\\", "Interface\\Icons\\"
 local COMMANDS = {
 	-- WoW numbers the party without you.
-	{ name = "Party 1", icon = OURS .. "Party1", text = "/target party1" },
+	{ name = "Party 1", label = "Target party 1", icon = OURS .. "Party1", text = "/target party1" },
 	-- Selects the target of your target.
-	{ name = "Assist", icon = OURS .. "Assist", text = "/assist" },
-	{ name = "Self", icon = OURS .. "Self", text = "/target player" },
-	{ name = "Last Target", icon = OURS .. "LastTarget", text = "/targetlasttarget" },
+	{ name = "Assist", label = "Assist (target's target)", icon = OURS .. "Assist", text = "/assist" },
+	{ name = "Self", label = "Target self", icon = OURS .. "Self", text = "/target player" },
+	{ name = "Last Target", label = "Target last target", icon = OURS .. "LastTarget", text = "/targetlasttarget" },
 	-- Follows the player you have selected.
-	{ name = "Follow", icon = OURS .. "Follow", text = "/follow" },
-	{ name = "Party 2", icon = OURS .. "Party2", text = "/target party2" },
-	{ name = "Party 3", icon = OURS .. "Party3", text = "/target party3" },
-	{ name = "Party 4", icon = OURS .. "Party4", text = "/target party4" },
-	{ name = "Set Focus", icon = OURS .. "SetFocus", text = "/focus" },
-	{ name = "To Focus", icon = OURS .. "ToFocus", text = "/target focus" },
-	{ name = "Next Enemy", icon = OURS .. "NextEnemy", text = "/targetenemy" },
-	{ name = "Previous Enemy", icon = OURS .. "PreviousEnemy", text = "/targetenemy 1" },
-	{ name = "Attack", icon = OURS .. "Attack", text = "/startattack" },
+	{ name = "Follow", label = "Follow target", icon = OURS .. "Follow", text = "/follow" },
+	{ name = "Party 2", label = "Target party 2", icon = OURS .. "Party2", text = "/target party2" },
+	{ name = "Party 3", label = "Target party 3", icon = OURS .. "Party3", text = "/target party3" },
+	{ name = "Party 4", label = "Target party 4", icon = OURS .. "Party4", text = "/target party4" },
+	{ name = "Set Focus", label = "Set focus", icon = OURS .. "SetFocus", text = "/focus" },
+	{ name = "To Focus", label = "Target focus", icon = OURS .. "ToFocus", text = "/target focus" },
+	{ name = "Next Enemy", label = "Target next enemy", icon = OURS .. "NextEnemy", text = "/targetenemy" },
+	{ name = "Previous Enemy", label = "Target previous enemy", icon = OURS .. "PreviousEnemy", text = "/targetenemy 1" },
+	{ name = "Attack", label = "Attack target", icon = OURS .. "Attack", text = "/startattack" },
 }
 local PET_COMMANDS = {
-	{ name = "Pet Follow", icon = WOWS .. "Ability_Tracking", text = "/petfollow" },
-	{ name = "Pet Assist", icon = WOWS .. "Ability_Hunter_Pet_Assist", text = "/petassist" },
-	{ name = "Pet Stay", icon = WOWS .. "Spell_Nature_TimeStop", text = "/petstay" },
-	{ name = "Pet Attack", icon = WOWS .. "Ability_GhoulFrenzy", text = "/petattack" },
-	{ name = "Pet Passive", icon = WOWS .. "Ability_Seal", text = "/petpassive" },
-	{ name = "Pet Defensive", icon = WOWS .. "Ability_Defend", text = "/petdefensive" },
+	{ name = "Pet Follow", label = "Pet follow", icon = WOWS .. "Ability_Tracking", text = "/petfollow" },
+	{ name = "Pet Assist", label = "Pet assist", icon = WOWS .. "Ability_Hunter_Pet_Assist", text = "/petassist" },
+	{ name = "Pet Stay", label = "Pet stay", icon = WOWS .. "Spell_Nature_TimeStop", text = "/petstay" },
+	{ name = "Pet Attack", label = "Pet attack", icon = WOWS .. "Ability_GhoulFrenzy", text = "/petattack" },
+	{ name = "Pet Passive", label = "Pet passive", icon = WOWS .. "Ability_Seal", text = "/petpassive" },
+	{ name = "Pet Defensive", label = "Pet defensive", icon = WOWS .. "Ability_Defend", text = "/petdefensive" },
 }
 ns.COMMAND_PLACES = 4
 local PET_CLASSES = { HUNTER = true, WARLOCK = true }
@@ -113,12 +113,12 @@ local function GetActions(commands, chosen)
 	return actions
 end
 
--- Returns the commands by name, the choices for the options, and the defaults. The name is also the saved value.
+-- Returns the commands by name, the choices for the options, and the defaults. The name is the saved value.
 local function Index(commands)
 	local byName, choices, defaults = {}, {}, {}
 	for index, command in ipairs(commands) do
 		byName[command.name] = command
-		choices[index] = { command.name, command.name }
+		choices[index] = { command.name, command.label }
 		if index <= ns.COMMAND_PLACES then
 			defaults[index] = command.name
 		end

@@ -100,18 +100,18 @@ Open the options with `/gab` or from the addon menu by the minimap. They apply t
 | None              | Empty buttons                                                                                                                                               |
 | Leave as it is    | Whatever you set with WoW's own gamepad bar editor                                                                                                          |
 
-| Command        | Effect                                                          |
-| -------------- | --------------------------------------------------------------- |
-| Assist         | Selects your target's target                                    |
-| Attack         | Attacks your target. Pressing it again does not stop the attack |
-| Follow         | Follows the player you have selected                            |
-| Last Target    | Selects what you had selected before                            |
-| Next Enemy     | Selects the next enemy                                          |
-| Party 1 to 4   | Selects that member of the party. WoW does not count you        |
-| Previous Enemy | Selects the previous enemy                                      |
-| Self           | Selects yourself                                                |
-| Set Focus      | Makes your target your focus                                    |
-| To Focus       | Selects your focus                                              |
+| In the options           | On the button  | Effect                                                          |
+| ------------------------ | -------------- | --------------------------------------------------------------- |
+| Assist (target's target) | Assist         | Selects your target's target                                    |
+| Attack target            | Attack         | Attacks your target. Pressing it again does not stop the attack |
+| Follow target            | Follow         | Follows the player you have selected                            |
+| Set focus                | Set Focus      | Makes your target your focus                                    |
+| Target focus             | To Focus       | Selects your focus                                              |
+| Target last target       | Last Target    | Selects what you had selected before                            |
+| Target next enemy        | Next Enemy     | Selects the next enemy                                          |
+| Target party 1 to 4      | Party 1 to 4   | Selects that member of the party. WoW does not count you        |
+| Target previous enemy    | Previous Enemy | Selects the previous enemy                                      |
+| Target self              | Self           | Selects yourself                                                |
 
 "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Party 1, Assist, Self and Last Target, and for pets Follow, Assist, Stay and Attack. Every character can set the pet commands, but only hunters and warlocks get them on their buttons.
 
@@ -196,7 +196,7 @@ SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
 | Hold <kbd>Menu</kbd>                       | Edit the gamepad bars                                |
 | All others, and a short press of those two | WoW's own                                            |
 
-The options change what the back buttons and the two holds do. The holds can switch gamepad mode, edit the gamepad bars or open the options. Besides WoW's windows, the back buttons offer every command and pet command from the tables above, so a trigger's buttons can hold a normal action bar instead. These work even with automatic gamepad bars off. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
+The options change what the back buttons and the two holds do. The holds can switch gamepad mode, edit the gamepad bars or open the options. Besides WoW's windows, the back buttons offer every command and pet command from the tables above, so a trigger's buttons can hold a normal action bar instead. These work even with automatic gamepad bars off. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf. Without any of these it does nothing.
 
 Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. A notice names the new mode first, and you can then let go. Use mouse and keyboard mode to rearrange your action bars where you normally see them: the gamepad bars follow.
 

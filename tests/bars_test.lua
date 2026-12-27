@@ -247,7 +247,7 @@ function tests.pet_commands_are_for_classes_with_a_pet()
 		game.login()
 		game.choose("LT + D-pad", "Pet commands")
 		equal(group(game, "LT", DPAD), expected)
-		game.choose("Pet commands: Top", "Pet Passive")
+		game.choose("Pet commands: Top", "Pet passive")
 		equal(GamepadAutoBarsDB.petCommands[1], "Pet Passive")
 	end
 end
@@ -256,7 +256,7 @@ function tests.commands_stay_at_their_places()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	game.login()
-	game.choose("Commands: Top", "Follow")
+	game.choose("Commands: Top", "Follow target")
 	game.choose("Commands: Right", "None")
 	equal(group(game, "LT", DPAD), "macro:Follow - macro:Self macro:Last Target")
 	-- A, X, Y, B are the bottom, left, top and right button. A second group shows the same commands.
@@ -279,7 +279,7 @@ function tests.command_names_fit_in_a_macro_name()
 	local ns = wow.new().login()
 	for _, choices in ipairs({ ns.COMMANDS, ns.PET_COMMANDS }) do
 		for _, choice in ipairs(choices) do
-			assert(#choice[2] <= 16, choice[2])
+			assert(#choice[1] <= 16, choice[1])
 		end
 	end
 end

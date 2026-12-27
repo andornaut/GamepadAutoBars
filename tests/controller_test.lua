@@ -24,7 +24,6 @@ function tests.the_checkbox_turns_everything_on_and_off()
 		["CTRL-F11"] = "TARGETMOUSEOVER",
 		["CTRL-SHIFT-F11"] = "TOGGLEAUTORUN",
 		["CTRL-F12"] = "TOGGLEWORLDMAP",
-		["SHIFT-F11"] = "TOGGLEAUTORUN",
 		["SHIFT-F12"] = "OPENALLBAGS",
 		["CTRL-SHIFT-F12"] = "CLICK GamepadAutoBarsModeButton",
 		["CTRL-SHIFT-F9"] = "CLICK GamepadAutoBarsModeButton",
@@ -53,11 +52,11 @@ function tests.options_for_automatic_bars_are_greyed_out_without_them()
 	AssertEnabled(true)
 end
 
-function tests.travel_prefers_a_usable_mount_then_a_spell_then_auto_run()
+function tests.travel_prefers_a_usable_mount_then_a_spell()
 	local game = new()
 	game.mounts = { 5 }
 	game.login()
-	assert(game.bindings["SHIFT-F11"] == "TOGGLEAUTORUN")
+	assert(game.bindings["SHIFT-F11"] == nil)
 	game.travelSpell = 2645
 	game.fire("SPELLS_CHANGED")
 	assert(game.bindings["SHIFT-F11"] == "SPELL Spell 2645")

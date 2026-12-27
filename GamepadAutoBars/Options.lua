@@ -70,8 +70,8 @@ local function AddOptions()
 	for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
 		local choices = button.isHold and ns.HOLD_ACTIONS or ns.BUTTON_ACTIONS
 		local tooltip = button.isHold and "None of these work in combat."
-			or "Travel is your mount, else Travel Form or Ghost Wolf, else auto-run. The commands are the same as on the "
-			.. "gamepad bars. Pet commands are only for hunters and warlocks."
+			or "Travel is your mount, else Travel Form or Ghost Wolf. The commands are the same as on the gamepad "
+			.. "bars. Pet commands are only for hunters and warlocks."
 		ns.AddDropdown(button.name, choices, db, button.id, button.default, ns.ApplyController, tooltip,
 			function() return db.steam end)
 	end

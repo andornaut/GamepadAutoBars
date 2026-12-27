@@ -11,7 +11,7 @@ ns.BUTTON_ACTIONS = {
 	{ "NONE", "None" },
 	{ "TOGGLEWORLDMAP", "Map" },
 	{ "OPENALLBAGS", "Bags" },
-	{ "TRAVEL", "Travel" },
+	{ "TRAVEL", "Travel (mount or form)" },
 	{ "TOGGLECHARACTER0", "Character" },
 	{ "TOGGLESPELLBOOK", "Spellbook" },
 	{ "TOGGLEAUTORUN", "Auto-run" },
@@ -107,7 +107,7 @@ local function HasMount()
 	return false
 end
 
--- Binds the best way to travel that the character has now.
+-- Binds the best way to travel that the character has now, if any.
 local function BindTravel(key)
 	if HasMount() then
 		SetOverrideBindingClick(frame, true, key, mountButton:GetName())
@@ -119,7 +119,6 @@ local function BindTravel(key)
 			return
 		end
 	end
-	SetOverrideBinding(frame, true, key, "TOGGLEAUTORUN")
 end
 
 local CLICKS = {
