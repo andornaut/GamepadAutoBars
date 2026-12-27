@@ -6,30 +6,30 @@ local _, ns = ...
 -- and the others are our own pictures.
 local OURS, WOWS = "Interface\\AddOns\\GamepadAutoBars\\Commands\\", "Interface\\Icons\\"
 local COMMANDS = {
-	-- Selects the target of your target.
-	{ name = "Assist", icon = OURS .. "Assist", text = "/assist" },
 	-- WoW numbers the party without you.
 	{ name = "Party 1", icon = OURS .. "Party1", text = "/target party1" },
-	{ name = "Set Focus", icon = OURS .. "SetFocus", text = "/focus" },
+	-- Selects the target of your target.
+	{ name = "Assist", icon = OURS .. "Assist", text = "/assist" },
 	{ name = "Self", icon = OURS .. "Self", text = "/target player" },
+	{ name = "Last Target", icon = OURS .. "LastTarget", text = "/targetlasttarget" },
 	-- Follows the player you have selected.
 	{ name = "Follow", icon = OURS .. "Follow", text = "/follow" },
 	{ name = "Party 2", icon = OURS .. "Party2", text = "/target party2" },
 	{ name = "Party 3", icon = OURS .. "Party3", text = "/target party3" },
 	{ name = "Party 4", icon = OURS .. "Party4", text = "/target party4" },
+	{ name = "Set Focus", icon = OURS .. "SetFocus", text = "/focus" },
 	{ name = "To Focus", icon = OURS .. "ToFocus", text = "/target focus" },
 	{ name = "Next Enemy", icon = OURS .. "NextEnemy", text = "/targetenemy" },
 	{ name = "Previous Enemy", icon = OURS .. "PreviousEnemy", text = "/targetenemy 1" },
-	{ name = "Last Target", icon = OURS .. "LastTarget", text = "/targetlasttarget" },
 	{ name = "Attack", icon = OURS .. "Attack", text = "/startattack" },
 }
 local PET_COMMANDS = {
-	{ name = "Pet Attack", icon = WOWS .. "Ability_GhoulFrenzy", text = "/petattack" },
 	{ name = "Pet Follow", icon = WOWS .. "Ability_Tracking", text = "/petfollow" },
-	{ name = "Pet Passive", icon = WOWS .. "Ability_Seal", text = "/petpassive" },
-	{ name = "Pet Stay", icon = WOWS .. "Spell_Nature_TimeStop", text = "/petstay" },
-	{ name = "Pet Defensive", icon = WOWS .. "Ability_Defend", text = "/petdefensive" },
 	{ name = "Pet Assist", icon = WOWS .. "Ability_Hunter_Pet_Assist", text = "/petassist" },
+	{ name = "Pet Stay", icon = WOWS .. "Spell_Nature_TimeStop", text = "/petstay" },
+	{ name = "Pet Attack", icon = WOWS .. "Ability_GhoulFrenzy", text = "/petattack" },
+	{ name = "Pet Passive", icon = WOWS .. "Ability_Seal", text = "/petpassive" },
+	{ name = "Pet Defensive", icon = WOWS .. "Ability_Defend", text = "/petdefensive" },
 }
 ns.COMMAND_PLACES = 4
 local PET_CLASSES = { HUNTER = true, WARLOCK = true }

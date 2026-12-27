@@ -201,7 +201,7 @@ function tests.commands_become_macros_once()
 	game.login()
 	equal(#game.macros, 1)
 	game.choose("LT + D-pad", "Commands")
-	equal(group(game, "LT", DPAD), "macro:Assist macro:Party 1 macro:Set Focus macro:Self")
+	equal(group(game, "LT", DPAD), "macro:Party 1 macro:Assist macro:Self macro:Last Target")
 	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
 	game.runTimers()
 	equal(#game.macros, 5)
@@ -254,7 +254,7 @@ end
 
 function tests.pet_commands_are_for_classes_with_a_pet()
 	for class, expected in pairs({
-		HUNTER = "macro:Pet Attack macro:Pet Follow macro:Pet Passive macro:Pet Stay",
+		HUNTER = "macro:Pet Follow macro:Pet Assist macro:Pet Stay macro:Pet Attack",
 		SHAMAN = "- - - -",
 	}) do
 		local game = wow.new()
@@ -263,8 +263,8 @@ function tests.pet_commands_are_for_classes_with_a_pet()
 		game.login()
 		game.choose("LT + D-pad", "Pet commands")
 		equal(group(game, "LT", DPAD), expected)
-		game.choose("Pet commands: Top", "Pet Stay")
-		equal(GamepadAutoBarsDB.petCommands[1], "Pet Stay")
+		game.choose("Pet commands: Top", "Pet Passive")
+		equal(GamepadAutoBarsDB.petCommands[1], "Pet Passive")
 	end
 end
 
@@ -274,11 +274,11 @@ function tests.commands_stay_at_their_places()
 	game.login()
 	game.choose("Commands: Top", "Follow")
 	game.choose("Commands: Right", "None")
-	equal(group(game, "LT", DPAD), "macro:Follow - macro:Set Focus macro:Self")
+	equal(group(game, "LT", DPAD), "macro:Follow - macro:Self macro:Last Target")
 	-- A, X, Y, B are the bottom, left, top and right button. A second group shows the same commands.
 	game.choose("LT + A, X, Y, B", "Commands")
-	equal(group(game, "LT", LETTERS), "macro:Set Focus macro:Self macro:Follow -")
-	equal(group(game, "LT", DPAD), "macro:Follow - macro:Set Focus macro:Self")
+	equal(group(game, "LT", LETTERS), "macro:Self macro:Last Target macro:Follow -")
+	equal(group(game, "LT", DPAD), "macro:Follow - macro:Self macro:Last Target")
 end
 
 -- WoW cuts off longer names, and the addon would then not find its own macro.
@@ -309,7 +309,7 @@ function tests.commands_wait_until_macros_can_be_loaded()
 	put(game, BAR1, 11)
 	local ns = game.login()
 	equal(#game.macros, 5)
-	equal(group(game, "LT", DPAD), "macro:Assist macro:Party 1 macro:Set Focus macro:Self")
+	equal(group(game, "LT", DPAD), "macro:Party 1 macro:Assist macro:Self macro:Last Target")
 	assert(ns.GetCommands())
 	-- Before the timers of a login run, nothing may be created.
 	local early = {}

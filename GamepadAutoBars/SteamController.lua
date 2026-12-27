@@ -4,7 +4,7 @@ local _, ns = ...
 
 -- The addon cannot see these buttons itself. The WoW Forever layout in Steam sends these keys for them.
 ns.CONTROLLER_BUTTONS = {
-	{ id = "l4", key = "CTRL-SHIFT-F11", name = "L4 (upper left back button)", default = "TOGGLEGAMEMENU" },
+	{ id = "l4", key = "CTRL-SHIFT-F11", name = "L4 (upper left back button)", default = "TOGGLEAUTORUN" },
 	{ id = "r4", key = "CTRL-F12", name = "R4 (upper right back button)", default = "TOGGLEWORLDMAP" },
 	{ id = "l5", key = "SHIFT-F11", name = "L5 (lower left back button)", default = "TRAVEL" },
 	{ id = "r5", key = "SHIFT-F12", name = "R5 (lower right back button)", default = "OPENALLBAGS" },

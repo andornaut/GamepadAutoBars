@@ -22,7 +22,7 @@ function tests.the_checkbox_turns_everything_on_and_off()
 	assert(game.option("Hold View").enabled == true)
 	for key, action in pairs({
 		["CTRL-F11"] = "TARGETMOUSEOVER",
-		["CTRL-SHIFT-F11"] = "TOGGLEGAMEMENU",
+		["CTRL-SHIFT-F11"] = "TOGGLEAUTORUN",
 		["CTRL-F12"] = "TOGGLEWORLDMAP",
 		["SHIFT-F11"] = "TOGGLEAUTORUN",
 		["SHIFT-F12"] = "OPENALLBAGS",

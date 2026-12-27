@@ -107,7 +107,7 @@ Open the options with `/gab` or from the addon menu by the minimap. They apply t
 | Set Focus      | Makes your target your focus                                    |
 | To Focus       | Selects your focus                                              |
 
-"Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Assist, Party 1, Set Focus and Self, and for pets Attack, Follow, Passive and Stay. Every character can set the pet commands, but only hunters and warlocks get them on their buttons.
+"Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Party 1, Assist, Self and Last Target, and for pets Follow, Assist, Stay and Attack. Every character can set the pet commands, but only hunters and warlocks get them on their buttons.
 
 Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack:
 
@@ -176,7 +176,7 @@ PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
 | ------------------------------------------ | ---------------------------------------------------- |
 | Right pad                                  | Move the mouse. Tap or press to select, twice to use |
 | Left pad                                   | Swipe up or down to zoom. Tap or press as above      |
-| <kbd>L4</kbd>                              | Escape                                               |
+| <kbd>L4</kbd>                              | Auto-run                                             |
 | <kbd>R4</kbd>                              | Map                                                  |
 | <kbd>L5</kbd>                              | Travel                                               |
 | <kbd>R5</kbd>                              | Bags                                                 |
