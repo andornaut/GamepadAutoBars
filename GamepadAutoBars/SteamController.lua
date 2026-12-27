@@ -15,7 +15,6 @@ ns.BUTTON_ACTIONS = {
 	{ "TOGGLECHARACTER0", "Character" },
 	{ "TOGGLESPELLBOOK", "Spellbook" },
 	{ "TOGGLEAUTORUN", "Auto-run" },
-	{ "TOGGLEGAMEMENU", "Escape" },
 	{ "TOGGLEQUESTLOG", "Quest log" },
 	{ "TOGGLEGROUPFINDER", "Group finder" },
 	{ "TOGGLESOCIAL", "Friends" },
