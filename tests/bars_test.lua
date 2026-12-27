@@ -217,6 +217,9 @@ function tests.commands_update_their_macros_unless_edited()
 		["that the addon did not make"] = { { OLD, "/old" }, nil, { OLD, "/old" } },
 		["with the number of an earlier start"] = { { -50, "/assist" }, { -60, "/assist" }, { OURS, "/assist" } },
 		["with a question mark"] = { { QUESTION_MARK, "/assist" }, { -60, "/assist" }, { OURS, "/assist" } },
+		["without a record, as on another computer"] = { { -50, "/assist" }, nil, { OURS, "/assist" } },
+		["with an own text and no record"] = { { -50, "/mine" }, nil, { -50, "/mine" } },
+		["with an own icon and no record"] = { { MINE, "/assist" }, nil, { MINE, "/assist" } },
 		["without an icon"] = { { nil, "/assist" }, { -60, "/assist" }, { OURS, "/assist" } },
 	}) do
 		local game = wow.new()
@@ -346,18 +349,18 @@ function tests.a_stance_bar_replaces_rt()
 	equal(game.cvars.GamepadStanceBarOverride, "3")
 end
 
-function tests.unticking_fill_puts_the_earlier_bars_back()
+function tests.turning_off_automatic_bars_puts_the_earlier_bars_back()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
 	game.actions[slot] = { "spell", 999 }
 	game.login()
 	equal(game.actions[slot][2], 11)
-	game.tick("Fill the gamepad bars", false)
+	game.tick("Enable automatic gamepad bars", false)
 	equal(game.actions[slot][2], 999)
 	equal(next(GamepadAutoBarsCharDB.backup), nil)
 	equal(game.cvars.GamepadStanceBarOverride, "1")
-	game.tick("Fill the gamepad bars", true)
+	game.tick("Enable automatic gamepad bars", true)
 	equal(game.actions[slot][2], 11)
 end
 
@@ -379,18 +382,18 @@ function tests.options_apply_to_every_character_but_each_gets_its_own_bars_back(
 	other.login()
 	equal(GamepadAutoBarsDB.sources.ltLetters, "BAR6")
 	equal(other.actions[slot][2], 21)
-	other.tick("Fill the gamepad bars", false)
+	other.tick("Enable automatic gamepad bars", false)
 	equal(other.actions[slot][2], 888)
 end
 
-function tests.unticking_fill_waits_for_combat_to_end_and_for_item_data()
+function tests.turning_off_automatic_bars_waits_for_combat_to_end_and_for_item_data()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
 	game.actions[slot] = { "item", 5 }
 	game.login()
 	game.inCombat = true
-	game.tick("Fill the gamepad bars", false)
+	game.tick("Enable automatic gamepad bars", false)
 	equal(game.actions[slot][2], 11)
 	game.inCombat = false
 	game.unloadedItems = { [5] = { 0, "", 1 } }
@@ -400,15 +403,56 @@ function tests.unticking_fill_waits_for_combat_to_end_and_for_item_data()
 	equal(next(GamepadAutoBarsCharDB.backup), nil)
 end
 
-function tests.unticking_fill_gives_up_on_an_action_that_no_longer_exists()
+function tests.turning_off_automatic_bars_gives_up_on_an_action_that_no_longer_exists()
 	local game = wow.new()
 	put(game, BAR1, 11)
 	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
 	game.actions[slot] = { "item", 5 }
 	game.login()
-	game.tick("Fill the gamepad bars", false)
+	game.tick("Enable automatic gamepad bars", false)
 	equal(game.actions[slot], nil)
 	equal(next(GamepadAutoBarsCharDB.backup), nil)
+end
+
+function tests.turning_off_automatic_bars_waits_until_macros_are_loaded()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	local slot = wow.GAMEPAD_SLOT + LAYERS.RT + 7
+	game.actions[slot] = { "spell", 11 }
+	GamepadAutoBarsDB = { autoBars = false }
+	GamepadAutoBarsCharDB = { backup = { [slot] = { kind = "macro", id = 5, macro = "Heal" } } }
+	local macros = game.macros
+	game.macros = {}
+	C_Timer.After(3, function() game.macros = macros end)
+	game.login()
+	equal(group(game, "RT", LETTERS), "macro:Heal - - -")
+	equal(next(GamepadAutoBarsCharDB.backup), nil)
+end
+
+function tests.turning_off_automatic_bars_leaves_alone_what_is_left_as_it_is()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	put(game, BAR2, 61)
+	put(game, 73, 91)
+	game.stanceBar = 7
+	local rt, lt = wow.GAMEPAD_SLOT + LAYERS.RT + 7, wow.GAMEPAD_SLOT + LAYERS.LT + 7
+	game.actions[rt], game.actions[lt], game.actions[wow.STANCE_SLOT + 7] = { "spell", 1 }, { "spell", 2 }, { "spell", 3 }
+	game.login()
+	game.choose("RT + A, X, Y, B", "Leave as it is")
+	game.actions[rt], game.actions[wow.STANCE_SLOT + 7] = { "spell", 4 }, { "spell", 5 }
+	game.stanceBar = nil -- Leaving the form does not matter
+	game.tick("Enable automatic gamepad bars", false)
+	equal(game.actions[rt][2], 4)
+	equal(game.actions[wow.STANCE_SLOT + 7][2], 5)
+	equal(game.actions[lt][2], 2)
+	equal(next(GamepadAutoBarsCharDB.backup), nil)
+	-- Filled again, the group puts back what the user had arranged.
+	game.tick("Enable automatic gamepad bars", true)
+	equal(game.actions[rt][2], 4)
+	game.choose("RT + A, X, Y, B", "Action Bar 1")
+	equal(game.actions[rt][2], 11)
+	game.tick("Enable automatic gamepad bars", false)
+	equal(game.actions[rt][2], 4)
 end
 
 -- Lists the first slots of a normal bar.
@@ -536,6 +580,94 @@ local function pictures(game)
 	return table.concat(bright, ", ")
 end
 
+local function printed(game, text)
+	return table.concat(game.printed, "\n"):find(text, 1, true) ~= nil
+end
+
+function tests.editor_changes_in_a_form_that_would_lose_an_action_are_undone()
+	for _, item in ipairs({ false, { "item", 5 } }) do
+		local game = wow.new()
+		game.items = { [5] = { 1, "Restores 70 to 90 health.", 1 } }
+		game.bags = { item and 5 }
+		put(game, BAR1, 11)
+		game.stanceBar = 7
+		put(game, 73, 91, 92)
+		game.login()
+		local from, to = wow.STANCE_SLOT + A - 1, wow.GAMEPAD_SLOT + LEFT - 1
+		equal(game.actions[to] and game.actions[to][2], item and 5 or nil)
+		game.edit(function()
+			game.actions[from], game.actions[to] = game.actions[to], game.actions[from]
+			game.fire("ACTIONBAR_SLOT_CHANGED", to)
+			equal(pictures(game):match("stance bar: (.*)"), "icon 91 icon 92")
+		end)
+		equal(bar(game, 73, 3), "91 92 -")
+		equal(group(game, nil, LETTERS, wow.STANCE_SLOT), "91 92 - -")
+		assert(printed(game, "that change was undone"))
+	end
+end
+
+function tests.editor_moves_from_a_form_to_another_bar()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	put(game, BAR2, 61)
+	game.stanceBar = 7
+	put(game, 73, 91, 92)
+	game.login()
+	local from, to = wow.STANCE_SLOT + A - 1, wow.GAMEPAD_SLOT + LAYERS.LT + X - 1
+	game.edit(function()
+		game.actions[from], game.actions[to] = nil, game.actions[from]
+		game.fire("ACTIONBAR_SLOT_CHANGED", to)
+		equal(pictures(game), "Action Bar 1: icon 11, Action Bar 2: icon 61 icon 91, Form or stance bar: icon 92")
+	end)
+	equal(bar(game, 73, 2), "- 92")
+	equal(bar(game, BAR2, 2), "61 91")
+	equal(bar(game, BAR1, 2), "11 -")
+end
+
+function tests.editor_swap_in_a_form_between_groups_of_one_bar_loses_nothing()
+	local game = wow.new()
+	GamepadAutoBarsDB = { sources = { rtLetters = "BAR2", rtDpad = "BAR2", ltLetters = "BAR2" } }
+	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+	game.stanceBar = 7
+	game.login()
+	local from, to = wow.STANCE_SLOT + A - 1, wow.GAMEPAD_SLOT + LAYERS.LT + A - 1
+	game.edit(function()
+		game.actions[from], game.actions[to] = game.actions[to], game.actions[from]
+		game.fire("ACTIONBAR_SLOT_CHANGED", to)
+		equal(pictures(game), "Action Bar 2: icon 1 icon 2 icon 3 icon 4 icon 5 icon 6 icon 7 icon 8 icon 9")
+	end)
+	equal(bar(game, BAR2, 10), "1 2 3 4 5 6 7 8 9 -")
+	assert(printed(game, "that change was undone"))
+end
+
+function tests.editor_reports_a_change_that_it_cannot_keep_because_the_bar_changed_too()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	game.login()
+	game.edit(function()
+		game.actions[BAR1 + 2] = { "spell", 13 }
+		game.actions[wow.GAMEPAD_SLOT + LAYERS.RT + A - 1] = nil
+	end)
+	equal(bar(game, BAR1, 3), "11 12 13")
+	assert(printed(game, "that change was undone"))
+end
+
+function tests.closing_the_editor_while_it_holds_an_action_removes_nothing()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	game.login()
+	game.edit(function()
+		game.actions[wow.GAMEPAD_SLOT + LAYERS.RT + A - 1] = nil
+		game.editor.displayedActionType = "SPELL"
+	end)
+	equal(bar(game, BAR1, 2), "11 12")
+	equal(group(game, "RT", LETTERS), "11 12 - -")
+	assert(printed(game, "undone"))
+	game.editor.displayedActionType = "NONE"
+	edit(game, { "RT", A })
+	equal(bar(game, BAR1, 2), "- 12")
+end
+
 function tests.editor_pictures_follow_each_change()
 	local game = wow.new()
 	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
@@ -645,6 +777,136 @@ function tests.moving_a_picture_moves_the_action_on_its_bar()
 		game.inCombat = false
 	end)
 	equal(bar(game, BAR1, 3), "13 11 12")
+end
+
+-- Clicks a picture. WoW then reports the changed bar.
+local function click(game, picture)
+	game["GamepadAutoBarsPicture" .. picture]:OnClick()
+	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
+	game.runTimers()
+end
+
+-- Drops the held action on a gamepad button, as a click or a drag with the mouse does.
+local function drop(game, slot)
+	game.cursor, game.actions[slot] = game.actions[slot], game.cursor
+	game.fire("ACTIONBAR_SLOT_CHANGED", slot)
+	game.fire("CURSOR_CHANGED")
+end
+
+function tests.a_picture_dropped_on_a_gamepad_button_goes_back()
+	-- Its own button, one of another bar, one without a bar and an empty one.
+	for _, target in ipairs({ { "RT", A }, { "LT", A }, { "none", LEFT }, { "RT", LEFT } }) do
+		local game = wow.new()
+		put(game, BAR1, 11, 12)
+		put(game, BAR2, 61, 62)
+		game.items, game.bags = { [5] = { 1, "Restores 70 to 90 health.", 1 } }, { 5 }
+		game.login()
+		game.edit(function()
+			game.mayEditBars = true
+			click(game, "1_1")
+			drop(game, wow.GAMEPAD_SLOT + LAYERS[target[1]] + target[2] - 1)
+			game.runTimers()
+			-- What was on the button is on the cursor. It is only a copy.
+			if game.cursor then
+				click(game, "8_1")
+			end
+			game.runTimers()
+			equal(game.cursor, nil)
+			equal(bar(game, BAR1, 2), "11 12")
+			equal(group(game, "RT", LETTERS), "11 12 - -")
+		end)
+		equal(bar(game, BAR1, 2), "11 12")
+		equal(bar(game, BAR2, 2), "61 62")
+		equal(bar(game, 169, 1), "-")
+		equal(group(game, "LT", LETTERS), "61 62 - -")
+	end
+end
+
+function tests.a_picture_dropped_on_a_gamepad_button_goes_back_when_the_editor_closes()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	put(game, BAR2, 61)
+	game.login()
+	game.edit(function()
+		game.mayEditBars = true
+		click(game, "1_1")
+		drop(game, wow.GAMEPAD_SLOT + LAYERS.LT + A - 1)
+		game.cursor = nil
+		-- Combat starts before the addon has reacted.
+		game.inCombat = true
+		game.runTimers()
+		game.inCombat = false
+	end)
+	equal(bar(game, BAR1, 2), "11 12")
+	equal(bar(game, BAR2, 2), "61 -")
+end
+
+function tests.a_picture_dropped_outside_the_bars_is_removed()
+	local game = wow.new()
+	put(game, BAR1, 11, 12, 13)
+	game.login()
+	game.edit(function()
+		game.mayEditBars = true
+		click(game, "1_1")
+		game.cursor = nil
+		game.fire("CURSOR_CHANGED")
+		game.runTimers()
+		equal(bar(game, BAR1, 3), "- 12 13")
+		equal(group(game, "RT", LETTERS), "12 13 - -")
+		-- After a swap, the action that was displaced can be removed too.
+		click(game, "1_2")
+		click(game, "1_3")
+		equal(game.cursor[2], 13)
+		game.cursor = nil
+		game.fire("CURSOR_CHANGED")
+		game.runTimers()
+	end)
+	equal(bar(game, BAR1, 3), "- - 12")
+	equal(group(game, "RT", LETTERS), "12 - - -")
+end
+
+function tests.a_displaced_picture_dropped_on_its_gamepad_button_goes_back()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	game.login()
+	game.edit(function()
+		game.mayEditBars = true
+		click(game, "1_1")
+		click(game, "1_2")
+		equal(game.cursor[2], 12)
+		local slot = wow.GAMEPAD_SLOT + LAYERS.RT + X - 1
+		if game.actions[slot] and game.actions[slot][2] == 12 then
+			game.cursor = nil -- WoW takes an equal action off the cursor
+		else
+			drop(game, slot)
+			game.cursor = nil
+		end
+		game.fire("CURSOR_CHANGED")
+		game.runTimers()
+	end)
+	equal(bar(game, BAR1, 2), "12 11")
+end
+
+function tests.a_held_picture_waits_for_combat_to_end()
+	local game = wow.new()
+	put(game, BAR1, 11, 12)
+	game.login()
+	game.edit(function()
+		game.mayEditBars = true
+		click(game, "1_1")
+		game.inCombat = true
+		click(game, "1_2")
+		game.runTimers()
+		equal(game.cursor[2], 11)
+		game.inCombat = false
+		game.fire("PLAYER_REGEN_ENABLED")
+		game.runTimers()
+		click(game, "1_2")
+		click(game, "1_1")
+		equal(game.cursor, nil)
+	end)
+	equal(bar(game, BAR1, 2), "12 11")
+	equal(group(game, "RT", LETTERS), "12 11 - -")
 end
 
 function tests.changes_without_the_editor_never_reach_the_normal_bars()

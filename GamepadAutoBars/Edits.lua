@@ -2,7 +2,8 @@
 -- are filled again afterwards, which closes any gap.
 local _, ns = ...
 
-local function HasChanged(cell)
+-- Whether a gamepad button holds something else than the last fill left there.
+function ns.HasChanged(cell)
 	return not ns.IsSame(ns.Read(cell.slot), cell.actual)
 end
 
@@ -22,7 +23,7 @@ local function GetNewOrder(bar, cells, classAbilities)
 	local order, kept, removed, added = {}, {}, {}, 0
 	for _, cell in ipairs(cells) do
 		if cell.bar == bar then
-			local action = HasChanged(cell) and ns.Read(cell.slot) or cell.action
+			local action = ns.HasChanged(cell) and ns.Read(cell.slot) or cell.action
 			local isClass = cell.source == "CLASS" and ns.Find(classAbilities, action)
 			if action.kind and not isClass then
 				table.insert(order, action.slot and action or { from = cell.slot, action = action })
@@ -131,34 +132,47 @@ local function Apply(plan)
 	end
 end
 
--- Compares the gamepad bars with the last fill. Returns what to change on each normal bar, or nothing and a message if
--- the edit cannot be kept.
-local function GetPlans(fill)
-	local plans, lost = {}, {}
-	for _, bar in pairs(fill.bars) do
-		local hasChanged = false
+-- Returns the bars of all fills that the editor changed, each with its fill.
+local function GetChangedBars(fills)
+	local changed = {}
+	for _, fill in ipairs(fills) do
+		local seen = {}
 		for _, cell in ipairs(fill.cells) do
-			hasChanged = hasChanged or cell.bar == bar and HasChanged(cell)
-		end
-		if hasChanged then
-			if not IsBarUntouched(bar) then
-				return {}
-			end
-			local order, removed, added = GetNewOrder(bar, fill.cells, fill.classAbilities)
-			local targets, dropped = GetTargets(bar, removed, added)
-			if not targets then
-				return {}, bar.name .. " is full, so take an action off it first."
-			end
-			table.insert(plans, { bar = bar, order = order, targets = targets, dropped = dropped })
-			for _, action in ipairs(removed) do
-				table.insert(lost, action)
+			if cell.bar and not seen[cell.bar] and ns.HasChanged(cell) then
+				seen[cell.bar] = true
+				table.insert(changed, { fill = fill, bar = cell.bar })
 			end
 		end
 	end
+	return changed
+end
+
+-- Compares the gamepad bars with the last fills. Returns what to change on each normal bar, or nothing and a message if
+-- the edit cannot be kept. A form or stance has a fill of its own, and an action can move from one fill to the other.
+local function GetPlans(fills)
+	local plans, lost, seen = {}, {}, {}
+	for _, change in ipairs(GetChangedBars(fills)) do
+		local fill, bar = change.fill, change.bar
+		if seen[bar.first] or not IsBarUntouched(bar) then
+			return {}, bar.name .. " changed in more than one way at once."
+		end
+		seen[bar.first] = true
+		local order, removed, added = GetNewOrder(bar, fill.cells, fill.classAbilities)
+		local targets, dropped = GetTargets(bar, removed, added)
+		if not targets then
+			return {}, bar.name .. " is full, so take an action off it first."
+		end
+		table.insert(plans, { fill = fill, bar = bar, order = order, targets = targets, dropped = dropped })
+		for _, action in ipairs(removed) do
+			table.insert(lost, action)
+		end
+	end
 	-- Only bars keep an order, so an action dropped on another source would vanish.
-	for _, cell in ipairs(fill.cells) do
-		if not cell.bar and HasChanged(cell) and ns.Find(lost, ns.Read(cell.slot)) then
-			return {}, "An action can only move between buttons that show an action bar."
+	for _, fill in ipairs(fills) do
+		for _, cell in ipairs(fill.cells) do
+			if not cell.bar and ns.HasChanged(cell) and ns.Find(lost, ns.Read(cell.slot)) then
+				return {}, "An action can only move between buttons that show an action bar."
+			end
 		end
 	end
 	return plans
@@ -166,32 +180,35 @@ end
 
 -- Reorders the normal bars to match the gamepad bars. Returns a message if the edit cannot be kept. The next fill then
 -- undoes it.
-function ns.ApplyEdits(fill)
-	local plans, problem = GetPlans(fill)
+function ns.ApplyEdits(fills)
+	local plans, problem = GetPlans(fills)
 	for _, plan in ipairs(plans) do
 		Apply(plan)
 	end
 	return problem
 end
 
--- Returns, for each bar of the fill, what its slots will hold once the edit is applied: the slot that has the action
+-- Returns, for each bar of the fills, what its slots will hold once the edit is applied: the slot that has the action
 -- now, and whether a gamepad button will show it.
-function ns.PreviewEdits(fill)
+function ns.PreviewEdits(fills)
 	local previews = {}
-	for _, bar in pairs(fill.bars) do
-		local preview = {}
-		for slot in pairs(bar.before) do
-			preview[slot] = { from = slot }
+	for _, fill in ipairs(fills) do
+		for _, bar in pairs(fill.bars) do
+			local preview = {}
+			for slot in pairs(bar.before) do
+				preview[slot] = { from = slot }
+			end
+			for _, action in ipairs(bar.actions) do
+				preview[action.slot].isShown = action.shown
+			end
+			previews[bar] = preview
 		end
-		for _, action in ipairs(bar.actions) do
-			preview[action.slot].isShown = action.shown
-		end
-		previews[bar] = preview
 	end
-	for _, plan in ipairs((GetPlans(fill))) do
+	for _, plan in ipairs((GetPlans(fills))) do
 		local preview, room = previews[plan.bar], 0
-		for _, cell in ipairs(fill.cells) do
-			if cell.bar == plan.bar and not (cell.source == "CLASS" and ns.Find(fill.classAbilities, cell.action)) then
+		for _, cell in ipairs(plan.fill.cells) do
+			if cell.bar == plan.bar
+				and not (cell.source == "CLASS" and ns.Find(plan.fill.classAbilities, cell.action)) then
 				room = room + 1
 			end
 		end

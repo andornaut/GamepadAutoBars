@@ -52,10 +52,10 @@ end
 -- Brings an existing macro up to date, unless it differs from what the addon last gave it: then the user edited it.
 local function Refresh(command)
 	local made, wanted = GamepadAutoBarsDB.macros, GetWanted(command)
-	local last = made[command.name]
+	local last = made[command.name] or { text = command.text } -- Another computer has no record of it
 	local _, icon, text = GetMacroInfo(command.name)
 	text = strtrim(text) -- WoW ends the text with a line break.
-	local isUnedited = last and text == last.text and (icon == last.icon or IsPictureLost(icon))
+	local isUnedited = text == last.text and (icon == last.icon or IsPictureLost(icon))
 	if isUnedited and (icon ~= wanted.icon or text ~= wanted.text) then
 		EditMacro(GetMacroIndexByName(command.name), nil, wanted.icon, wanted.text)
 		made[command.name] = wanted
@@ -79,6 +79,12 @@ local function Create(command)
 	return true
 end
 
+-- Whether WoW has had time to load the macros. If not, an update follows once it has.
+function ns.AreMacrosLoaded()
+	isWaiting = isWaiting or not areMacrosLoaded
+	return areMacrosLoaded
+end
+
 -- Returns the actions for the top, right, bottom and left button, or nil while WoW may still be loading the macros: one
 -- that is not there yet would be created twice.
 local function GetActions(commands, chosen)
@@ -86,8 +92,7 @@ local function GetActions(commands, chosen)
 	for place = 1, ns.COMMAND_PLACES do
 		local command = commands[chosen[place]]
 		local exists = command and GetMacroIndexByName(command.name) > 0
-		if command and not exists and not areMacrosLoaded then
-			isWaiting = true
+		if command and not exists and not ns.AreMacrosLoaded() then
 			return nil
 		end
 		if exists then

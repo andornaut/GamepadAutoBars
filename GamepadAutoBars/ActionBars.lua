@@ -38,13 +38,14 @@ ns.SOURCES = {
 	{ "NONE", "None" },
 	{ "MANUAL", "Leave as it is" },
 }
-ns.CHECKBOX_DEFAULTS = { fill = true, skipTrade = true, skipItems = true, steam = false }
+ns.CHECKBOX_DEFAULTS = { autoBars = true, skipTrade = true, skipItems = true, steam = false }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")
 local scheduled, waiting
 local lastFills, hasEdits -- What each fill wrote, and whether WoW's gamepad bar editor was open since
 local isMoving -- Whether an action is being moved between the pictures of the action bars
+local held -- The action that was last taken from a picture, and the slot that it left
 local reported, requested = {}, {}
 
 -- Every chat message goes through this, so that all name the addon.
@@ -132,10 +133,12 @@ local function Write(slot, action)
 	return copied
 end
 
-local function WriteWithBackup(slot, action)
+-- Notes the group too, because a group that is left as it is keeps what it holds.
+local function WriteWithBackup(slot, action, group)
 	local backup = GamepadAutoBarsCharDB.backup
 	if not backup[slot] then
 		backup[slot] = Read(slot)
+		backup[slot].group = group.id
 	end
 	return Write(slot, action)
 end
@@ -229,7 +232,7 @@ local function FillGroup(group, take, fill, getSlot)
 		end
 		local slot = getSlot(position)
 		local key = action.kind and action.kind .. tostring(action.macro or action.id)
-		if not WriteWithBackup(slot, action) and not reported[key] then
+		if not WriteWithBackup(slot, action, group) and not reported[key] then
 			reported[key] = true
 			ns.Say(("WoW does not allow one of the actions for %s on the gamepad. Its button stays empty."):format(group.name))
 		end
@@ -274,11 +277,16 @@ local function FillGroups(firstOfBar1, isIncluded, getSlot)
 	end
 end
 
--- Puts back what the gamepad bars held before the first fill.
+-- Puts back what the gamepad bars held before the first fill, except in groups that are left as they are.
 local function Restore()
 	local db = GamepadAutoBarsCharDB
-	if not next(db.backup) then
+	if not next(db.backup) or not ns.AreMacrosLoaded() then
 		return
+	end
+	for slot, action in pairs(db.backup) do
+		if GamepadAutoBarsDB.sources[action.group] == "MANUAL" then
+			db.backup[slot] = nil
+		end
 	end
 	for slot, action in pairs(db.backup) do
 		local isCopied = Write(slot, action)
@@ -299,27 +307,53 @@ local function Restore()
 	end
 end
 
+-- Returns the gamepad button that the held action was dropped on, or nil.
+local function FindDropped()
+	if not held or GetActionInfo(held.slot) then
+		return nil
+	end
+	for _, fill in ipairs(lastFills or {}) do
+		for _, cell in ipairs(fill.cells) do
+			if ns.HasChanged(cell) and IsSame(Read(cell.slot), held.action) then
+				return cell.slot
+			end
+		end
+	end
+end
+
+-- Puts back an action that was dropped on a gamepad button, which the next fill would overwrite.
+local function ReturnHeld()
+	local dropped = FindDropped()
+	if dropped then
+		PickupAction(dropped)
+		PlaceAction(held.slot)
+		ClearCursor()
+		hasEdits = false
+		ns.Say("that change was undone. Drop a picture on another picture.")
+	end
+	held = nil
+end
+
 local function Update()
 	scheduled = nil
 	waiting = IsBlocked()
 	if not waiting then
 		isMoving = false
+		ReturnHeld()
 	end
 	-- Empty bars everywhere mean that WoW has not loaded them yet.
 	if waiting or not HasActions() then
 		return
 	end
-	if not GamepadAutoBarsDB.fill then
+	if not GamepadAutoBarsDB.autoBars then
 		lastFills, hasEdits = nil, false
 		Restore()
 		return
 	end
 	if hasEdits then
-		for _, fill in ipairs(lastFills or {}) do
-			local problem = ns.ApplyEdits(fill)
-			if problem then
-				ns.Say("that change was undone. " .. problem)
-			end
+		local problem = ns.ApplyEdits(lastFills or {})
+		if problem then
+			ns.Say("that change was undone. " .. problem)
 		end
 	end
 	lastFills, hasEdits = {}, false
@@ -340,18 +374,25 @@ local function Update()
 	ns.UpdatePictures()
 end
 
--- Takes the action that a slot of a normal bar will hold onto the cursor, or places the cursor's action there. The
--- changes made in the editor so far are applied first, so that they and the move cannot undo each other. Until then the
--- action is still in the slot named by from.
-function ns.MoveAction(slot, from)
-	if GetCursorInfo() then
-		if not InCombatLockdown() then
-			PlaceAction(slot)
-			isMoving = true
-			Update()
+-- Takes an action off a normal bar onto the cursor. The gamepad buttons that show it are cleared first: if one holds it
+-- later, it was dropped there.
+local function PickUp(slot, action)
+	for _, fill in ipairs(lastFills or {}) do
+		for _, cell in ipairs(fill.cells) do
+			if cell.action.slot == slot then
+				Write(cell.slot, {})
+				cell.actual = {}
+			end
 		end
-		return
 	end
+	held = { slot = slot, action = action }
+	PickupAction(slot)
+	isMoving = true
+end
+
+-- Takes the action that a slot of a normal bar will hold. The changes made in the editor so far are applied first, so
+-- that they and the move cannot undo each other. Until then the action is still in the slot named by from.
+local function Take(slot, from)
 	local action = from and Read(from) or {}
 	isMoving = true
 	if IsBlocked() then
@@ -362,8 +403,35 @@ function ns.MoveAction(slot, from)
 	Update()
 	-- The slot holds another action now if a change was undone.
 	if action.kind and IsSame(Read(slot), action) then
-		PickupAction(slot)
-		isMoving = true
+		PickUp(slot, action)
+	end
+end
+
+-- Places the cursor's action on a normal bar. An action that was there is taken in its place. It waits in the slot that
+-- the first one left while the gamepad bars are filled.
+local function Place(slot)
+	isMoving = true
+	if FindDropped() then
+		ClearCursor() -- Only a copy from the gamepad button
+		Update()
+		return
+	end
+	PlaceAction(slot)
+	if GetCursorInfo() and held and not GetActionInfo(held.slot) then
+		local free = held.slot
+		PlaceAction(free)
+		Take(free, free)
+	else
+		Update()
+	end
+end
+
+-- Takes the action of a picture onto the cursor, or places the cursor's action there.
+function ns.MoveAction(slot, from)
+	if not GetCursorInfo() then
+		Take(slot, from)
+	elseif not InCombatLockdown() then
+		Place(slot)
 	end
 end
 
@@ -371,8 +439,8 @@ end
 -- changes made in the editor are applied. Returns nothing while the gamepad bars are not filled.
 function ns.GetBars()
 	local filled, bars = {}, {}
+	local previews = ns.PreviewEdits(lastFills or {})
 	for _, fill in ipairs(lastFills or {}) do
-		local previews = ns.PreviewEdits(fill)
 		for _, bar in pairs(fill.bars) do
 			filled[bar.first] = filled[bar.first] or { name = bar.name, first = bar.first, preview = previews[bar] }
 		end
@@ -432,8 +500,13 @@ frame:SetScript("OnEvent", function(_, event, slot)
 			"SPELLS_CHANGED", "UPDATE_SHAPESHIFT_FORMS", "UPDATE_MULTI_CAST_ACTIONBAR" }) do
 			frame:RegisterEvent(name)
 		end
-		GamepadActionBarEditFrame:HookScript("OnHide", function()
-			hasEdits = true
+		GamepadActionBarEditFrame:HookScript("OnHide", function(editor)
+			-- WoW keeps this type when the editor closes while it holds an action, which has then left its button.
+			local isHolding = (editor.displayedActionType or "NONE") ~= "NONE"
+			if isHolding and db.autoBars then
+				ns.Say("your changes were undone, because you were still moving an action.")
+			end
+			hasEdits = not isHolding
 			ns.ScheduleUpdate()
 		end)
 	elseif event == "PLAYER_REGEN_ENABLED" or event == "CURSOR_CHANGED" then

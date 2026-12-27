@@ -36,7 +36,7 @@ function tests.the_checkbox_turns_everything_on_and_off()
 	assert(next(game.bindings) == nil)
 end
 
-function tests.options_that_need_filled_bars_are_greyed_out_without_them()
+function tests.options_for_automatic_bars_are_greyed_out_without_them()
 	local game = wow.new()
 	game.login()
 	local names = { "Skip items on bars", "LT + D-pad", "Consumables: 1st choice", "Commands: Top", "Pet commands: Top" }
@@ -46,7 +46,7 @@ function tests.options_that_need_filled_bars_are_greyed_out_without_them()
 		end
 	end
 	AssertEnabled(true)
-	game.tick("Fill the gamepad bars", false)
+	game.tick("Enable automatic gamepad bars", false)
 	AssertEnabled(false)
 	assert(game.option("Reset to defaults").enabled ~= false)
 	game.page:OnDefault()
@@ -98,6 +98,19 @@ function tests.a_button_switches_gamepad_mode_except_in_combat()
 	assert(Click(false) == "1", "a press during combat switches after it")
 end
 
+function tests.combat_during_the_notice_is_reported_once()
+	local game = new()
+	game.login()
+	local function Click(isDown) game.GamepadAutoBarsModeButton.OnClick(nil, nil, isDown) end
+	Click(true)
+	game.inCombat = true
+	Click(false)
+	Click(false)
+	assert(#game.printed == 1, #game.printed .. " messages")
+	assert(game.printed[1]:find("cannot change in combat", 1, true))
+	assert(game.cvars.InputDeviceInterfaceStyle == "1")
+end
+
 function tests.a_left_click_only_selects_in_gamepad_mode()
 	for style, action in pairs({ ["1"] = "TARGETMOUSEOVER", ["0"] = false }) do
 		local game = new()
@@ -140,10 +153,65 @@ local function AssertDefaults(game, texts)
 	game.runTimers()
 	assert(GamepadAutoBarsDB.sources.ltLetters == "BAR2")
 	assert(GamepadAutoBarsDB.consumableOrder[1] == "POTIONS")
-	assert(GamepadAutoBarsDB.fill == true)
+	assert(GamepadAutoBarsDB.autoBars == true)
 	assert(GamepadAutoBarsDB.r4 == "TOGGLEWORLDMAP")
 	for title, text in pairs(GetTexts(game)) do
 		assert(texts[title] == text, title .. " shows " .. text)
+	end
+end
+
+-- Every saved option as text by its path, without the two that enable a part of the addon and the record of macros.
+local function GetSaved(value, path, saved)
+	if type(value) ~= "table" then
+		saved[path] = tostring(value)
+		return saved
+	end
+	for key, child in pairs(value) do
+		if path ~= "" or key ~= "autoBars" and key ~= "steam" and key ~= "macros" then
+			GetSaved(child, path .. "/" .. key, saved)
+		end
+	end
+	return saved
+end
+
+local function AssertEqual(actual, expected, when)
+	for key, value in pairs(expected) do
+		assert(actual[key] == value, ("%s: %s is %s instead of %s"):format(when, key, tostring(actual[key]), value))
+	end
+	for key in pairs(actual) do
+		assert(expected[key], when .. ": " .. key .. " is new")
+	end
+end
+
+function tests.turning_a_part_off_and_on_keeps_every_choice()
+	local game = wow.new()
+	game.actions[1] = { "spell", 11 }
+	game.login()
+	local skips = { "Skip trade skills on bars", "Skip items on bars" }
+	for _, name in ipairs(skips) do
+		game.tick(name, false)
+	end
+	game.tick("Enable Steam layout", true)
+	for _, dropdown in ipairs(game.dropdowns()) do
+		local before = dropdown.text
+		dropdown.Choose(dropdown.choices[dropdown.choices[1][2] == before and 2 or 1][1])
+		assert(dropdown.text ~= before, dropdown.title)
+		dropdown.onChange()
+	end
+	game.runTimers()
+	local saved, texts = GetSaved(GamepadAutoBarsDB, "", {}), GetTexts(game)
+	local parts = { "Enable automatic gamepad bars", "Enable Steam layout" }
+	for _, isOn in ipairs({ false, true }) do
+		for _, part in ipairs(parts) do
+			game.tick(part, isOn)
+			local when = part .. (isOn and " on" or " off")
+			AssertEqual(GetSaved(GamepadAutoBarsDB, "", {}), saved, when)
+			AssertEqual(GetTexts(game), texts, when)
+			for _, name in ipairs(skips) do
+				assert(game.option(name):GetChecked() == false, when .. ": " .. name)
+			end
+		end
+		assert(game.option(parts[1]):GetChecked() == isOn and game.option(parts[2]):GetChecked() == isOn)
 	end
 end
 
@@ -152,7 +220,7 @@ function tests.a_second_press_resets_the_options()
 	game.login()
 	local texts, button = GetTexts(game), game.option("Reset to defaults")
 	ChangeOneOfEach(game)
-	game.tick("Fill the gamepad bars", false)
+	game.tick("Enable automatic gamepad bars", false)
 	button:OnClick()
 	button:OnLeave()
 	button:OnClick()

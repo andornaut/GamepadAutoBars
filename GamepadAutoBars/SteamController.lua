@@ -67,10 +67,10 @@ local modeButton = CreateFrame("Button", "GamepadAutoBarsModeButton")
 modeButton:RegisterForClicks("AnyDown", "AnyUp")
 modeButton:SetScript("OnClick", function(_, _, isDown)
 	if InCombatLockdown() then
-		notice:Hide()
-		if isDown then
+		if isDown or notice:IsShown() then
 			ns.Say("gamepad mode cannot change in combat. Try again when it ends.")
 		end
+		notice:Hide()
 		return
 	end
 	local isGamepad, modes = ns.IsGamepadMode(), Enum.InputDeviceInterfaceType

@@ -64,7 +64,13 @@ local function AddControls(game, frames, timers, editor)
 		while timers[1] do
 			count = count + 1
 			assert(count < 50, "timers never settle")
-			table.remove(timers, 1)()
+			local first = 1
+			for index, timer in ipairs(timers) do
+				first = timer.time < timers[first].time and index or first
+			end
+			local timer = table.remove(timers, first)
+			game.time = timer.time
+			timer.callback()
 		end
 	end
 
@@ -195,7 +201,9 @@ local function GetInterface(game, frames, timers, editor)
 			GetCVar = function(name) return game.cvars[name] end,
 			SetCVar = function(name, value) game.cvars[name] = value end,
 		},
-		C_Timer = { After = function(_, callback) table.insert(timers, callback) end },
+		C_Timer = { After = function(seconds, callback)
+			table.insert(timers, { time = game.time + seconds, callback = callback })
+		end },
 	}
 end
 
@@ -413,7 +421,7 @@ function wow.new()
 		actions = {}, bags = {}, items = {}, unloadedItems = {},
 		spells = {}, unusable = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", InputDeviceInterfaceStyle = "1" },
-		level = 14, writes = 0, printed = {}, bindings = {},
+		level = 14, time = 0, writes = 0, printed = {}, bindings = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}

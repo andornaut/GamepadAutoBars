@@ -60,7 +60,7 @@ Groups with the same source share it: the first group takes four actions, and th
 
 ### Gamepad bar editor
 
-While WoW's gamepad bar editor is open, the top of the screen shows action bars 1 to 8, even those that WoW does not show, and the bar of your form or stance. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. They appear only while "Fill the gamepad bars" is on.
+While WoW's gamepad bar editor is open, the top of the screen shows action bars 1 to 8, even those that WoW does not show, and the bar of your form or stance. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. They appear only while "Enable automatic gamepad bars" is on.
 
 You can also change your action bars there, and the gamepad bars follow at once:
 
@@ -73,7 +73,7 @@ When you close the editor, your action bars take the order of the gamepad bars:
 - An action moved to another group moves to that group's action bar
 - An action removed from a gamepad bar is removed from its action bar
 
-Only groups that show an action bar keep changes. Moving an action from a bar to consumables, class abilities, trade skills or commands is undone.
+Only groups that show an action bar keep changes. Moving an action from a bar to consumables, class abilities, trade skills or commands is undone, and so is dropping a picture on one of the gamepad buttons that the addon fills. If the editor closes while you are still moving an action with the gamepad, the changes made with the gamepad are undone. A chat message says when a change was undone.
 
 ## Configuration
 
@@ -117,7 +117,7 @@ Commands and pet commands are general macros named as on their buttons, such as 
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
-Untick "Fill the gamepad bars" to put back what they held before the addon changed them.
+Turn off "Enable automatic gamepad bars" to put back what they held before the addon changed them. Your other choices are kept. Groups set to "Leave as it is" keep what they hold now.
 
 The bars cannot change in combat. Changes apply when it ends.
 
