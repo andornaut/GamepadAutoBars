@@ -36,6 +36,23 @@ function tests.the_checkbox_turns_everything_on_and_off()
 	assert(next(game.bindings) == nil)
 end
 
+function tests.options_that_need_filled_bars_are_greyed_out_without_them()
+	local game = wow.new()
+	game.login()
+	local names = { "Skip items on bars", "LT + D-pad", "Consumables: 1st choice", "Commands: Top", "Pet commands: Top" }
+	local function AssertEnabled(isEnabled)
+		for _, name in ipairs(names) do
+			assert(game.option(name).enabled == isEnabled, name)
+		end
+	end
+	AssertEnabled(true)
+	game.tick("Fill the gamepad bars", false)
+	AssertEnabled(false)
+	assert(game.option("Reset to defaults").enabled ~= false)
+	game.page:OnDefault()
+	AssertEnabled(true)
+end
+
 function tests.waits_for_combat_to_end()
 	local game = new()
 	game.inCombat = true

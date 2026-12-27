@@ -60,7 +60,7 @@ Groups with the same source share it: the first group takes four actions, and th
 
 ### Gamepad bar editor
 
-While WoW's gamepad bar editor is open, the top of the screen shows action bars 1 to 8, even those that WoW does not show, and the bar of your form or stance. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed.
+While WoW's gamepad bar editor is open, the top of the screen shows action bars 1 to 8, even those that WoW does not show, and the bar of your form or stance. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. They appear only while "Fill the gamepad bars" is on.
 
 You can also change your action bars there, and the gamepad bars follow at once:
 

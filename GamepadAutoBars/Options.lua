@@ -4,31 +4,35 @@ local category
 
 local function AddOptions()
 	local db = GamepadAutoBarsDB
-	local function AddCheckbox(key, name, onChange, tooltip)
-		ns.AddCheckbox(name, db, key, ns.CHECKBOX_DEFAULTS[key], onChange, tooltip)
+	local function AddCheckbox(key, name, onChange, tooltip, isUsable)
+		ns.AddCheckbox(name, db, key, ns.CHECKBOX_DEFAULTS[key], onChange, tooltip, isUsable)
 	end
+	local function IsFilling() return db.fill end
 
 	ns.AddHeading("Gamepad bars")
 	ns.AddText("Choose what each group of buttons shows. The addon fills them in order and keeps them up to date.")
-	AddCheckbox("fill", "Fill the gamepad bars", ns.ScheduleUpdate,
-		"Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in WoW's "
-		.. "gamepad bar editor, it moves on the action bar too. Untick to put back what the gamepad bars held before.")
+	AddCheckbox("fill", "Fill the gamepad bars", function()
+		ns.ScheduleUpdate()
+		ns.UpdateRows()
+	end, "Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in "
+		.. "WoW's gamepad bar editor, it moves on the action bar too. Untick to put back what the gamepad bars held before.")
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
-		"Leaves out Cooking, Fishing and the like.")
+		"Leaves out Cooking, Fishing and the like.", IsFilling)
 	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
-		"Leaves out potions, food and other items.")
+		"Leaves out potions, food and other items.", IsFilling)
 	for _, group in ipairs(ns.GROUPS) do
 		ns.AddDropdown(group.name, ns.SOURCES, db.sources, group.id, group.default, ns.ScheduleUpdate,
 			"Rows with the same choice share it: the upper row takes the first four actions, the lower row the next four. "
-			.. "Class means totems, forms, stances or auras. Commands means targeting, following "
-			.. "and attacking.")
+			.. "Class means totems, forms, stances or auras. Commands means targeting, following and attacking, and is "
+			.. "the same in every row. Leave as it is means that you fill the buttons yourself in WoW's gamepad bar "
+			.. "editor.", IsFilling)
 	end
 
 	ns.AddHeading("Consumables")
 	ns.AddText("For buttons set to Consumables: the best items in your bags. The 1st choice gets a button first.")
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice", "5th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
-			ns.ScheduleUpdate, "The 1st choice gets a button first. What you do not choose here is not used.")
+			ns.ScheduleUpdate, "What you do not choose here is not used.", IsFilling)
 	end
 
 	local function AddPlaces(heading, text, choices, chosen, defaults)
@@ -36,7 +40,7 @@ local function AddOptions()
 		ns.AddText(text)
 		for place, name in ipairs({ "Top", "Right", "Bottom", "Left" }) do
 			ns.AddDropdown(name, choices, chosen, place, defaults[place], ns.ScheduleUpdate,
-				"The command on this side of the D-pad, or of the letters if you chose them for commands.")
+				"The command on this side of the D-pad, or of the letters if you chose them for commands.", IsFilling)
 		end
 	end
 	AddPlaces("Commands",
@@ -65,7 +69,7 @@ local function AddOptions()
 	end
 	ns.UpdateRows()
 
-	ns.AddButtons("Opens WoW's editor for the gamepad bars. Only in gamepad mode, and not in combat.",
+	ns.AddButtons("Opens WoW's gamepad bar editor. Only in gamepad mode, and not in combat.",
 		"Puts back every option on this page, for all your characters.")
 
 	category = Settings.RegisterCanvasLayoutCategory(ns.page, "Gamepad Auto Bars")

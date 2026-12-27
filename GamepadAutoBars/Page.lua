@@ -164,7 +164,8 @@ function ns.AddText(text)
 	height = height + paragraph:GetStringHeight() + 10
 end
 
-function ns.AddCheckbox(name, db, key, default, onChange, tooltip)
+-- The row is greyed out while isUsable, if given, returns false. The same goes for ns.AddDropdown.
+function ns.AddCheckbox(name, db, key, default, onChange, tooltip, isUsable)
 	local checkbox = CreateFrame("CheckButton", nil, content, "SettingsCheckboxTemplate")
 	checkbox.onChange = onChange
 	function checkbox.Reset()
@@ -176,7 +177,7 @@ function ns.AddCheckbox(name, db, key, default, onChange, tooltip)
 		onChange()
 	end)
 	checkbox:SetChecked(db[key])
-	AddRow(checkbox, name, tooltip)
+	AddRow(checkbox, name, tooltip, isUsable)
 end
 
 -- By label, with None and Leave as it is last.
@@ -193,7 +194,7 @@ local function Sort(choices)
 	return sorted
 end
 
--- Each choice is a saved value and its label. The row is greyed out while isUsable, if given, returns false.
+-- Each choice is a saved value and its label.
 function ns.AddDropdown(name, choices, db, key, default, onChange, tooltip, isUsable)
 	local dropdown = CreateFrame("Button", nil, content)
 	dropdown.choices, dropdown.onChange = Sort(choices), onChange
