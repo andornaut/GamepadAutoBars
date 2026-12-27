@@ -146,7 +146,7 @@ function tests.the_holds_offer_only_what_the_back_buttons_do_not()
 		dropdown:OnClick()
 		return choices
 	end
-	local names = { "Edit the gamepad bars", "Open the options", "Switch gamepad mode" }
+	local names = { "Edit the gamepad bars", "Open Gamepad Auto Bars options", "Switch gamepad mode" }
 	local held, pressed = GetChoices("Hold View"), GetChoices("R5 (lower right back button)")
 	for _, name in ipairs(names) do
 		assert(held[name] and not pressed[name], name)
@@ -158,7 +158,7 @@ end
 function tests.a_hold_opens_the_options()
 	local game = new()
 	game.login()
-	game.choose("Hold Menu", "Open the options")
+	game.choose("Hold Menu", "Open Gamepad Auto Bars options")
 	assert(game.bindings["CTRL-SHIFT-F10"] == "CLICK GamepadAutoBarsOptionsButton")
 	game.GamepadAutoBarsOptionsButton.OnClick()
 	assert(game.opened == 7)

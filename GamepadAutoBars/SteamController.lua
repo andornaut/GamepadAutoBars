@@ -28,7 +28,7 @@ for _, choices in ipairs({ ns.COMMANDS, ns.PET_COMMANDS }) do
 end
 ns.HOLD_ACTIONS = {
 	{ "EDITBARS", "Edit the gamepad bars" },
-	{ "OPTIONS", "Open the options" },
+	{ "OPTIONS", "Open Gamepad Auto Bars options" },
 	{ "MODE", "Switch gamepad mode" },
 }
 -- The addon cannot see these buttons itself. The WoW Forever layout in Steam sends these keys for them.

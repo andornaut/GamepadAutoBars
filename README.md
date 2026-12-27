@@ -196,7 +196,7 @@ SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
 | Hold <kbd>Menu</kbd>                       | Edit the gamepad bars                                |
 | All others, and a short press of those two | WoW's own                                            |
 
-The options change what the back buttons and the two holds do. The holds can switch gamepad mode, edit the gamepad bars or open the options. Besides WoW's windows, the back buttons offer every command and pet command from the tables above, so a trigger's buttons can hold a normal action bar instead. These work even with automatic gamepad bars off. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf. Without any of these it does nothing.
+The options change what the back buttons and the two holds do. The holds can switch gamepad mode, edit the gamepad bars or open the Gamepad Auto Bars options. Besides WoW's windows, the back buttons offer every command and pet command from the tables above, so a trigger's buttons can hold a normal action bar instead. These work even with automatic gamepad bars off. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf. Without any of these it does nothing.
 
 Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. A notice names the new mode first, and you can then let go. Use mouse and keyboard mode to rearrange your action bars where you normally see them: the gamepad bars follow.
 
