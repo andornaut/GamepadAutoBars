@@ -224,6 +224,6 @@ git tag -a v0.0.1 -m "Release v0.0.1"
 git push origin v0.0.1
 ```
 
-Each upload needs a repository variable and a secret, and is skipped without the variable: `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`, `WAGO_PROJECT_ID` and `WAGO_TOKEN`. The addon's page on both sites has the text of [docs/addon-page.md](./docs/addon-page.md) without its title: paste it there after changing it. Say in the release notes when the Steam layout changed, because players copy it themselves.
+Each upload needs a repository variable and a secret, and is skipped without the variable: `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`, `WAGO_PROJECT_ID` and `WAGO_TOKEN`. [docs/publishing.md](./docs/publishing.md) lists what to enter on both sites, also for an upload by hand. Their pages have the text of [docs/addon-page.md](./docs/addon-page.md): paste it there after changing it.
 
 This addon is not affiliated with Blizzard Entertainment or Valve.
