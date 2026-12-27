@@ -16,7 +16,7 @@ local function AddOptions()
 		ns.ScheduleUpdate()
 		ns.UpdateRows()
 	end, "Fills your gamepad bars automatically using the options below. If you move an action in WoW's gamepad bar "
-		.. "editor, it moves on your action bar too. Turn it off to revert.")
+		.. "editor, it moves on your action bar too.")
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
 		"Ignores trade skills on your action bars, such as Cooking and Fishing.", AreAutoBarsOn)
 	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
