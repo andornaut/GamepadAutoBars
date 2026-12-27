@@ -19,7 +19,7 @@ What to enter on [CurseForge](https://authors.curseforge.com) and [Wago Addons](
 Summary:
 
 ```text
-Fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables. Works with any controller, with optional support for the 2026 Steam Controller.
+Gamepad Auto Bars fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables. Additionally, supports mapping actions to the back buttons of the Steam Controller (2026).
 ```
 
 ## File

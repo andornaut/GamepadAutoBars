@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Gamepad Auto Bars
-## Notes: Fills your gamepad bars from your action bars, class abilities, trade skills and consumables. Works with any controller, with optional support for the 2026 Steam Controller. /gab opens the options.
+## Notes: Gamepad Auto Bars fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables. Additionally, supports mapping actions to the back buttons of the Steam Controller (2026).
 ## Author: andornaut
 ## Version: 0.0.1
 ## X-License: MIT

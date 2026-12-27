@@ -1,6 +1,6 @@
 # Gamepad Auto Bars
 
-Gamepad Auto Bars fills World of Warcraft Forever's own gamepad bars for you. It works with any controller, with optional support for the pads and back buttons of the 2026 Steam Controller.
+Gamepad Auto Bars fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables. Additionally, supports mapping actions to the back buttons of the Steam Controller (2026).
 
 ## With any controller
 
