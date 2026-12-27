@@ -24,7 +24,7 @@ With the 2026 Steam Controller and the included [Steam layout](#steam-controller
 
 ## Getting started
 
-You need World of Warcraft Forever and a controller that works in it.
+You need World of Warcraft: Forever and a controller that works in it.
 
 Copy the [`GamepadAutoBars`](./GamepadAutoBars) folder into WoW's `AddOns` folder:
 
