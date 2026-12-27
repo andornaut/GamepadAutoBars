@@ -58,7 +58,7 @@ Actions go to <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, or to D-pa
 
 Groups with the same source share it: the first group takes four actions, and the next continues where it stopped. Commands and pet commands instead keep their places: each group shows the same four.
 
-"Fill empty slots with" in the options names a second source for the buttons that a group leaves empty:
+"Fill with" in the options names the source of a group, and "If empty" a second source for the buttons that the first leaves empty:
 
 - It is None by default, except for <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>
 - It takes only what no group shows from its first source, so choosing the same source twice adds nothing

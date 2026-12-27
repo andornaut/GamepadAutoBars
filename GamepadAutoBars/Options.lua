@@ -14,36 +14,36 @@ local function AddOptions()
 	AddCheckbox("autoBars", "Enable automatic gamepad bars", function()
 		ns.ScheduleUpdate()
 		ns.UpdateRows()
-	end, "Fills the buttons below with what you choose for them, in order and without gaps. If you move an action in "
+	end, "Fills the buttons below with what you choose for them, in order and with no gaps. If you move an action in "
 		.. "WoW's gamepad bar editor, it moves on the action bar too. Turn it off to put back what the "
-		.. "gamepad bars held before. Your choices below are kept.")
+		.. "bars held before. Your choices below are kept.")
 	AddCheckbox("skipTrade", "Skip trade skills on bars", ns.ScheduleUpdate,
-		"Leaves out Cooking, Fishing and the like.", AreAutoBarsOn)
+		"Leaves Cooking, Fishing and similar skills off the bars.", AreAutoBarsOn)
 	AddCheckbox("skipItems", "Skip items on bars", ns.ScheduleUpdate,
-		"Leaves out potions, food and other items.", AreAutoBarsOn)
+		"Leaves potions, food and other items off the bars.", AreAutoBarsOn)
 	local function UpdateSources()
 		ns.ScheduleUpdate()
 		ns.UpdateRows()
 	end
-	ns.AddColumnNames("Show", "Fill empty slots with")
+	ns.AddColumnNames("Fill with", "If empty")
 	for _, group in ipairs(ns.GROUPS) do
 		ns.AddDropdownPair(group.name, group.id, UpdateSources, {
 			choices = ns.SOURCES, db = db.sources, default = group.default, isUsable = AreAutoBarsOn,
-			tooltip = "Rows with the same choice share it: the upper row takes the first four actions, the lower row the "
-				.. "next four. Class abilities are totems, forms, stances or auras. Commands are targeting, following and "
-				.. "attacking, and are the same in every row. Leave as it is means that you fill the buttons yourself in "
+			tooltip = "Rows with the same choice share it: the top row takes the first four actions, the row below the "
+				.. "next four. Class abilities are totems, forms, stances or auras. Commands (targeting, following, "
+				.. "attacking) are the same in every row. Leave as it is means you fill the buttons yourself in "
 				.. "WoW's gamepad bar editor.",
 		}, {
 			choices = ns.FALLBACKS, db = db.fallbacks, default = group.fallback or "NONE",
 			isUsable = function() return db.autoBars and db.sources[group.id] ~= "MANUAL" end,
-			tooltip = "Fills the buttons that the first choice leaves empty, with what no other row shows.",
+			tooltip = "Fills the buttons the left dropdown leaves empty, with only what no row shows.",
 		})
 	end
 
 	ns.AddHeading("Consumables")
-	ns.AddText("For buttons set to Consumables: the best items in your bags. The 1st choice gets a button first.")
+	ns.AddText("Buttons set to Consumables fill with the best items in your bags. The 1st choice gets a button first.")
 	if not GetLocale():find("^en") then
-		ns.AddText("Only items with English descriptions are recognized, so these buttons can stay empty in your language.")
+		ns.AddText("Only items with English descriptions work, so these buttons can stay empty in your language.")
 	end
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
@@ -55,19 +55,19 @@ local function AddOptions()
 		ns.AddText(text)
 		for place, name in ipairs({ "Top", "Right", "Bottom", "Left" }) do
 			ns.AddDropdown(name, choices, chosen, place, defaults[place], ns.ScheduleUpdate,
-				"The command on this side of the D-pad, or of the letters if you chose them for commands.", AreAutoBarsOn)
+				"The command for this side of the D-pad, or for the letter buttons if they show commands.", AreAutoBarsOn)
 		end
 	end
 	AddPlaces("Commands",
-		"For buttons set to Commands: what each button does. Each command is a macro that you can edit.",
+		"Buttons set to Commands do what you choose here. Each command is a macro you can edit.",
 		ns.COMMANDS, db.commands, ns.DEFAULT_COMMANDS)
 	-- Shown to every class, because the options are for the whole account.
-	AddPlaces("Pet commands", "For buttons set to Pet commands. Only hunters and warlocks get them.",
+	AddPlaces("Pet commands", "Buttons set to Pet commands do what you choose here. Only hunters and warlocks get them.",
 		ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS)
 
 	ns.AddHeading("Steam Controller")
-	ns.AddText("These options need the WoW Forever layout in Steam. This addon cannot add it to Steam or check that "
-		.. "it is in use, and without it they do nothing.\n\n"
+	ns.AddText("These options need the WoW Forever layout in Steam. The addon cannot add it to Steam or check that "
+		.. "Steam uses it. Without it, they do nothing.\n\n"
 		.. "1. Copy the file in this addon's SteamLayout folder into Steam's controller_base/templates folder\n"
 		.. "2. Restart Steam\n"
 		.. "3. Choose the \"WoW Forever\" template in Steam's controller settings\n"
@@ -81,15 +81,15 @@ local function AddOptions()
 	for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
 		local choices = button.isHold and ns.HOLD_ACTIONS or ns.BUTTON_ACTIONS
 		local tooltip = button.isHold and "None of these work in combat."
-			or "Travel is your mount, else Travel Form or Ghost Wolf. The commands are the same as on the gamepad "
+			or "Travel is your mount, otherwise Travel Form or Ghost Wolf. Commands are the same as on the gamepad "
 			.. "bars. Pet commands are only for hunters and warlocks."
 		ns.AddDropdown(button.name, choices, db, button.id, button.default, ns.ApplyController, tooltip,
 			function() return db.steam end)
 	end
 	ns.UpdateRows()
 
-	ns.AddButtons("Opens WoW's gamepad bar editor. Only in gamepad mode, and not in combat.",
-		"Puts back every option on this page, for all your characters.")
+	ns.AddButtons("Opens WoW's gamepad bar editor. Works only in gamepad mode and not in combat.",
+		"Sets every option on this page back to its default, for all your characters.")
 
 	category = Settings.RegisterCanvasLayoutCategory(ns.page, "Gamepad Auto Bars")
 	Settings.RegisterAddOnCategory(category)
