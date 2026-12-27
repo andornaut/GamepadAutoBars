@@ -38,7 +38,7 @@ SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
 PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
 ```
 
-WoW can also ignore a controller that you turn on after WoW has started. If only the pads work then, start WoW with this variable too:
+WoW can also ignore the controller if you turn it on, or start Steam, after WoW has started. If only the pads work then, start WoW with this variable too:
 
 ```text
 SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
