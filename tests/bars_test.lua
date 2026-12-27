@@ -333,7 +333,7 @@ function tests.options_say_that_consumables_need_english_only_in_other_languages
 		local game = wow.new()
 		game.locale = locale
 		game.login()
-		equal(game.hasText("Only items with English descriptions"), expected)
+		equal(game.hasText("only recognizes items with English descriptions"), expected)
 	end
 end
 
