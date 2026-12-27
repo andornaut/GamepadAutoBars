@@ -31,12 +31,13 @@ ns.HOLD_ACTIONS = {
 	{ "OPTIONS", "Open Gamepad Auto Bars options" },
 	{ "MODE", "Switch gamepad mode" },
 }
--- The addon cannot see these buttons itself. The WoW Forever layout in Steam sends these keys for them.
+-- The addon cannot see these buttons itself. The WoW Forever layout in Steam sends these keys for them. The
+-- options list the back buttons clockwise from the upper left, like the sides of the D-pad.
 ns.CONTROLLER_BUTTONS = {
 	{ id = "l4", key = "CTRL-SHIFT-F11", name = "L4 (upper left back button)", default = "TOGGLEAUTORUN" },
 	{ id = "r4", key = "CTRL-F12", name = "R4 (upper right back button)", default = "TOGGLEWORLDMAP" },
-	{ id = "l5", key = "SHIFT-F11", name = "L5 (lower left back button)", default = "TRAVEL" },
 	{ id = "r5", key = "SHIFT-F12", name = "R5 (lower right back button)", default = "OPENALLBAGS" },
+	{ id = "l5", key = "SHIFT-F11", name = "L5 (lower left back button)", default = "TRAVEL" },
 	{ id = "view", key = "CTRL-SHIFT-F12", name = "Hold View", default = "MODE", isHold = true },
 	{ id = "menu", key = "CTRL-SHIFT-F10", name = "Hold Menu", default = "EDITBARS", isHold = true },
 }
