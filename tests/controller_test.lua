@@ -27,6 +27,7 @@ function tests.the_checkbox_turns_everything_on_and_off()
 		["SHIFT-F11"] = "TOGGLEAUTORUN",
 		["SHIFT-F12"] = "OPENALLBAGS",
 		["CTRL-SHIFT-F12"] = "CLICK GamepadAutoBarsModeButton",
+		["CTRL-SHIFT-F9"] = "CLICK GamepadAutoBarsModeButton",
 		["CTRL-SHIFT-F10"] = "CLICK GamepadActionBarEditFrameEnterEditMode",
 	}) do
 		assert(game.bindings[key] == action, key)
@@ -64,14 +65,20 @@ function tests.a_button_switches_gamepad_mode_except_in_combat()
 	local game = new()
 	game.login()
 	assert(game.bindings["CTRL-SHIFT-F12"] == "CLICK GamepadAutoBarsModeButton")
-	local function Press()
-		game.GamepadAutoBarsModeButton.OnClick() -- WoW ignores a change that a timer makes
+	local function Click(isDown)
+		game.GamepadAutoBarsModeButton.OnClick(nil, nil, isDown)
 		return game.cvars.InputDeviceInterfaceStyle
 	end
-	assert(Press() == "0")
-	assert(Press() == "1")
+	assert(Click(true) == "1", "WoW reloads before the notice can show")
+	assert(Click(false) == "0", "letting go early does not switch")
+	Click(true)
+	assert(Click(true) == "1", "the second key does not switch")
+	assert(Click(false) == "1", "the release after a switch switches back")
+	Click(true)
 	game.inCombat = true
-	assert(Press() == "1")
+	assert(Click(true) == "1")
+	game.inCombat = false
+	assert(Click(false) == "1", "a press during combat switches after it")
 end
 
 function tests.a_left_click_only_selects_in_gamepad_mode()

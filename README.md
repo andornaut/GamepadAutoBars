@@ -166,21 +166,21 @@ To check that it works, press <kbd>R4</kbd>: the map opens. If it does not, choo
 
 The options change what the back buttons and the two holds do. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
 
-Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. It starts as soon as the hold registers. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
+Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. A notice names the new mode first, and you can then let go. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
 
-What the pads do, their haptics, sensitivity and tap timing are set in Steam, because an addon cannot change them. By default, only pressing a pad gives a light click, and the pointer and the zoom stop when your finger does.
+What the pads do, their haptics, sensitivity and tap timing are set in Steam, because an addon cannot change them. By default, only pressing a pad gives a light click, a faster swipe moves the pointer further, and the pointer and the zoom stop when your finger does.
 
 While this part is on in gamepad mode, a left click in the world only selects, even with WoW's "Interact on Left Click" on. Dragging with the left mouse button then does not turn the camera, and the right button still does. Windows and buttons get normal clicks.
 
 ### Keys sent by the layout
 
-| Control                                     | Key                                                                                              |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Either pad, on press                        | <kbd>Ctrl</kbd>+<kbd>F11</kbd>                                                                   |
-| <kbd>L4</kbd>                               | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd>                                                  |
-| <kbd>R4</kbd>, <kbd>L5</kbd>, <kbd>R5</kbd> | <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F11</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd> |
-| Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>                                                  |
-| Hold <kbd>Menu</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd>                                                  |
+| Control                                     | Key                                                                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Either pad, on press                        | <kbd>Ctrl</kbd>+<kbd>F11</kbd>                                                                       |
+| <kbd>L4</kbd>                               | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd>                                                      |
+| <kbd>R4</kbd>, <kbd>L5</kbd>, <kbd>R5</kbd> | <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F11</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd>     |
+| Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>, then <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> |
+| Hold <kbd>Menu</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd>                                                      |
 
 While this part is on, the addon uses these keys in place of anything you bound to them.
 

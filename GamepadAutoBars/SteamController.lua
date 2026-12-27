@@ -13,6 +13,8 @@ ns.CONTROLLER_BUTTONS = {
 }
 -- Presses of the pads send this key together with a left click.
 local SELECT_KEY = "CTRL-F11"
+-- Holding View sends this key shortly after its own.
+local SWITCH_KEY = "CTRL-SHIFT-F9"
 -- Values in capitals without an entry in CLICKS are the names of WoW's own bindings.
 ns.CONTROLLER_ACTIONS = {
 	{ "NONE", "None" },
@@ -47,17 +49,39 @@ function ns.IsGamepadMode()
 	return C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad
 end
 
--- Switches between Gamepad (Alpha) mode and the mouse and keyboard, as the checkbox in WoW's options does. WoW ignores
--- the change unless it comes straight from a press, and reloads its interface before it can draw a notice.
+local notice = CreateFrame("Frame", nil, UIParent)
+notice:Hide()
+notice:SetFrameStrata("FULLSCREEN_DIALOG")
+notice:SetPoint("CENTER", 0, 120)
+notice:SetSize(620, 90)
+local noticeBackground = notice:CreateTexture(nil, "BACKGROUND")
+noticeBackground:SetAllPoints()
+noticeBackground:SetColorTexture(0, 0, 0, 0.8)
+local noticeText = notice:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+noticeText:SetPoint("CENTER")
+
+-- Switches between Gamepad (Alpha) mode and the mouse and keyboard, as the checkbox in WoW's options does. WoW then
+-- reloads its interface before it can draw anything, and ignores a change that a timer makes. So the first key press
+-- shows a notice, and its release or the layout's second key switches, whichever comes first.
 local modeButton = CreateFrame("Button", "GamepadAutoBarsModeButton")
-modeButton:RegisterForClicks("AnyDown")
-modeButton:SetScript("OnClick", function()
+modeButton:RegisterForClicks("AnyDown", "AnyUp")
+modeButton:SetScript("OnClick", function(_, _, isDown)
 	if InCombatLockdown() then
-		ns.Say("gamepad mode cannot change in combat. Try again when it ends.")
+		notice:Hide()
+		if isDown then
+			ns.Say("gamepad mode cannot change in combat. Try again when it ends.")
+		end
 		return
 	end
-	local modes = Enum.InputDeviceInterfaceType
-	C_CVar.SetCVar(MODE_CVAR, tostring(ns.IsGamepadMode() and modes.Mkb or modes.Gamepad))
+	local isGamepad, modes = ns.IsGamepadMode(), Enum.InputDeviceInterfaceType
+	if notice:IsShown() then
+		notice:Hide()
+		C_CVar.SetCVar(MODE_CVAR, tostring(isGamepad and modes.Mkb or modes.Gamepad))
+	elseif isDown then
+		noticeText:SetText(("Switching to %s mode.\nPlease wait..."):format(
+			isGamepad and "mouse and keyboard" or "gamepad"))
+		notice:Show()
+	end
 end)
 
 local function HasMount()
@@ -107,6 +131,9 @@ function ns.ApplyController()
 	-- it only select. Windows and buttons still get normal clicks.
 	if ns.IsGamepadMode() then
 		SetOverrideBinding(frame, true, "BUTTON1", "TARGETMOUSEOVER")
+	end
+	if db.view == "MODE" then
+		SetOverrideBindingClick(frame, true, SWITCH_KEY, CLICKS.MODE)
 	end
 	for _, button in ipairs(ns.CONTROLLER_BUTTONS) do
 		local action = db[button.id]
