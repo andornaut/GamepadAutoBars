@@ -150,6 +150,13 @@ This part is optional and off by default. It needs a 2026 Steam Controller and t
 
 To check that it works, press <kbd>R4</kbd>: the map opens. If it does not, choose the layout in Steam again. When an update changes the layout file, copy it again and restart Steam.
 
+On Linux, Proton can show WoW the controller twice, and WoW then sees every button past the layout. If holding View shows "No interface frame to focus", start WoW with these environment variables:
+
+```text
+SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
+PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
+```
+
 ### Controls
 
 | Control                                    | Action                                               |
@@ -210,13 +217,13 @@ The pictures of the commands are drawn in [`media/commands`](./media/commands) a
 
 ### Releasing
 
-Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive, creates the GitHub Release and uploads the same archive to CurseForge.
+Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive, creates the GitHub Release and uploads the same archive to CurseForge and Wago Addons.
 
 ```bash
 git tag -a v0.0.1 -m "Release v0.0.1"
 git push origin v0.0.1
 ```
 
-The upload needs the repository variable `CURSEFORGE_PROJECT_ID` and the secret `CURSEFORGE_TOKEN`, and is skipped without the variable. The project's page on CurseForge has the text of [docs/curseforge.md](./docs/curseforge.md) without its title: paste it there after changing it. Say in the release notes when the Steam layout changed, because players copy it themselves.
+Each upload needs a repository variable and a secret, and is skipped without the variable: `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`, `WAGO_PROJECT_ID` and `WAGO_TOKEN`. The addon's page on both sites has the text of [docs/addon-page.md](./docs/addon-page.md) without its title: paste it there after changing it. Say in the release notes when the Steam layout changed, because players copy it themselves.
 
 This addon is not affiliated with Blizzard Entertainment or Valve.

@@ -85,3 +85,30 @@ jobs:
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: ./scripts/publish-curseforge dist/*.zip dist/changelog.md
+
+  # Skipped until the WAGO_PROJECT_ID variable exists.
+  wago:
+    name: Wago
+    needs: release
+    if: vars.WAGO_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release download "$TAG" --pattern "*.zip" --dir dist
+          gh release view "$TAG" --json body --jq .body > dist/changelog.md
+
+      - name: Upload to Wago
+        env:
+          WAGO_PROJECT_ID: ${{ vars.WAGO_PROJECT_ID }}
+          WAGO_TOKEN: ${{ secrets.WAGO_TOKEN }}
+        run: ./scripts/publish-wago dist/*.zip dist/changelog.md

@@ -31,6 +31,13 @@ This part is off until you set it up, because it needs a layout in Steam:
 
 To check it, press R4: the map opens. If it does not, choose the template again.
 
+On Linux, Proton can show WoW the controller twice, and WoW then sees every button past the layout. If holding View shows "No interface frame to focus", start WoW with these environment variables:
+
+```text
+SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
+PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
+```
+
 When an update changes the layout, its changelog says so. Copy the file again then.
 
 This addon is not affiliated with Blizzard Entertainment or Valve.
