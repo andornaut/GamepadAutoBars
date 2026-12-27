@@ -125,10 +125,7 @@ local function Apply(plan)
 		end
 	end
 	for slot in pairs(plan.dropped) do
-		if GetActionInfo(slot) then
-			PickupAction(slot)
-			ClearCursor()
-		end
+		ns.Write(slot, {})
 	end
 end
 

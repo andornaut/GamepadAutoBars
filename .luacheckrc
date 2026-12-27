@@ -17,6 +17,6 @@ files["GamepadAutoBars"] = {
 	},
 }
 files["tests"] = {
-	globals = { "GamepadAutoBarsCharDB", "GamepadAutoBarsDB" },
-	read_globals = { "C_Timer", "GamepadActionBarEditFrameEnterEditMode", "GetMacroInfo", "SettingsPanel", "SlashCmdList", "GamepadAutoBars_OpenOptions" },
+	globals = { "GamepadAutoBarsCharDB", "GamepadAutoBarsDB", "GamepadAutoBars_OpenOptions" },
+	read_globals = { "C_Timer", "GamepadActionBarEditFrameEnterEditMode", "GetMacroInfo", "SettingsPanel", "SlashCmdList" },
 }

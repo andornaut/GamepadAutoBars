@@ -77,9 +77,10 @@ local function AddControls(game, frames, timers, editor)
 	-- Logs in and lets the addon settle.
 	function game.login()
 		local ns = {}
-		for _, file in ipairs({ "Consumables", "Skills", "Commands", "ActionBars", "Edits", "EditorBars", "SteamController",
-			"Page", "Options" }) do
-			assert(loadfile("GamepadAutoBars/" .. file .. ".lua"))("GamepadAutoBars", ns)
+		for line in io.lines("GamepadAutoBars/GamepadAutoBars.toc") do
+			if line:find("%.lua$") then
+				assert(loadfile("GamepadAutoBars/" .. line))("GamepadAutoBars", ns)
+			end
 		end
 		game.fire("PLAYER_LOGIN")
 		game.fire("PLAYER_ENTERING_WORLD")
@@ -377,8 +378,8 @@ local function GetSpells(game)
 		IsMounted = function() return false end,
 		C_Spell = {
 			PickupSpell = function(id) game.cursor = { "spell", id } end,
-			RequestLoadSpellData = noop,
-			GetSpellDescription = function(id) return game.items[id][2] end,
+			RequestLoadSpellData = function(id) game.unloadedSpells[id] = nil end,
+			GetSpellDescription = function(id) return game.unloadedSpells[id] and "" or game.items[id][2] end,
 			GetSpellName = function(id)
 				for _, spell in pairs(game.book) do
 					if spell.spellID == id then
@@ -418,7 +419,7 @@ local wow = { GAMEPAD_SLOT = GAMEPAD_SLOT, STANCE_SLOT = STANCE_SLOT }
 function wow.new()
 	local game = {
 		macros = { { name = "Heal" } }, class = "SHAMAN", fileIDs = {}, fileCount = 0,
-		actions = {}, bags = {}, items = {}, unloadedItems = {},
+		actions = {}, bags = {}, items = {}, unloadedItems = {}, unloadedSpells = {},
 		spells = {}, unusable = {}, forms = {}, professions = {}, book = {}, mounts = {},
 		cvars = { GamepadStanceBarOverride = "1", InputDeviceInterfaceStyle = "1" },
 		level = 14, time = 0, writes = 0, printed = {}, bindings = {},
@@ -435,7 +436,7 @@ function wow.new()
 			_G[name] = value
 		end
 	end
-	GamepadAutoBarsDB, GamepadAutoBarsCharDB = nil, nil
+	GamepadAutoBarsDB, GamepadAutoBarsCharDB, GamepadAutoBars_OpenOptions = nil, nil, nil
 	return game
 end
 

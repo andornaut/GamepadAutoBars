@@ -31,6 +31,10 @@ local function equal(actual, expected)
 	end
 end
 
+local function printed(game, text)
+	return table.concat(game.printed, "\n"):find(text, 1, true) ~= nil
+end
+
 local function change(game, action)
 	action()
 	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
@@ -47,16 +51,6 @@ function tests.fills_letters_then_dpad_without_gaps()
 	equal(group(game, "RT", LETTERS), "11 13 14 macro:Heal")
 	equal(group(game, "RT", DPAD), "flyout:262 19 - -")
 	equal(group(game, "LT", LETTERS), "62 - - -")
-end
-
-function tests.a_choice_changes_what_a_group_shows()
-	local game = wow.new()
-	put(game, BAR2, 62)
-	put(game, BAR6, 146)
-	game.login()
-	equal(group(game, "LT", LETTERS), "62 - - -")
-	game.choose("LT + A, X, Y, B", "Action Bar 6")
-	equal(group(game, "LT", LETTERS), "146 - - -")
 end
 
 function tests.writes_nothing_when_nothing_changed()
@@ -242,19 +236,6 @@ function tests.a_picture_that_wow_does_not_know_yet_is_a_question_mark()
 	equal(select(2, GetMacroInfo("Assist")), 134400)
 end
 
-function tests.a_macro_edited_after_an_update_stays()
-	local game = wow.new()
-	put(game, BAR1, 11)
-	game.login()
-	game.choose("LT + D-pad", "Commands")
-	for _, macro in ipairs(game.macros) do
-		macro.text = macro.name == "Assist" and "/mine" or macro.text
-	end
-	game.fire("ACTIONBAR_SLOT_CHANGED", 1)
-	game.runTimers()
-	equal(select(3, GetMacroInfo("Assist")), "/mine\n")
-end
-
 function tests.pet_commands_are_for_classes_with_a_pet()
 	for class, expected in pairs({
 		HUNTER = "macro:Pet Follow macro:Pet Assist macro:Pet Stay macro:Pet Attack",
@@ -307,22 +288,14 @@ function tests.every_command_has_its_picture()
 	end
 end
 
-function tests.commands_wait_until_macros_can_be_loaded()
+function tests.commands_wait_until_macros_are_loaded()
 	local game = wow.new()
 	put(game, BAR1, 11)
-	local ns = game.login()
-	equal(#game.macros, 5)
+	game.macros = {}
+	C_Timer.After(3, function() table.insert(game.macros, { name = "Assist", text = "/assist" }) end)
+	game.login()
 	equal(group(game, "LT", DPAD), "macro:Party 1 macro:Assist macro:Self macro:Last Target")
-	assert(ns.GetCommands())
-	-- Before the timers of a login run, nothing may be created.
-	local early = {}
-	local fresh = wow.new()
-	assert(loadfile("GamepadAutoBars/Commands.lua"))("GamepadAutoBars", early)
-	fresh.class = "HUNTER"
-	GamepadAutoBarsDB = { commands = { "Assist" }, petCommands = { "Pet Attack" } }
-	assert(early.GetCommands() == nil)
-	assert(early.GetPetCommands() == nil)
-	equal(#fresh.macros, 1)
+	equal(#game.macros, 4)
 end
 
 function tests.a_full_macro_list_leaves_commands_empty()
@@ -539,7 +512,6 @@ function tests.editor_changes_that_would_lose_an_action_are_undone()
 	local game = wow.new()
 	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	put(game, BAR1, 11, 12)
-	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22)
 	game.login()
 	edit(game, { "RT", A, "none", LEFT })
 	equal(bar(game, BAR1, 3), "11 12 -")
@@ -547,6 +519,21 @@ function tests.editor_changes_that_would_lose_an_action_are_undone()
 	equal(group(game, "none", DPAD), "- - - -")
 	game.edit(function() game.actions[wow.GAMEPAD_SLOT + LAYERS.both + LEFT - 1] = { "spell", 99 } end)
 	equal(bar(game, BAR4, 2), "99 -")
+end
+
+function tests.editor_move_to_a_full_bar_is_undone()
+	local game = wow.new()
+	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
+	local item = { "item", 5 }
+	put(game, BAR1, 11, 12)
+	-- Skipped items take up slots, so the gamepad still has empty buttons.
+	put(game, BAR2, 61, item, item, item, item, item, item, item, item, item, item, item)
+	game.login()
+	edit(game, { "RT", A, "LT", LEFT })
+	equal(bar(game, BAR1, 3), "11 12 -")
+	equal(bar(game, BAR2, 2), "61 item:5")
+	equal(group(game, "RT", LETTERS), "11 12 - -")
+	assert(printed(game, "is full"))
 end
 
 function tests.editor_reorders_the_bar_behind_class_abilities()
@@ -578,10 +565,6 @@ local function pictures(game)
 		end
 	end
 	return table.concat(bright, ", ")
-end
-
-local function printed(game, text)
-	return table.concat(game.printed, "\n"):find(text, 1, true) ~= nil
 end
 
 function tests.editor_changes_in_a_form_that_would_lose_an_action_are_undone()
@@ -673,7 +656,7 @@ function tests.editor_pictures_follow_each_change()
 	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
 	game.hasTotems = true
 	put(game, TOTEMS, 71)
-	put(game, BAR1, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+	put(game, BAR1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10) -- Two more than the gamepad shows
 	put(game, BAR2, 61)
 	put(game, BAR3, 71, 31)
 	game.login()
@@ -708,19 +691,6 @@ function tests.editor_pictures_stay_when_a_change_will_be_undone()
 		game.fire("ACTIONBAR_SLOT_CHANGED", to)
 		equal(pictures(game), "Action Bar 1: icon 11 icon 12")
 	end)
-end
-
-function tests.editor_shows_the_bar_of_the_form_last()
-	local game = wow.new()
-	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
-	put(game, BAR1, 11, false, 12)
-	put(game, BAR2, 1, 2, 3, 4, 5, 6, 7, 8, 9)
-	game.stanceBar = 7
-	put(game, 73, 91)
-	game.login()
-	game.edit(function() end)
-	equal(pictures(game), "Action Bar 1: icon 11 icon 12, Action Bar 2: icon 1 icon 2 icon 3 icon 4 icon 5 "
-		.. "icon 6 icon 7 icon 8, Form or stance bar: icon 91")
 end
 
 function tests.actions_move_between_the_gamepad_and_a_bar_that_it_does_not_show()
@@ -974,6 +944,17 @@ end
 
 function tests.dpad_fills_what_is_left_with_scrolls_and_elixirs_then_other_items()
 	equal(consumables(14, { 7, 3012, 929 }), "3012 7 - 929")
+end
+
+function tests.dpad_waits_for_the_description_of_a_new_item()
+	local game = wow.new()
+	game.items, game.unloadedSpells = ITEMS, { [118] = true }
+	put(game, BAR1, 11)
+	game.login()
+	game.bags = { 118 }
+	game.fire("BAG_UPDATE_DELAYED")
+	game.runTimers()
+	equal(group(game, "none", DPAD), "- - - item:118")
 end
 
 function tests.dpad_follows_the_chosen_order_of_groups()

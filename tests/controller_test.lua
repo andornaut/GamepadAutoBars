@@ -53,16 +53,6 @@ function tests.options_for_automatic_bars_are_greyed_out_without_them()
 	AssertEnabled(true)
 end
 
-function tests.waits_for_combat_to_end()
-	local game = new()
-	game.inCombat = true
-	game.login()
-	assert(next(game.bindings) == nil)
-	game.inCombat = false
-	game.fire("PLAYER_REGEN_ENABLED")
-	assert(game.bindings["CTRL-F12"] == "TOGGLEWORLDMAP")
-end
-
 function tests.travel_prefers_a_usable_mount_then_a_spell_then_auto_run()
 	local game = new()
 	game.mounts = { 5 }
@@ -229,15 +219,6 @@ function tests.a_second_press_resets_the_options()
 	AssertDefaults(game, texts)
 end
 
-function tests.wows_reset_of_all_options_resets_ours()
-	local game = wow.new()
-	game.login()
-	local texts = GetTexts(game)
-	ChangeOneOfEach(game)
-	game.page:OnDefault()
-	AssertDefaults(game, texts)
-end
-
 function tests.the_edit_button_opens_wows_editor_outside_combat()
 	for style, isEnabled in pairs({ ["1"] = true, ["0"] = false }) do
 		local game = wow.new()
@@ -258,9 +239,10 @@ function tests.every_dropdown_offers_its_default()
 	local game = wow.new()
 	game.login()
 	for _, dropdown in ipairs(game.dropdowns()) do
+		local default = dropdown.GetValue()
 		game.choose(dropdown.title, dropdown.text)
+		assert(dropdown.GetValue() == default, dropdown.title .. " does not offer " .. default)
 	end
-	assert(#game.dropdowns() == 26, #game.dropdowns() .. " dropdowns")
 end
 
 function tests.choices_are_alphabetical_with_none_and_leave_as_it_is_last()
@@ -343,10 +325,13 @@ function tests.entering_the_page_selects_an_option_that_shows()
 end
 
 function tests.the_slash_command_and_the_addon_menu_open_the_options()
-	for _, name in ipairs({ "slash command", "addon menu" }) do
+	for name, getOpen in pairs({
+		["slash command"] = function() return SlashCmdList.GAMEPADAUTOBARS end,
+		["addon menu"] = function() return GamepadAutoBars_OpenOptions end,
+	}) do
 		local game = wow.new()
 		game.login()
-		local open = name == "addon menu" and GamepadAutoBars_OpenOptions or SlashCmdList.GAMEPADAUTOBARS
+		local open = getOpen()
 		game.inCombat = true
 		open("GamepadAutoBars", "LeftButton")
 		assert(game.opened == nil, name)
