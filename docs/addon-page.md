@@ -38,6 +38,12 @@ SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
 PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
 ```
 
+WoW can also ignore a controller that you turn on after WoW has started. If only the pads work then, start WoW with this variable too:
+
+```text
+SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
+```
+
 When an update changes the layout, its changelog says so. Copy the file again then.
 
 This addon is not affiliated with Blizzard Entertainment or Valve.
