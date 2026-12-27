@@ -3,6 +3,7 @@
   "scripts": {
     "format": "prettier --write .",
     "lint": "prettier --check .",
+    "lint:markdown": "markdownlint-cli2",
     "prepare": "husky"
   },
   "devDependencies": {
