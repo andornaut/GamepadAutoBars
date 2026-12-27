@@ -44,7 +44,7 @@ local STANCE_CVAR = "GamepadStanceBarOverride"
 local frame = CreateFrame("Frame")
 local scheduled, waiting
 local lastFills = {} -- What each fill wrote. Empty while the gamepad bars are not filled.
-local hasEdits -- Whether WoW's gamepad bar editor was open since the last fill
+local hasEdits -- Whether the next update applies the changes made in WoW's gamepad bar editor
 local isMoving -- Whether an action is being moved between the pictures of the action bars
 local held -- The action that was last taken from a picture, and the slot that it left
 local reported = {}
@@ -133,6 +133,7 @@ local function CreateReader(firstOfBar1)
 		if action or source ~= "CLASS" then
 			return action or {}
 		end
+		-- An ability that is on Action Bar 3 too gets one button.
 		repeat
 			action = Take("BAR3")
 			action.hidden = action.kind and ns.Find(fill.classAbilities, action) ~= nil

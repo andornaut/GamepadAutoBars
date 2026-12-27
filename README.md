@@ -73,7 +73,13 @@ When you close the editor, your action bars take the order of the gamepad bars:
 - An action moved to another group moves to that group's action bar
 - An action removed from a gamepad bar is removed from its action bar
 
-Only groups that show an action bar keep changes. Moving an action from a bar to consumables, class abilities, trade skills or commands is undone, and so is dropping a picture on one of the gamepad buttons that the addon fills. If the editor closes while you are still moving an action with the gamepad, the changes made with the gamepad are undone. A chat message says when a change was undone.
+Only groups that show an action bar keep changes. In these cases the changes made on the gamepad bars are undone, and a chat message says so:
+
+- You moved an action from an action bar to consumables, trade skills or commands
+- You moved an action to an action bar that is full
+- You closed the editor while you were still moving an action
+
+A picture dropped on a gamepad button that the addon fills goes back to its action bar, also with a message.
 
 ## Configuration
 
@@ -117,7 +123,7 @@ Commands and pet commands are general macros named as on their buttons, such as 
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
-Turn off "Enable automatic gamepad bars" to put back what they held before the addon changed them. Your other choices are kept. Groups set to "Leave as it is" keep what they hold now.
+Turn off "Enable automatic gamepad bars" to put back what the gamepad bars held before the addon changed them. Your other choices are kept. Groups set to "Leave as it is" keep what they hold now.
 
 The bars cannot change in combat. Changes apply when it ends.
 
@@ -217,7 +223,7 @@ make package  # build dist/GamepadAutoBars-<version>.zip (requires zip)
 
 `npm install` adds a commit hook that formats the staged files with Prettier.
 
-The [tests](./tests) run the addon against a [stand-in for WoW's API](./tests/wow.lua). After changing a Lua file in the AddOns folder, enter `/reload` in WoW. A new file or a change to the `.toc` needs a restart.
+The [tests](./tests) run the addon against a [stand-in for WoW's API](./tests/wow.lua). After changing or adding Lua files in the AddOns folder, enter `/reload` in WoW. A new picture needs a restart.
 
 The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 TGA version. WoW skips pixels when it shrinks a larger one, which makes the icon in the addon list noisy:
 

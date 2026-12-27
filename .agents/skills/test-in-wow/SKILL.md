@@ -29,12 +29,12 @@ Run `make check` first. The Lua tests use a stand-in for WoW's API, so they cann
 | `launch`                | Open Battle.net                                                                                   |
 | `play X Y`              | Press Play at that position, then enter the world                                                 |
 
-1. After changing or adding Lua files, run `install`, then `chat /reload` and wait about 20 seconds
+1. After changing or adding Lua files, run `install`, then `chat /reload` and wait about 20 seconds. A new picture needs a restart. `install` deletes nothing, so delete files that the repository no longer has by hand
 1. To start WoW, run `launch`, take a screenshot of Battle.net to find Play, then run `play`
 1. Take a screenshot to find positions, since they depend on the resolution and UI scale
 1. Before holding a movement key or pressing Return, check in a screenshot that the chat box is empty and not in use, because what is typed there is said aloud. In gamepad mode it can keep the focus after `chat`
 1. Before clicking, check that no menu or window opened under the pointer. Escape opens the game menu when nothing else is open
-1. Send the layout's keys to test buttons without a controller: `ctrl+F11` right pad, `ctrl+shift+F11` L4, `ctrl+F12` R4, `shift+F11` L5, `shift+F12` R5, `ctrl+shift+F12` holding View, `ctrl+shift+F10` holding Menu. They work only with "Enable Steam layout" ticked
+1. Send the layout's keys to test buttons without a controller: `ctrl+F11` right pad, `ctrl+shift+F11` L4, `ctrl+F12` R4, `shift+F11` L5, `shift+F12` R5, `ctrl+shift+F12`, then `ctrl+shift+F9`, holding View, `ctrl+shift+F10` holding Menu. They work only with "Enable Steam layout" ticked
 1. Point at the player's own portrait to test selecting. Press Escape first, so nothing is selected
 
 Look for the popup "has been blocked from an action only available to the Blizzard UI" and for "Interface action failed because of an AddOn" in chat. Either means that the addon tainted a protected action. The popup's first button disables the addon, so press Ignore or enter `/reload`.

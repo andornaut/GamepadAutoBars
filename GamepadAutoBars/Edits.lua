@@ -2,7 +2,7 @@
 -- are filled again afterwards, which closes any gap.
 local _, ns = ...
 
--- Whether a gamepad button holds something else than the last fill left there.
+-- Whether a gamepad button holds something other than what the last fill left there.
 function ns.HasChanged(cell)
 	return not ns.IsSame(ns.Read(cell.slot), cell.actual)
 end

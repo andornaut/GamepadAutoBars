@@ -15,7 +15,7 @@ ns.CONTROLLER_BUTTONS = {
 local SELECT_KEY = "CTRL-F11"
 -- Holding View sends this key shortly after its own.
 local SWITCH_KEY = "CTRL-SHIFT-F9"
--- Values in capitals without an entry in CLICKS are the names of WoW's own bindings.
+-- Values other than NONE, TRAVEL and those in CLICKS are the names of WoW's own bindings.
 ns.CONTROLLER_ACTIONS = {
 	{ "NONE", "None" },
 	{ "TOGGLEWORLDMAP", "Map" },
