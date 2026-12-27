@@ -38,4 +38,4 @@ Say in the changelog when the Steam layout changed, because players copy it them
 
 ## Automatic uploads
 
-The release workflow can upload each new version. This needs an API key from the site, set as described under [Releasing](../README.md#releasing). Without it, upload the file by hand.
+The release workflow can upload each new version. This needs the project's ID and an API key from the site, set as described under [Releasing](../README.md#releasing). Without the ID, the workflow skips that site, and you upload the file by hand.

@@ -3,7 +3,7 @@
 [![Test](https://github.com/andornaut/GamepadAutoBars/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/andornaut/GamepadAutoBars/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
 
-Gamepad Auto Bars is a World of Warcraft Forever addon that fills WoW's gamepad bars automatically. It works with any controller, and an optional part adds the pads and back buttons of the 2026 Steam Controller
+Gamepad Auto Bars is a World of Warcraft Forever addon that fills WoW's gamepad bars automatically. It works with any controller, and an optional part adds the pads and back buttons of the 2026 Steam Controller.
 
 [![Gamepad bars filled by Gamepad Auto Bars](./screenshots/bars.png)](./screenshots/bars.png)
 
@@ -60,7 +60,14 @@ Groups with the same source share it: the first group takes four actions, and th
 
 ### Gamepad bar editor
 
-While WoW's gamepad bar editor is open, the top of the screen shows action bars 1 to 8, even those that WoW does not show, and the bar of your form or stance. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed. To move an action, drag its picture to another button of any of these bars with the mouse, or click the picture and then the other button. The gamepad bars follow at once. An action dropped outside the bars is removed, as on WoW's own bars. When you close the editor, those bars take the order of the gamepad bars:
+While WoW's gamepad bar editor is open, the top of the screen shows action bars 1 to 8, even those that WoW does not show, and the bar of your form or stance. The pictures follow each change as you make it, and actions that no gamepad button shows are dimmed.
+
+You can also change your action bars there, and the gamepad bars follow at once:
+
+- To move an action, drag its picture to another button of any of these bars with the mouse, or click the picture and then the other button
+- To remove an action, drop it outside the bars, as on WoW's own bars
+
+When you close the editor, your action bars take the order of the gamepad bars:
 
 - An action moved to an empty button goes next to the others, and the gap that it left closes
 - An action moved to another group moves to that group's action bar
@@ -100,7 +107,13 @@ Open the options with `/gab` or from the addon menu by the minimap. They apply t
 | Set Focus      | Makes your target your focus                                    |
 | To Focus       | Selects your focus                                              |
 
-Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack. "Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Assist, Party 1, Set Focus and Self, and for pets Attack, Follow, Passive and Stay. Every character can set the pet commands, but only hunters and warlocks get them on their buttons. The addon creates those that are missing when a group uses them. You can edit them: the addon then leaves them alone, and otherwise keeps them up to date. You can delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text.
+"Top", "Right", "Bottom" and "Left" in the options set the command on each button, and "None" leaves it empty. By default these are Assist, Party 1, Set Focus and Self, and for pets Attack, Follow, Passive and Stay. Every character can set the pet commands, but only hunters and warlocks get them on their buttons.
+
+Commands and pet commands are general macros named as on their buttons, such as Assist and Pet Attack:
+
+- The addon creates those that are missing when a group uses them, and keeps them up to date
+- You can edit them, and the addon then leaves them alone
+- You can delete them once no group uses them. A deleted one that is still in use comes back with its original icon and text
 
 "Skip trade skills on bars" and "Skip items on bars" (both on by default) apply to every action bar source.
 
@@ -173,7 +186,7 @@ PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
 
 The options change what the back buttons and the two holds do. Travel is a random favorite mount if you can ride one, else Travel Form or Ghost Wolf, else auto-run.
 
-Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. A notice names the new mode first, and you can then let go. Use it to rearrange your action bars where you normally see them: the gamepad bars follow.
+Switching gamepad mode goes between Gamepad (Alpha) mode and WoW's mouse and keyboard mode, except in combat. WoW reloads its interface each time, which takes a few seconds. A notice names the new mode first, and you can then let go. Use mouse and keyboard mode to rearrange your action bars where you normally see them: the gamepad bars follow.
 
 What the pads do, their haptics, sensitivity and tap timing are set in Steam, because an addon cannot change them. By default, only pressing a pad gives a light click, a faster swipe moves the pointer further, and the pointer and the zoom stop when your finger does.
 
@@ -218,7 +231,7 @@ The pictures of the commands are drawn in [`media/commands`](./media/commands) a
 
 ### Releasing
 
-Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive, creates the GitHub Release and uploads the same archive to CurseForge and Wago Addons.
+Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag does not match. The [release workflow](.github/workflows/release.yml) builds the archive and creates the GitHub Release. It can also upload the archive to CurseForge and Wago Addons.
 
 ```bash
 git tag -a v0.0.1 -m "Release v0.0.1"
