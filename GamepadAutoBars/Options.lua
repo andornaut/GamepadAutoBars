@@ -61,7 +61,7 @@ local function AddOptions()
 		.. "2. Restart Steam\n"
 		.. "3. Choose the \"WoW Forever\" template in Steam's controller settings\n"
 		.. "4. Tick \"Enable Steam layout\"\n\n"
-		.. "Full steps, with the folder for your system: github.com/andornaut/GamepadAutoBars")
+		.. "Full steps, with the folder for your system:\ngithub.com/andornaut/GamepadAutoBars")
 	AddCheckbox("steam", "Enable Steam layout", function()
 		ns.ApplyController()
 		ns.UpdateRows()
