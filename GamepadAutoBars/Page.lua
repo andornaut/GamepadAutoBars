@@ -182,8 +182,9 @@ function ns.AddHeading(text)
 	height = height + HEADING_HEIGHT
 end
 
--- A paragraph below a heading.
-function ns.AddText(text)
+-- A paragraph below a heading. Below a row, it needs a gap.
+function ns.AddText(text, gap)
+	height = height + (gap or 0)
 	local paragraph = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	paragraph:SetPoint("TOPLEFT", LABEL_X, -height)
 	paragraph:SetWidth(CONTROL_X + CONTROL_WIDTH - LABEL_X)

@@ -50,7 +50,7 @@ local function AddOptions()
 		ns.CONSUMABLE_KINDS, db.consumableButtons, ns.DEFAULT_CONSUMABLE_BUTTONS,
 		"If several buttons have the same choice, each one gets a different type of item. \"None\" leaves the button empty. "
 			.. kinds)
-	ns.AddText("If you run out of a kind, its buttons show these kinds instead, starting with your 1st choice.")
+	ns.AddText("If you run out of a kind, its buttons show these kinds instead, starting with your 1st choice.", 12)
 	if not GetLocale():find("^en") then
 		ns.AddText("The add-on may not recognize every item in your language, so some buttons may stay empty.")
 	end
