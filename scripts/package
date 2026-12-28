@@ -2,15 +2,21 @@
 # Builds dist/GamepadAutoBars-<version>.zip and its checksum, laid out for the AddOns folder.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
-root=${PWD}
 version=$(sed -n 's/^## Version: //p' GamepadAutoBars/GamepadAutoBars.toc)
+if [[ ! ${version} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    printf 'Expected one MAJOR.MINOR.PATCH version in GamepadAutoBars.toc.\n' >&2
+    exit 1
+fi
 archive=GamepadAutoBars-${version}.zip
-stage=$(mktemp -d)
-trap 'rm -rf -- "${stage}"' EXIT
 mkdir -p dist
-rm -f -- "dist/${archive}" "dist/${archive}.sha256"
+stage=$(mktemp -d dist/.package.XXXXXXXX)
+trap 'rm -rf -- "${stage}"' EXIT
 cp -R GamepadAutoBars "${stage}/"
 cp LICENSE "${stage}/GamepadAutoBars/"
-(cd -- "${stage}" && zip -q -r -X "${root}/dist/${archive}" GamepadAutoBars)
-(cd dist && sha256sum "${archive}" > "${archive}.sha256")
+(
+    cd -- "${stage}"
+    zip -q -r -X -MM "${archive}" GamepadAutoBars
+    sha256sum "${archive}" > "${archive}.sha256"
+)
+mv -- "${stage}/${archive}" "${stage}/${archive}.sha256" dist/
 printf 'dist/%s\n' "${archive}"

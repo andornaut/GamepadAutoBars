@@ -226,14 +226,16 @@ The command icons are drawn in [`media/commands`](./media/commands) and converte
 
 ### Releasing
 
-Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc), then push a matching `v`-prefixed semantic version tag from an up-to-date `main`. The release fails if the tag doesn't match. The [release workflow](.github/workflows/release.yml) builds the archive and creates the GitHub Release. It can also upload the archive to CurseForge and Wago Addons.
+Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc). Bring `main` up to date, then tag it and push the tag. Use the same semantic version prefixed by `v`. The [release workflow](.github/workflows/release.yml) fails if the versions differ.
+
+The workflow builds the archive and creates a GitHub release. It can also upload the archive to CurseForge and Wago Addons.
 
 ```bash
 git tag -a v0.0.4 -m "Release v0.0.4"
 git push origin v0.0.4
 ```
 
-Each upload needs a repository variable and a secret. The workflow skips the upload if the variable is missing.
+Set a repository variable and a secret for each site. The workflow skips any site whose project ID is missing.
 
 - CurseForge uses `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`
 - Wago Addons uses `WAGO_PROJECT_ID` and `WAGO_TOKEN`

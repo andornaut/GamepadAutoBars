@@ -14,18 +14,23 @@ The description is for version 0.0.4.
 | Logo                  | [`media/logo.png`](../media/logo.png), 400x400                                     |
 | Main category         | Action Bars                                                                        |
 | Additional categories | HUDs, Miscellaneous, if available                                                  |
-| License               | MIT                                                                                |
+| License               | MIT License                                                                        |
+| Project distribution  | Allow distribution to 3rd party                                                    |
 | Source                | `https://github.com/andornaut/GamepadAutoBars`                                     |
 | Issues                | `https://github.com/andornaut/GamepadAutoBars/issues`                              |
 | Images                | [`bars.png`](../screenshots/bars.png), [`options.png`](../screenshots/options.png) |
 
 ### Summary
 
+One line of up to 256 characters that doesn't repeat the description:
+
 ```text
 Fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables
 ```
 
 ### Description
+
+CurseForge wants links to other projects at the bottom and doesn't allow links to downloads hosted elsewhere.
 
 ```markdown
 Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables.
@@ -60,7 +65,7 @@ The usual healing and mana potions, Healthstones and bandages work in every lang
 
 ## More
 
-If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion).
+If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion). Each add-on also works on its own.
 
 The [source and the full guide](https://github.com/andornaut/GamepadAutoBars) are on GitHub, where you can also report problems.
 
@@ -78,6 +83,8 @@ Download the archive from the GitHub release, or run `make package` to build it.
 | Release type | Release                                                                                          |
 | Game version | WoW Forever 1.60.1 and 1.60.2, which are `Interface` 16001 and 16002 in the add-on's `.toc` file |
 | Changelog    | Copy the notes of the GitHub release, as Markdown                                                |
+
+Archive the old file only once CurseForge shows the new one as Approved.
 
 ## Wago Addons
 
