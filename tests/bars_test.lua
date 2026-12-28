@@ -1114,12 +1114,42 @@ function tests.dpad_does_not_take_a_rune_that_costs_health_for_a_healthstone()
 	equal(consumables(14, { 20520, 5512 }), "- 20520 - 5512")
 end
 
+function tests.dpad_knows_core_items_without_reading_them()
+	-- Subclass, item level and the result for one item alone
+	local core = {
+		[13446] = { 1, 55, "- - - 13446" },
+		[13444] = { 1, 59, "- 13444 - -" },
+		[18253] = { 1, 60, "- 18253 - -" },
+		[9421] = { 0, 58, "- - - 9421" },
+		[14530] = { 7, 58, "- - - 14530" },
+	}
+	for _, description in ipairs({ "???", "" }) do
+		for id, item in pairs(core) do
+			local game = wow.new()
+			game.locale, game.level, game.bags = "ruRU", 60, { id }
+			game.items = { [id] = { item[1], description, 1, item[2] } }
+			put(game, BAR1, 11)
+			game.login()
+			equal((group(game, "none", DPAD):gsub("item:", "")), item[3])
+		end
+	end
+end
+
+function tests.dpad_goes_by_the_words_of_an_unknown_potion()
+	local game = wow.new()
+	game.level, game.bags = 60, { 118, 999001 }
+	game.items = { [118] = ITEMS[118], [999001] = { 1, "Restores 5 health.", 1, 70 } }
+	put(game, BAR1, 11)
+	game.login()
+	equal(group(game, "none", DPAD), "- - - item:999001")
+end
+
 function tests.dpad_works_without_english()
 	local game = wow.new()
 	game.locale, game.level = "deDE", 60
 	game.items = {
-		[118] = { 1, "Stellt 70 bis 90 Punkt(e) Gesundheit wieder her.", 1, 5 },
-		[2455] = { 1, "Stellt 140 bis 180 Punkt(e) Mana wieder her.", 5, 15 },
+		[999001] = { 1, "Stellt 70 bis 90 Punkt(e) Gesundheit wieder her.", 1, 5 },
+		[999002] = { 1, "Stellt 140 bis 180 Punkt(e) Mana wieder her.", 5, 15 },
 		[12190] = { 1, "Ihr schlaft 12 Sek. lang und erhaltet 1200 Gesundheit und 1200 Mana.", 35, 45 },
 		[4540] = { 5, "Stellt im Verlauf von 18 Sek. 61.2 Punkt(e) Gesundheit wieder her.", 1, 5 },
 		[159] = { 5, "Stellt im Verlauf von 18 Sek. 151.2 Punkt(e) Mana wieder her.", 1, 5 },
@@ -1137,20 +1167,43 @@ function tests.dpad_works_without_english()
 	HEALTH = "Gesundheit"
 	put(game, BAR1, 11)
 	game.login()
-	equal(Fill(118, 2455, 4540, 159), "4540 2455 159 118")
-	equal(Fill(118, 2455, 5512, 12190), "5512 2455 12190 118")
+	equal(Fill(999001, 999002, 4540, 159), "4540 999002 159 999001")
+	equal(Fill(999001, 999002, 5512, 12190), "5512 999002 12190 999001")
 	equal(Fill(1251, 3012, 7), "3012 - - 1251")
 end
 
 function tests.dpad_waits_for_the_description_of_a_new_item()
 	local game = wow.new()
-	game.items, game.unloadedSpells = ITEMS, { [118] = true }
+	game.items, game.unloadedSpells = ITEMS, { [4540] = true }
 	put(game, BAR1, 11)
 	game.login()
-	game.bags = { 118 }
+	game.bags = { 4540 }
 	game.fire("BAG_UPDATE_DELAYED")
+	equal(group(game, "none", DPAD), "- - - -")
 	game.runTimers()
-	equal(group(game, "none", DPAD), "- - - item:118")
+	equal(group(game, "none", DPAD), "item:4540 - - -")
+end
+
+function tests.dpad_gets_nothing_more_from_a_repeated_choice()
+	local bags = { 118, 929, 2455, 2456, 5512, 5631, 1251, 2581, 2459, 5634, 4540, 4541, 159, 3012, 9 }
+	local function Choose(...)
+		local first, second, third, fourth = ...
+		return consumables(14, bags, {
+			["Consumables: 1st choice"] = first,
+			["Consumables: 2nd choice"] = second,
+			["Consumables: 3rd choice"] = third,
+			["Consumables: 4th choice"] = fourth,
+		})
+	end
+	for label, expected in pairs({
+		["Potions (health, mana)"] = "- 2456 - 929",
+		["Scrolls and elixirs"] = "3012 9 - -",
+	}) do
+		equal(Choose(label, label, "None", "None"), expected)
+		equal(Choose(label, "None", "None", "None"), expected)
+		equal(Choose("None", label, "None", "None"), expected)
+	end
+	equal(Choose("None", "None", "None", "None"), "- - - -")
 end
 
 function tests.dpad_follows_the_chosen_order_of_groups()

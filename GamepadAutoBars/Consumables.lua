@@ -40,13 +40,19 @@ local USERS = {
 USERS.drink = USERS.manaPotion
 -- WoW must also say that the character can use these. Bandages need First Aid, and some others are for one class.
 local CHECKED = { bandage = true, energy = true, rage = true, effect = true, buff = true }
--- What neither WoW's item types nor its words for health and mana can tell. The numbers are item IDs.
-local HEALTHSTONES = {}
-for _, id in ipairs({ 5509, 5510, 5511, 5512, 9421, 19004, 19005, 19006, 19007, 19008, 19009, 19010, 19011, 19012,
-	19013 }) do
-	HEALTHSTONES[id] = true
+-- The types of core items by item ID, so that they work in every language and without a description.
+local KNOWN = {}
+local function Know(types, ids)
+	for _, id in ipairs(ids) do
+		KNOWN[id] = types
+	end
 end
-local SLEEP_POTIONS = { [12190] = true, [20002] = true } -- They restore health and mana, but only while you sleep
+Know({ "healthPotion" }, { 118, 858, 929, 1710, 3928, 4596, 13446, 17348, 17349, 18839 })
+Know({ "manaPotion" }, { 2455, 3385, 3827, 6149, 13443, 13444, 17351, 17352, 18841 })
+Know({ "healthPotion", "manaPotion" }, { 2456, 9144, 18253 }) -- Rejuvenation and Wildvine Potions
+Know({ "healthstone" }, { 5509, 5510, 5511, 5512, 9421, 19004, 19005, 19006, 19007, 19008, 19009, 19010, 19011, 19012,
+	19013 })
+Know({ "effect" }, { 12190, 20002 }) -- Dreamless Sleep Potions restore health and mana, but only while you sleep
 
 local requested = {}
 
@@ -61,20 +67,15 @@ local function IsBuff(text)
 	return text:find("%d+ min") ~= nil or text:find("%d+ hour") ~= nil
 end
 
--- Returns the types of a consumable: those with a place of their own on the D-pad, "energy", "rage", "effect" for what
--- else helps in a fight, or "buff".
+-- Returns the types of a consumable from its description: those with a place of their own on the D-pad, "energy",
+-- "rage", "effect" for what else helps in a fight, or "buff".
 local function GetTypes(item, text)
 	local isPotion = item.subclass == SUBCLASSES.Potion
 	local isFood = item.subclass == SUBCLASSES.Fooddrink or text:find("seated")
-	if item.subclass == SUBCLASSES.Bandage then
-		return { "bandage" }
-	elseif HEALTHSTONES[item.id] then
-		return { "healthstone" }
-	end
 	local types = {}
 	local restores = text:find("restores")
 	if not GetLocale():find("^en") then
-		restores = isFood or isPotion and not SLEEP_POTIONS[item.id] and not IsBuff(text)
+		restores = isFood or isPotion and not IsBuff(text)
 	end
 	if restores then
 		if HasWord(text, HEALTH) or text:find("life") and not text:find("cost of") then
@@ -140,12 +141,13 @@ local function FindItems()
 	local _, class = UnitClass("player")
 	for _, item in ipairs(GetBagConsumables()) do
 		local _, _, _, level, minLevel = C_Item.GetItemInfo(item.id)
-		local text = (C_Spell.GetSpellDescription(item.spell) or ""):lower()
+		local types = KNOWN[item.id] or item.subclass == SUBCLASSES.Bandage and { "bandage" }
+		local text = not types and (C_Spell.GetSpellDescription(item.spell) or ""):lower()
 		if not minLevel or text == "" then
 			isLoading = RequestData(item) or isLoading
 		elseif minLevel <= UnitLevel("player") then
 			item.level = level
-			for _, itemType in ipairs(GetTypes(item, text)) do
+			for _, itemType in ipairs(types or GetTypes(item, text)) do
 				local canUse = not USERS[itemType] or USERS[itemType][class]
 				if canUse and CHECKED[itemType] then
 					canUse = C_Item.IsUsableItem(item.id)

@@ -23,7 +23,7 @@ The D-pad shows consumables in this order by default. You can change the order i
 
 If you carry several items of the same kind, you see the one with the highest item level that you can use.
 
-Consumables work best in English. If you play in another language, some may be missing from your gamepad bars.
+The usual healing and mana potions, Healthstones and bandages work in every language. Other consumables work best in English. If you play in another language, some of them, such as food and drink, may be missing from your gamepad bars.
 
 If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion).
 

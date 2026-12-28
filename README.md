@@ -164,9 +164,9 @@ Each line of the table shows one item, the best one in your bags. Scrolls and el
 
 The add-on also skips bandages, scrolls, elixirs and items with a short effect that WoW says you can't use, such as a bandage that needs more First Aid. The order of your bags doesn't matter.
 
-Choose "None" to skip a choice. The add-on only uses the kinds you choose. Other consumables, like fireworks, never get a button.
+Choose "None" to skip a choice. Choosing the same kind again adds nothing. The add-on only uses the kinds you choose. Other consumables, like fireworks, never get a button.
 
-The add-on recognizes items by WoW's item types and descriptions. This works best in English. In other languages, it should find most potions, bandages, food, drink, scrolls, elixirs and Healthstones, but some items may be missing or get a different button. That's most likely in languages that change the endings of words, like Russian.
+In every language, the add-on recognizes the usual healing, mana and rejuvenation potions, Healthstones and bandages. It recognizes other items by their type and description, which works best in English. In other languages, some of these may be missing or get a different button, such as food, drink and items that give energy or rage. That's most likely in languages that change the endings of words, like Russian.
 
 ## Developing
 
