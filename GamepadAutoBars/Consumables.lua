@@ -305,7 +305,7 @@ local function RankItems(lists, kind)
 		local before
 		repeat
 			before = #ranking
-			for _, itemType in ipairs(TYPES[kind]) do
+			for _, itemType in ipairs(TYPES[kind] or {}) do -- Saved options can hold a kind that no longer exists
 				AddNext(itemType, isRestricted)
 			end
 		until #ranking == before

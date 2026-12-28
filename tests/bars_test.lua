@@ -1263,6 +1263,15 @@ function tests.dpad_gets_nothing_more_from_a_repeated_priority()
 	end
 end
 
+function tests.dpad_ignores_a_saved_kind_that_no_longer_exists()
+	local game = wow.new()
+	GamepadAutoBarsDB = { consumableOrder = { "POTIONS", "BANDAGES", "FOOD", "BUFFS", "OTHER" } }
+	game.items, game.bags, game.level = ITEMS, { 929 }, 14
+	put(game, BAR1, 11)
+	game.login()
+	equal(group(game, "none", DPAD), "- - - item:929")
+end
+
 function tests.dpad_keeps_an_order_saved_before_combat_items()
 	local game = wow.new()
 	GamepadAutoBarsDB = { consumableOrder = { "BUFFS", "BANDAGES", "NONE", "POTIONS" } }
