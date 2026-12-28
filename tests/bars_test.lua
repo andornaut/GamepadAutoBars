@@ -1072,7 +1072,7 @@ function tests.dpad_gives_each_button_the_best_item_of_its_kind()
 			["Consumables: Left"] = left,
 		})
 	end
-	local potions, food, buffs = "Potions (health, mana)", "Food and drink", "Other"
+	local potions, food, buffs = "Health and mana potions", "Food and drink", "Other"
 	-- One button prefers mana to health and drink to food.
 	equal(Choose(potions, food, buffs, "None"), "2455 159 3012 -")
 	equal(Choose(food, food, food, food), "4540 2455 159 929")
@@ -1256,7 +1256,7 @@ function tests.dpad_gets_nothing_more_from_a_repeated_priority()
 			["Consumables: 3rd choice"] = third, ["Consumables: 4th choice"] = fourth,
 		})
 	end
-	for _, label in ipairs({ "Potions (health, mana)", "Other", "Food and drink" }) do
+	for _, label in ipairs({ "Health and mana potions", "Other", "Food and drink" }) do
 		local expected = Choose(label, "None", "None", "None")
 		equal(Choose(label, label, "None", "None"), expected)
 		equal(Choose("None", label, "None", "None"), expected)

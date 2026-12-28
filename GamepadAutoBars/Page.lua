@@ -6,7 +6,9 @@ local LABEL_X, CONTROL_X, CONTROL_WIDTH = 37, 270, 230
 -- Two dropdowns in one row
 local HALF_WIDTH, SECOND_X = 160, 445
 local EDIT_WIDTH = CONTROL_X - LABEL_X - 20
-local ROW_HEIGHT, HEADING_HEIGHT, LINE_HEIGHT = 30, 45, 30
+local ROW_HEIGHT, HEADING_HEIGHT, LINE_HEIGHT = 30, 45, 40
+-- The extra space between a row and what follows it. It shows which text and rows belong together.
+local HEADING_GAP, TEXT_GAP, COLUMN_GAP = 14, 24, 10
 local LIST_ROW_HEIGHT, LIST_PADDING = 22, 8
 local EDIT_TEXT = "Edit the gamepad bars"
 local RESET_TEXT, CONFIRM_TEXT = "Reset to defaults", "Press again to reset"
@@ -23,6 +25,7 @@ scroll:SetScrollChild(content)
 
 local controls, items = {}, {}
 local section, height = nil, 0
+local isAfterRow = false
 
 local function IsGamepadMode()
 	return C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad
@@ -148,8 +151,12 @@ end
 
 local function AddControl(control, title, tooltip)
 	PlaceControl(control, CONTROL_X, height, title, tooltip)
-	height = height + ROW_HEIGHT
-	content:SetHeight(height + 10)
+	height, isAfterRow = height + ROW_HEIGHT, true
+	content:SetHeight(height + 16)
+end
+
+local function AddGap(gap)
+	height, isAfterRow = height + (isAfterRow and gap or 0), false
 end
 
 local function AddRow(control, name, tooltip, isUsable)
@@ -175,6 +182,7 @@ function ns.UpdateRows()
 end
 
 function ns.AddHeading(text)
+	AddGap(HEADING_GAP)
 	local heading = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
 	heading:SetPoint("TOPLEFT", 7, -height - 16)
 	heading:SetText(text)
@@ -182,9 +190,9 @@ function ns.AddHeading(text)
 	height = height + HEADING_HEIGHT
 end
 
--- A paragraph below a heading. Below a row, it needs a gap.
-function ns.AddText(text, gap)
-	height = height + (gap or 0)
+-- A paragraph about the rows below it.
+function ns.AddText(text)
+	AddGap(TEXT_GAP)
 	local paragraph = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	paragraph:SetPoint("TOPLEFT", LABEL_X, -height)
 	paragraph:SetWidth(CONTROL_X + CONTROL_WIDTH - LABEL_X)
@@ -262,6 +270,7 @@ end
 
 -- Names the columns above rows of two dropdowns.
 function ns.AddColumnNames(...)
+	AddGap(COLUMN_GAP)
 	for index, x in ipairs({ CONTROL_X, SECOND_X }) do
 		local text = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 		text:SetPoint("BOTTOM", content, "TOPLEFT", x + HALF_WIDTH / 2, -height - 16)

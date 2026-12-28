@@ -144,7 +144,7 @@ Choose a kind of item for each button. By default, potions go on the left and ri
 
 | Kind                      | Contents, most important first                                            |
 | ------------------------- | ------------------------------------------------------------------------- |
-| Potions                   | Mana potion, healing potion                                               |
+| Health and mana potions   | Mana potion, healing potion                                               |
 | Combat items and bandages | Healthstone, item that gives energy or rage, like Thistle Tea, bandage    |
 | Food and drink            | Drink, food                                                               |
 | Other                     | Scroll or elixir, item with another short effect, like a Swiftness Potion |
@@ -188,8 +188,8 @@ In every language, the add-on recognizes the usual healing, mana and rejuvenatio
 To see how the add-on reads your items, enter `/gab consumables`. It lists each consumable in your bags in chat, sorted by item ID, with its type in WoW and what the add-on recognized it as:
 
 ```text
-118 [Minor Healing Potion] · Potion (1) · healing potion (Potions)
-1710 [Greater Healing Potion] · Potion (1) · healing potion (Potions) · skipped, needs level 21
+118 [Minor Healing Potion] · Potion (1) · healing potion (Health and mana potions)
+1710 [Greater Healing Potion] · Potion (1) · healing potion (Health and mana potions) · skipped, needs level 21
 ```
 
 An item can also be "not recognized" or "still loading". Besides its level, an item can be skipped because it's "not for your class" or because "WoW says you can't use it".

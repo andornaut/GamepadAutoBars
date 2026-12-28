@@ -363,12 +363,12 @@ function tests.gab_consumables_lists_how_each_item_is_read()
 	local expected = {
 		"Gamepad Auto Bars: these consumables are in your bags.",
 		"7 [item 7] · Subclass (8) · not recognized",
-		"118 [item 118] · Subclass (1) · healing potion (Potions)",
+		"118 [item 118] · Subclass (1) · healing potion (Health and mana potions)",
 		"998 [item 998] · Subclass (5) · still loading, try again soon",
 		"999 [item 999] · Subclass (0) · not recognized, WoW gives no effect for it",
 		"1251 [item 1251] · Subclass (7) · bandage (Combat items and bandages) · skipped, WoW says you can't use it",
-		"2455 [item 2455] · Subclass (1) · mana potion (Potions) · skipped, not for your class",
-		"2456 [item 2456] · Subclass (1) · healing potion (Potions), mana potion (Potions)",
+		"2455 [item 2455] · Subclass (1) · mana potion (Health and mana potions) · skipped, not for your class",
+		"2456 [item 2456] · Subclass (1) · healing potion (Health and mana potions), mana potion (Health and mana potions)",
 		"3012 [item 3012] · Subclass (4) · scroll or elixir (Other) · skipped, needs level 20",
 	}
 	for index = 1, math.max(#expected, #game.printed) do

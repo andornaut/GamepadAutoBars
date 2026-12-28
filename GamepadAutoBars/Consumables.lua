@@ -2,7 +2,7 @@
 local _, ns = ...
 
 ns.CONSUMABLE_KINDS = {
-	{ "POTIONS", "Potions (health, mana)" },
+	{ "POTIONS", "Health and mana potions" },
 	{ "BANDAGES", "Combat items and bandages" }, -- Was only bandages, and saved options keep the name
 	{ "FOOD", "Food and drink" },
 	{ "BUFFS", "Other" }, -- Was only scrolls and elixirs
@@ -25,8 +25,8 @@ local TYPES = {
 
 -- What each type is called, and its kind.
 local NAMES = {
-	manaPotion = { "mana potion", "Potions" },
-	healthPotion = { "healing potion", "Potions" },
+	manaPotion = { "mana potion", "Health and mana potions" },
+	healthPotion = { "healing potion", "Health and mana potions" },
 	healthstone = { "Healthstone", "Combat items and bandages" },
 	energy = { "item that gives energy", "Combat items and bandages" },
 	rage = { "item that gives rage", "Combat items and bandages" },
