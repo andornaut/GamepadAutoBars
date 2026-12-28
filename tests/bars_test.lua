@@ -1113,6 +1113,36 @@ function tests.dpad_shows_one_item_of_each_type_but_several_other_items()
 	equal(consumables(14, { 2456, 118 }), "- 2456 - 118")
 end
 
+function tests.dpad_replaces_a_used_up_item_on_the_same_button()
+	local game = wow.new()
+	game.items, game.level, game.bags = ITEMS, 14, { 3385, 2455, 929, 118, 2581, 1251, 5512 }
+	put(game, BAR1, 11)
+	game.login()
+	local function UseUp(id)
+		for index, other in ipairs(game.bags) do
+			if other == id then
+				table.remove(game.bags, index)
+			end
+		end
+		game.fire("BAG_UPDATE_DELAYED")
+		game.runTimers()
+		return (group(game, "none", DPAD):gsub("item:", ""))
+	end
+	equal((group(game, "none", DPAD):gsub("item:", "")), "5512 3385 2581 929")
+	equal(UseUp(3385), "5512 2455 2581 929")
+	equal(UseUp(929), "5512 2455 2581 118")
+	equal(UseUp(2581), "5512 2455 1251 118")
+	-- WoW allows no changes in combat, so the next best item comes when it ends.
+	table.insert(game.bags, 3385)
+	equal(UseUp(0), "5512 3385 1251 118")
+	game.inCombat = true
+	equal(UseUp(3385), "5512 3385 1251 118")
+	game.inCombat = false
+	game.fire("PLAYER_REGEN_ENABLED")
+	game.runTimers()
+	equal((group(game, "none", DPAD):gsub("item:", "")), "5512 2455 1251 118")
+end
+
 function tests.dpad_ranks_restricted_items_last_in_their_kind()
 	local function Fill(bags, choices)
 		return consumables(60, bags, choices)
