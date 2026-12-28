@@ -173,7 +173,7 @@ Each line of the table first gets one item, the best one in your bags. Scrolls a
 
 The add-on also skips bandages, scrolls, elixirs and items with a short effect that WoW says you can't use, such as a bandage that needs more First Aid. The order of your bags doesn't matter.
 
-Items that only work in one region or in battlegrounds, like Windstones, come last. They only fill buttons that would stay empty, wherever you are. The add-on finds most of them by their English description, so in other languages some may come earlier.
+Items that only work in some situations come last, such as those for one region, for battlegrounds or for one kind of target. They only fill buttons that would stay empty, whatever your situation is. The add-on finds most of them by their English description, so in other languages some may come earlier.
 
 Choose "None" to skip a choice. Choosing the same kind again adds nothing. The add-on only uses the kinds you choose. Other consumables, like fireworks, never get a button.
 

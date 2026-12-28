@@ -67,11 +67,11 @@ Know({ "healthPotion", "manaPotion" }, { 2456, 9144, 18253 }) -- Rejuvenation an
 Know({ "healthstone" }, { 5509, 5510, 5511, 5512, 9421, 19004, 19005, 19006, 19007, 19008, 19009, 19010, 19011, 19012,
 	19013 })
 Know({ "effect" }, { 12190, 20002 }) -- Dreamless Sleep Potions restore health and mana, but only while you sleep
--- Items that only work in one region or in battlegrounds. IsLocal finds others by their English description.
-local LOCAL = {}
+-- Items that only work in battlegrounds. IsRestricted finds other restrictions by the English description.
+local RESTRICTED = {}
 for _, id in ipairs({ 17348, 17349, 17351, 17352, 19060, 19061, 19062, 19066, 19067, 19068, 19307, 20062, 20063, 20064,
 	20065, 20066, 20067, 20222, 20223, 20224, 20225, 20226, 20227, 20232, 20234, 20235, 20237, 20243, 20244 }) do
-	LOCAL[id] = true
+	RESTRICTED[id] = true
 end
 
 local requested = {}
@@ -87,9 +87,10 @@ local function IsBuff(text)
 	return text:find("%d+ min") ~= nil or text:find("%d+ hour") ~= nil
 end
 
-local function IsLocal(id, text)
-	return LOCAL[id] or text:find("used outside") ~= nil or text:find("only inside") ~= nil
-		or text:find("only be used in") ~= nil
+-- Whether an item has a restriction that the add-on does not check, such as a place or a kind of target.
+local function IsRestricted(id, text)
+	return RESTRICTED[id] or HasWord(text, "only") or text:find("cannot be used") ~= nil
+		or text:find("can't be used") ~= nil or text:find("not usable") ~= nil
 end
 
 -- Returns the types of a consumable from its description: those with a place of their own on the D-pad, "energy",
@@ -176,7 +177,7 @@ local function Classify(item)
 	if not minLevel or not types and text == "" then
 		return nil
 	end
-	item.level, item.isLocal = level, IsLocal(item.id, text)
+	item.level, item.isRestricted = level, IsRestricted(item.id, text)
 	types = types or GetTypes(item, text)
 	if minLevel > UnitLevel("player") then
 		return types, {}, "needs level " .. minLevel
@@ -264,8 +265,8 @@ function ns.PrintConsumables()
 			result = "not recognized, WoW gives no effect for it"
 		elseif problem then
 			result = result .. " · skipped, " .. problem
-		elseif item.isLocal then
-			result = result .. " · used last, only works in some places"
+		elseif item.isRestricted then
+			result = result .. " · used last, only works in some situations"
 		end
 		local name, link = C_Item.GetItemInfo(item.id)
 		print(("%d %s · %s (%d) · %s"):format(item.id, link or name or "?", item.subclassName or "?", item.subclass, result))
@@ -280,7 +281,7 @@ function ns.GetConsumables()
 		return nil
 	end
 	local actions, used, free = {}, {}, 4
-	local canBeLocal = false
+	local canBeRestricted = false
 	local function Place(item, directions)
 		for _, direction in ipairs(directions) do
 			if not actions[direction] and not used[item.id] then
@@ -292,7 +293,7 @@ function ns.GetConsumables()
 	end
 	local function GetNext(name)
 		for _, item in ipairs(lists[name] or {}) do
-			if not used[item.id] and (canBeLocal or not item.isLocal) then
+			if not used[item.id] and (canBeRestricted or not item.isRestricted) then
 				return item
 			end
 		end
@@ -319,7 +320,7 @@ function ns.GetConsumables()
 			buff = GetNext("buff")
 		end
 	end
-	-- Every kind gets its best items before any kind gets its next best. Items that only work in one region come last.
+	-- Every kind gets its best items before any kind gets its next best. Restricted items come last.
 	local isDone
 	repeat
 		local before = free
@@ -330,8 +331,8 @@ function ns.GetConsumables()
 				PlaceKind(kind)
 			end
 		end
-		isDone = free == 0 or free == before and canBeLocal
-		canBeLocal = canBeLocal or free == before
+		isDone = free == 0 or free == before and canBeRestricted
+		canBeRestricted = canBeRestricted or free == before
 	until isDone
 	for _, direction in ipairs(anywhere) do
 		actions[direction] = actions[direction] or {}

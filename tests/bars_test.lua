@@ -1076,7 +1076,7 @@ function tests.dpad_prefers_a_bandage_to_food()
 	equal(consumables(14, { 1251, 2455, 4540, 159 }), "4540 2455 159 1251")
 end
 
-function tests.dpad_puts_items_for_one_region_last()
+function tests.dpad_puts_items_with_a_restriction_last()
 	local function Fill(bags, choices)
 		return consumables(60, bags, choices)
 	end
@@ -1090,6 +1090,12 @@ function tests.dpad_puts_items_for_one_region_last()
 	equal(Fill({ 999010, 929 }), "- 999010 - 929")
 	equal(Fill({ 20243 }, { ["Consumables: 2nd choice"] = "None" }), "- - - -")
 	ITEMS[999010], ITEMS[17348], ITEMS[20243] = nil, nil, nil
+	for _, restriction in ipairs({ "Only works outdoors.", "Can only be used on undead.", "Cannot be used while swimming.",
+		"Can't be used in raids.", "Not usable in dungeons." }) do
+		ITEMS[999011] = { 1, "Restores 900 health. " .. restriction, 1, 70 }
+		equal(Fill({ 999011, 118 }), "999011 - - 118")
+	end
+	ITEMS[999011] = nil
 end
 
 function tests.dpad_skips_items_above_the_level()
