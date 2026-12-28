@@ -1,6 +1,6 @@
 # CurseForge submission
 
-What to enter for Gamepad Auto Bars on [CurseForge](https://authors.curseforge.com), in the order of its forms. [Wago Addons](#wago-addons) uses the same text.
+What to enter for Gamepad Auto Bars on [CurseForge](https://authors.curseforge.com/#/projects/1907552), in the order of its forms. [Wago Addons](#wago-addons) uses the same text.
 
 The description is for version 0.0.4.
 
