@@ -26,8 +26,9 @@ local function AddOptions()
 	for _, group in ipairs(ns.GROUPS) do
 		ns.AddDropdownPair(group.name, group.id, UpdateAll, function() return ns.GetGroupStatus(group.id) end, {
 			choices = ns.SOURCES, db = db.sources, default = group.default, isUsable = AreAutoBarsOn,
-			tooltip = "If two rows have the same choice, the lower row continues where the upper row stops. Class abilities are "
-				.. "totems, forms, stances or auras. Choose \"Leave as it is\" to set up the buttons yourself in WoW's "
+			tooltip = "If two rows have the same choice, the lower row continues where the upper row stops. "
+				.. "Commands and pet commands repeat in the same places. Class abilities are totems, forms, stances "
+				.. "or auras. Choose \"Leave as it is\" to set up the buttons yourself in WoW's "
 				.. "gamepad bar editor.",
 		}, {
 			choices = ns.FALLBACKS, db = db.fallbacks, default = "NONE",
@@ -59,7 +60,7 @@ local function AddOptions()
 			ns.ScheduleUpdate, kinds, AreAutoBarsOn)
 	end
 
-	local commandTooltip = "Choose a command for this direction on the D-pad or the matching A, X, Y or B button."
+	local commandTooltip = "On the letter buttons, Top is Y, Right is B, Bottom is A and Left is X."
 	AddPlaces("Commands",
 		"Choose the four commands for rows set to \"Commands\". You can edit their macros in WoW's macro window.",
 		ns.COMMANDS, db.commands, ns.DEFAULT_COMMANDS, commandTooltip)

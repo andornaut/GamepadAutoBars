@@ -24,7 +24,7 @@ local function CreateButton(row, position)
 end
 
 local function CreateRow(index)
-	local row = { icons = {}, buttons = {} }
+	local row = { cells = {} }
 	local top = -PADDING - (index - 1) * ROW_HEIGHT
 	row.label = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	row.label:SetPoint("LEFT", panel, "TOPLEFT", PADDING, top - ICON_SIZE / 2)
@@ -32,9 +32,9 @@ local function CreateRow(index)
 		local icon = panel:CreateTexture(nil, "ARTWORK")
 		icon:SetSize(ICON_SIZE, ICON_SIZE)
 		icon:SetPoint("TOPLEFT", PADDING + LABEL_WIDTH + (position - 1) * (ICON_SIZE + GAP), top)
-		row.icons[position] = icon
-		row.buttons[position] = CreateButton(index, position)
-		row.buttons[position]:SetPoint("CENTER", icon)
+		local button = CreateButton(index, position)
+		button:SetPoint("CENTER", icon)
+		row.cells[position] = { icon = icon, button = button }
 	end
 	return row
 end
@@ -42,13 +42,14 @@ end
 -- Dims the actions that no gamepad button shows, such as those that the Skip options leave out.
 local function UpdateRow(row, bar)
 	row.label:SetText(bar.name)
-	for position, icon in ipairs(row.icons) do
-		local button = bar.preview[bar.first + position - 1]
-		local texture = button.from and C_ActionBar.GetActionTexture(button.from)
-		row.buttons[position].slot, row.buttons[position].from = bar.first + position - 1, button.from
-		icon:SetTexture(texture or EMPTY_ICON)
-		icon:SetDesaturated(texture ~= nil and not button.isShown)
-		icon:SetAlpha(button.isShown and 1 or 0.4)
+	for position, cell in ipairs(row.cells) do
+		local slot = bar.first + position - 1
+		local preview = bar.preview[slot]
+		local texture = preview.from and C_ActionBar.GetActionTexture(preview.from)
+		cell.button.slot, cell.button.from = slot, preview.from
+		cell.icon:SetTexture(texture or EMPTY_ICON)
+		cell.icon:SetDesaturated(texture ~= nil and not preview.isShown)
+		cell.icon:SetAlpha(preview.isShown and 1 or 0.4)
 	end
 end
 
@@ -62,10 +63,11 @@ function ns.UpdatePictures()
 		UpdateRow(rows[index], bar)
 	end
 	for index, row in ipairs(rows) do
-		row.label:SetShown(index <= #bars)
-		for position, icon in ipairs(row.icons) do
-			icon:SetShown(index <= #bars)
-			row.buttons[position]:SetShown(index <= #bars)
+		local isShown = index <= #bars
+		row.label:SetShown(isShown)
+		for _, cell in ipairs(row.cells) do
+			cell.icon:SetShown(isShown)
+			cell.button:SetShown(isShown)
 		end
 	end
 	panel:SetHeight(2 * PADDING + #bars * ROW_HEIGHT - GAP)

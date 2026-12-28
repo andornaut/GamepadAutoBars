@@ -21,10 +21,17 @@ end
 -- An action that joined has the gamepad slot to take it from. One that stayed has the slot where it is now.
 local function GetNewOrder(bar, cells, others)
 	local order, kept, removed, added = {}, {}, {}, 0
+	-- A spell on the bar can also be a class ability. Match moves within the bar before filtering other sources.
+	local moved = {}
+	for _, cell in ipairs(cells) do
+		if cell.bar == bar and cell.action.slot and ns.HasChanged(cell) then
+			table.insert(moved, cell.action)
+		end
+	end
 	for _, cell in ipairs(cells) do
 		if cell.bar == bar then
 			local action = ns.HasChanged(cell) and ns.Read(cell.slot) or cell.action
-			local isOther = cell.isMixed and ns.Find(others, action)
+			local isOther = not action.slot and cell.isMixed and ns.Find(others, action) and not ns.Find(moved, action)
 			if action.kind and not isOther then
 				table.insert(order, action.slot and action or { from = cell.slot, action = action })
 				kept[action] = true
@@ -54,7 +61,7 @@ local function GetNewOrder(bar, cells, others)
 	return order, removed, added
 end
 
--- Returns the slots that the new order uses, or nil if the bar has too few. Changes as few slots as possible.
+-- Reuse occupied slots before adding empty ones. Return nil if the bar has too few slots.
 local function GetTargets(bar, removed, added)
 	local slots, dropped, last = {}, {}, 0
 	for index = 1, #removed - added do
@@ -167,7 +174,8 @@ local function GetPlans(fills)
 	-- Only bars keep an order, so an action dropped on another source would vanish.
 	for _, fill in ipairs(fills) do
 		for _, cell in ipairs(fill.cells) do
-			if not cell.bar and ns.HasChanged(cell) and ns.Find(lost, ns.Read(cell.slot)) then
+			local action = ns.HasChanged(cell) and ns.Read(cell.slot)
+			if action and ns.Find(lost, action) and (not cell.bar or cell.isMixed and ns.Find(fill.others, action)) then
 				return {}, "An action can only move between buttons that show an action bar."
 			end
 		end

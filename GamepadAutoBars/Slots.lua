@@ -52,7 +52,7 @@ local PICKUP = {
 	flyout = function(action) PickupFlyout(action.id) end,
 }
 
--- Returns false for an action that could not be copied, and leaves its slot empty.
+-- A failed pickup leaves the slot empty and returns false. A pending item retry returns true without changing it.
 function ns.Write(slot, action)
 	if ns.IsSame(ns.Read(slot), action) then
 		return true

@@ -11,7 +11,7 @@ ns.BUTTONS_PER_BAR = 12
 -- First action slot of each normal bar. Bars that WoW does not show work too.
 local BARS = { BAR1 = 1, BAR2 = 61, BAR3 = 49, BAR4 = 25, BAR5 = 37, BAR6 = 145, BAR7 = 157, BAR8 = 169 }
 
--- Groups with the same source share it in this order: the first takes four abilities, the next the following four.
+-- Groups consume shared sources in this order. Commands and pet commands repeat at fixed positions.
 ns.GROUPS = {
 	{ id = "dpad", name = "D-pad", first = 0, positions = DPAD, default = "CONSUMABLES" },
 	{ id = "rtLetters", name = "RT + A, X, Y, B", first = 16, positions = LETTERS, default = "BAR1", isStanceBar = true },
@@ -49,14 +49,14 @@ local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")
 local scheduled, waiting
-local lastFills = {} -- What each fill wrote. Empty while the gamepad bars are not filled.
+local barsLoaded = false
+local lastFills = {} -- Only complete fills serve as a baseline for editor changes.
 local hasEdits -- Whether the next update applies the changes made in WoW's gamepad bar editor
 local isMoving -- Whether an action is being moved between the pictures of the action bars
 local held -- The action that was last taken from a picture, and the slot that it left
 local reported = {}
 local statuses = {} -- What each group holds, for the options
 
--- Every chat message starts here, so that all name the add-on.
 function ns.Say(text)
 	print("Gamepad Auto Bars: " .. text)
 end
@@ -195,7 +195,7 @@ local function ChooseActions(firstOfBar1, isIncluded, getSlot)
 			action.hidden = true
 		end
 	end
-	-- An action does not get a second button, unless it is on two action bars.
+	-- A fallback from a bar may repeat an action from another bar slot.
 	local function IsUsed(source, action)
 		return ns.Find(BARS[source] and usedOthers or used, action) ~= nil
 	end
@@ -333,10 +333,11 @@ local function Update()
 		isMoving = false
 		ReturnHeld()
 	end
-	-- Empty bars everywhere mean that WoW has not loaded them yet.
-	if waiting or not HasActions() then
+	-- Wait for the first action at login. After that, the player can clear the last one.
+	if waiting or not barsLoaded and not HasActions() then
 		return
 	end
+	barsLoaded = true
 	statuses = {}
 	if not GamepadAutoBarsDB.autoBars then
 		lastFills, hasEdits = {}, false
@@ -429,8 +430,8 @@ function ns.MoveAction(slot, from)
 	end
 end
 
--- Returns all normal bars by number, then the bar of the current form. Each comes with what it will hold once the
--- changes made in the editor are applied. Returns nothing while the gamepad bars are not filled.
+-- Preview the normal bars in order, followed by the form bar if the fill includes it.
+-- Return an empty list until at least one fill is complete.
 function ns.GetBars()
 	if #lastFills == 0 then
 		return {}

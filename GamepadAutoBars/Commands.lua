@@ -31,7 +31,7 @@ local PET_COMMANDS = {
 	{ name = "Pet Passive", label = "Pet passive", icon = WOWS .. "Ability_Seal", text = "/petpassive" },
 	{ name = "Pet Defensive", label = "Pet defensive", icon = WOWS .. "Ability_Defend", text = "/petdefensive" },
 }
-ns.COMMAND_PLACES = 4
+local COMMAND_PLACES = 4
 local PET_CLASSES = { HUNTER = true, WARLOCK = true }
 local LOADING_SECONDS = 5
 local QUESTION_MARK = 134400
@@ -43,8 +43,8 @@ local function GetWanted(command)
 	return { icon = GetFileIDFromPath(command.icon) or QUESTION_MARK, text = command.text }
 end
 
--- WoW numbers the pictures of add-ons below zero, and not the same way each time it starts. Such a number, or none, is
--- not an icon that the user chose.
+-- WoW assigns negative IDs to add-on icons. These IDs can change between sessions, so a different
+-- negative ID alone does not tell us whether the user edited the macro.
 local function IsPictureLost(icon)
 	return not icon or icon <= 0 or icon == QUESTION_MARK
 end
@@ -56,12 +56,13 @@ local function Refresh(command)
 	local _, icon, text = GetMacroInfo(command.name)
 	text = strtrim(text) -- WoW ends the text with a line break.
 	local isUnedited = text == last.text and (icon == last.icon or IsPictureLost(icon))
-	if isUnedited and (icon ~= wanted.icon or text ~= wanted.text) then
+	if icon ~= wanted.icon or text ~= wanted.text then
+		if not isUnedited then
+			return
+		end
 		EditMacro(GetMacroIndexByName(command.name), nil, wanted.icon, wanted.text)
-		made[command.name] = wanted
-	elseif icon == wanted.icon and text == wanted.text then
-		made[command.name] = wanted
 	end
+	made[command.name] = wanted
 end
 
 -- Returns false when the account has no room for another macro.
@@ -79,7 +80,7 @@ local function Create(command)
 	return true
 end
 
--- Whether WoW has had time to load the macros. If not, an update follows once it has.
+-- The login timer schedules a retry if a caller needed macros during the loading window.
 function ns.AreMacrosLoaded()
 	isWaiting = isWaiting or not areMacrosLoaded
 	return areMacrosLoaded
@@ -101,7 +102,7 @@ end
 -- Returns the actions for the top, right, bottom and left button, or nil while WoW may still be loading the macros.
 local function GetActions(commands, chosen)
 	local actions = {}
-	for place = 1, ns.COMMAND_PLACES do
+	for place = 1, COMMAND_PLACES do
 		local command = commands[chosen[place]]
 		local isReady = command and Prepare(command)
 		if command and isReady == nil then
@@ -119,7 +120,7 @@ local function Index(commands)
 	for index, command in ipairs(commands) do
 		byName[command.name] = command
 		choices[index] = { command.name, command.label }
-		if index <= ns.COMMAND_PLACES then
+		if index <= COMMAND_PLACES then
 			defaults[index] = command.name
 		end
 	end

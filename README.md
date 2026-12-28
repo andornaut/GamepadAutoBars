@@ -26,7 +26,7 @@ git clone https://github.com/andornaut/GamepadAutoBars.git
 cp -r GamepadAutoBars/GamepadAutoBars "/path/to/World of Warcraft/_forever_/Interface/AddOns/"
 ```
 
-Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>. It uses the first action on Action Bar 1.
+Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>. By default, it uses the first action on Action Bar 1 or your current form or stance bar, skipping items and trade skills.
 
 If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion).
 
@@ -49,14 +49,15 @@ Each row in the options sets the [source](#sources) for four buttons. Here are t
 
 The add-on fills <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> in that order. On the D-pad, it goes up, right, down, left. It skips empty buttons on your action bars, so only the order matters.
 
-If two rows have the same choice, the lower row continues where the upper row stops. For "Commands" and "Pet commands", each row shows the same four commands in the same places.
+If two rows have the same "Fill with" source, the lower row continues where the upper row stops. "Consumables" supplies at most four items, so only the first such row gets them. "Commands" and "Pet commands" repeat in the same places on each row.
 
 "Fill with" sets the source of a row, and "If empty" sets a second one for any buttons left empty:
 
 - "If empty" is "None" for every row by default
-- The add-on fills all rows from "Fill with" first. "If empty" only uses actions that no row got from "Fill with", so choosing the same source in both columns adds nothing
-- An action won't appear on two buttons unless it's on two action bars
-- If you set "Fill with" to "Consumables" and run out of potions, the button can show an action from "If empty" instead
+- The add-on fills all rows from "Fill with" first. Choosing the same source in both columns adds nothing
+- "If empty" skips actions already shown unless both copies come from action bars
+- "Leave as it is" turns off "If empty" for that row and keeps your choice for later
+- If you run out of potions, "Consumables" tries the other kinds you chose before "If empty" fills any remaining gaps
 
 ### Gamepad bar editor
 
@@ -73,9 +74,10 @@ When you close the editor, your action bars take the order of your gamepad bars:
 - An action you move to another row goes to that row's action bar
 - An action you remove also comes off its action bar
 
-Only rows filled from an action bar keep changes you make on the gamepad bars. The add-on undoes your changes and tells you in chat if you:
+On automatic rows, you can rearrange actions from an action bar even when it's the "If empty" source. The add-on undoes your changes and tells you in chat if you do any of the following.
 
-- Move an action from an action bar to a row set to "Consumables", "Trade skills" or "Commands"
+- Move an action from an action bar to an automatic row with no action bar in either column
+- Move a spell to another bar where it would be lost because it also counts as a class ability
 - Move an action to a full action bar
 - Close the editor while you're still moving an action
 
@@ -83,7 +85,9 @@ If you drop an icon on a gamepad button that the add-on fills, it goes back to i
 
 ## Configuration
 
-Open the options with `/gab` or from the add-on menu by the minimap. [`/gab consumables`](#consumables) lists the consumables in your bags instead. The options apply to every character on your account. At the bottom, "Edit the gamepad bars" opens WoW's gamepad bar editor and "Reset to defaults" resets everything on the page.
+Outside combat, open the options with `/gab` or from the add-on menu by the minimap. [`/gab consumables`](#consumables) lists the consumables in your bags instead. The options apply to every character on your account.
+
+In gamepad mode, use "Edit the gamepad bars" at the bottom of the page to open WoW's editor outside combat. To reset every option on the page, choose "Reset to defaults", then "Press again to reset".
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
@@ -94,7 +98,7 @@ When the gamepad cursor or the mouse is on a row under "Gamepad bars", the text 
 - "4 still loading" while WoW loads the items or macros
 - "1 not allowed by WoW" when WoW refused an action
 
-If the first row set to "Consumables" isn't full of them, the text also names what's missing, such as "Found no usable bandage in your bags." It leaves this out if WoW has no data for one of your items. The text updates when your bags or the options change.
+If the first row set to "Consumables" has too few items, the text can also name missing items, such as "Found no usable bandage in your bags." It leaves this out if WoW has no data for one of your items. The text updates when your bags or the options change.
 
 ### Sources
 
@@ -122,13 +126,14 @@ If the first row set to "Consumables" isn't full of them, the text also names wh
 | Target previous enemy    | Previous Enemy | Selects the previous enemy                                   |
 | Target self              | Self           | Selects you                                                  |
 
-"Top", "Right", "Bottom" and "Left" set the command on each button. "None" leaves it empty.
+On the letter buttons, "Top" sets the command on Y, "Right" on B, "Bottom" on A and "Left" on X. "None" leaves the button empty unless "If empty" fills it.
 
 By default, the buttons show Party 1, Assist, Self and Last Target, in that order. For "Pet commands", they show Follow, Assist, Stay and Attack. Any character can set up pet commands, but only hunters and warlocks see them on their buttons.
 
 Commands and pet commands are general macros, named like Assist and Pet Attack:
 
 - When a row uses a command, the add-on creates the macro if it's missing and keeps it up to date
+- If your general macro list is full, free a slot and enter `/reload` to create a missing command
 - If you edit a macro, the add-on leaves it alone
 - You can delete a macro once nothing uses it. If it's still in use, it comes back with its original icon and text
 
@@ -177,7 +182,7 @@ The add-on picks the best item of a type like this:
 | Items that give energy | Rogues and druids              |
 | Items that give rage   | Warriors and druids            |
 
-The add-on also skips bandages, scrolls, elixirs and items with a short effect that WoW says you can't use, such as a bandage that needs more First Aid. The order of your bags doesn't matter.
+The add-on also checks whether WoW lets you use bandages, items that give energy or rage, and items in "Other". For example, it skips a bandage that needs more First Aid. The order of your bags doesn't matter.
 
 Items that only work in some situations come last in their kind, such as those for one region, for battlegrounds or for one kind of target. Potions like that count as "Other". The add-on doesn't check your situation. It finds most of these items by their English description, so in other languages some may come earlier.
 
@@ -202,7 +207,7 @@ Requires Docker and GNU Make.
 make check    # tests and lint, in containers
 make test     # Lua tests
 make lint     # luacheck, Prettier, markdownlint and shellcheck
-make package  # build dist/GamepadAutoBars-<version>.zip (requires zip)
+make package  # build dist/GamepadAutoBars-<version>.zip and its .sha256 checksum (requires zip and sha256sum)
 ```
 
 `npm install` adds a commit hook that formats the staged files with Prettier.

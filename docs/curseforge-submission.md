@@ -87,7 +87,7 @@ Changes in 0.0.3:
 - Choose what each D-pad button shows, such as potions or combat items, and what replaces it when you run out
 - Consumables are chosen by item level, and only if your class and level can use them
 - The usual healing and mana potions, Healthstones and bandages work in every language
-- In the options, each row shows what it holds and names consumables you're missing
+- In the options, each automatic row shows what it holds. The first row set to "Consumables" can also list missing items
 - `/gab consumables` lists how the add-on reads each item in your bags
 - "If empty" is now "None" for every row by default. Your own choices don't change
 - The Steam Controller controls moved to a separate add-on, [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion)

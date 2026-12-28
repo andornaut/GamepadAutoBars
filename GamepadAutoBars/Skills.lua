@@ -10,7 +10,7 @@ function ns.GetClassAbilities()
 	if HasMultiCastActionBar() then
 		for index = 1, TOTEMS do
 			local kind, id = GetActionInfo(FIRST_TOTEM_SLOT + index - 1)
-			actions[index] = kind == "spell" and { kind = kind, id = id } or nil
+			actions[index] = kind == "spell" and { kind = kind, id = id } or {}
 		end
 		return actions
 	end
@@ -43,22 +43,26 @@ local function AddProfession(index, groups, names)
 	end
 end
 
+local function AddProfessions(groups, names, ...)
+	for index = 1, select("#", ...) do
+		local profession = select(index, ...)
+		if profession then
+			AddProfession(profession, groups, names)
+		end
+	end
+end
+
 -- Whether WoW allows the skill now: Fishing needs a fishing pole in hand. Having too little mana does not count.
 local function IsAvailable(action)
 	local isUsable, isShortOfPower = C_Spell.IsSpellUsable(action.id)
 	return isUsable or isShortOfPower
 end
 
--- Returns what acts on the world first (Fishing), then profession windows, then their camping windows. What is not
--- available now comes after all of these. Also returns the names of all.
+-- Order world actions first, then profession windows, then other skills. Unavailable skills come last.
+-- Include their names so the trade skill filter can still skip them on normal bars.
 function ns.GetTradeSkills()
 	local groups, names = { {}, {}, {} }, {}
-	local professions = { GetProfessions() }
-	for index = 1, select("#", GetProfessions()) do
-		if professions[index] then
-			AddProfession(professions[index], groups, names)
-		end
-	end
+	AddProfessions(groups, names, GetProfessions())
 	local actions, unavailable = {}, {}
 	for _, group in ipairs(groups) do
 		for _, action in ipairs(group) do

@@ -2,7 +2,7 @@ local wow = dofile("tests/wow.lua")
 local BAR1, BAR2, BAR3, BAR4, BAR6 = 1, 61, 49, 25, 145
 local TOTEMS = 133
 
--- First gamepad slot of each group's bar, then the slot order of its letters and D-pad.
+-- Storage offsets omit the four reserved letters on the unmodified layer.
 local LAYERS = { none = 0, LT = 4, RT = 12, both = 20 }
 local LETTERS, DPAD = { 8, 5, 6, 7 }, { 2, 3, 4, 1 }
 
@@ -84,6 +84,17 @@ function tests.waits_for_bars_to_load()
 	equal(game.writes, 0)
 end
 
+function tests.clearing_the_last_action_still_allows_updates_and_restoration()
+	local game = wow.new()
+	put(game, BAR1, 11)
+	put(game, wow.GAMEPAD_SLOT + LAYERS.RT + 7, 999)
+	game.login()
+	change(game, function() game.actions[BAR1] = nil end)
+	equal(group(game, "RT", LETTERS), "- - - -")
+	game.tick("Enable automatic gamepad bars", false)
+	equal(group(game, "RT", LETTERS), "999 - - -")
+end
+
 function tests.waits_for_combat_and_a_held_action()
 	local game = wow.new()
 	game.inCombat = true
@@ -128,6 +139,16 @@ function tests.totems_keep_their_buttons_and_a_fallback_fills_the_rest()
 	put(game, BAR3, 8154, 50, 51)
 	game.login()
 	equal(group(game, "both", LETTERS), "3599 8154 50 36")
+end
+
+function tests.a_totem_fallback_skips_unlearned_elements()
+	local game = wow.new()
+	GamepadAutoBarsDB = { sources = { bothLetters = "NONE" }, fallbacks = { rtLetters = "CLASS" } }
+	game.hasTotems = true
+	put(game, TOTEMS, false, 8154, false, 36)
+	put(game, BAR1, 11, 12)
+	game.login()
+	equal(group(game, "RT", LETTERS), "11 12 8154 36")
 end
 
 function tests.a_fallback_fills_empty_buttons_with_what_no_group_shows()
@@ -311,19 +332,23 @@ function tests.a_picture_that_wow_does_not_know_yet_is_a_question_mark()
 	equal(select(2, GetMacroInfo("Assist")), 134400)
 end
 
-function tests.pet_commands_are_for_classes_with_a_pet()
-	for class, expected in pairs({
-		HUNTER = "macro:Pet Follow macro:Pet Assist macro:Pet Stay macro:Pet Attack",
-		SHAMAN = "- - - -",
-	}) do
+function tests.pet_commands_repeat_in_the_same_places_only_for_hunters_and_warlocks()
+	for class, hasPet in pairs({ HUNTER = true, WARLOCK = true, SHAMAN = false }) do
 		local game = wow.new()
+		local function check(positions, commands)
+			local expected = hasPet and commands or "- - - -"
+			equal(class .. " " .. group(game, "LT", positions), class .. " " .. expected)
+		end
 		game.class = class
 		put(game, BAR1, 11)
 		game.login()
 		game.choose("LT + D-pad", "Pet commands")
-		equal(group(game, "LT", DPAD), expected)
+		check(DPAD, "macro:Pet Follow macro:Pet Assist macro:Pet Stay macro:Pet Attack")
 		game.choose("Pet commands: Top", "Pet passive")
 		equal(GamepadAutoBarsDB.petCommands[1], "Pet Passive")
+		game.choose("LT + A, X, Y, B", "Pet commands")
+		check(LETTERS, "macro:Pet Stay macro:Pet Attack macro:Pet Passive macro:Pet Assist")
+		check(DPAD, "macro:Pet Passive macro:Pet Assist macro:Pet Stay macro:Pet Attack")
 	end
 end
 
@@ -365,11 +390,15 @@ function tests.every_command_has_its_picture()
 	local ns = game.login()
 	for _, choice in ipairs(ns.COMMANDS) do
 		game.choose("Commands: Top", choice[2])
+		if choice[1] ~= "NONE" then
+			local path = "GamepadAutoBars/Commands/" .. choice[1]:gsub(" ", "")
+			local file = assert(io.open(path .. ".tga"))
+			file:close()
+			local _, icon = GetMacroInfo(choice[1])
+			equal(icon, assert(game.fileIDs["Interface\\AddOns\\" .. path:gsub("/", "\\")], path))
+		end
 	end
 	equal(#game.macros, #ns.COMMANDS) -- None has no macro, and Heal is not ours
-	for path in pairs(game.fileIDs) do
-		assert(not path:find("AddOns") or io.open(path:gsub("Interface\\AddOns\\", ""):gsub("\\", "/") .. ".tga"), path)
-	end
 end
 
 function tests.commands_wait_until_macros_are_loaded()
@@ -631,6 +660,29 @@ function tests.editor_move_to_a_full_bar_is_undone()
 	equal(bar(game, BAR2, 2), "61 item:5")
 	equal(group(game, "RT", LETTERS), "11 12 - -")
 	assert(printed(game, "is full"))
+end
+
+function tests.editor_keeps_a_bar_spell_also_listed_as_a_class_ability()
+	local game = wow.new()
+	GamepadAutoBarsDB = { fallbacks = { rtLetters = "CLASS" } }
+	game.forms = { 5487 }
+	put(game, BAR1, 5487, 11, 12)
+	game.login()
+	edit(game, { "RT", X, "RT", Y })
+	equal(bar(game, BAR1, 3), "5487 12 11")
+	edit(game, { "RT", A, "RT", X })
+	equal(bar(game, BAR1, 3), "12 5487 11")
+end
+
+function tests.editor_undoes_a_move_that_a_mixed_destination_would_discard()
+	local game = wow.new()
+	GamepadAutoBarsDB = { fallbacks = { ltLetters = "CLASS" } }
+	game.forms = { 5487 }
+	put(game, BAR1, 5487)
+	game.login()
+	edit(game, { "RT", A, "LT", A })
+	equal(bar(game, BAR1, 1), "5487")
+	assert(printed(game, "that change was undone"))
 end
 
 function tests.editor_reorders_the_bar_behind_class_abilities()

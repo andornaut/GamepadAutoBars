@@ -137,14 +137,18 @@ local function GetBagConsumables()
 	return items
 end
 
--- Asks for an item's data once, so an item without a description cannot hold up the others. Returns whether it asked.
 local function RequestData(item)
+	C_Item.RequestLoadItemDataByID(item.id)
+	C_Spell.RequestLoadSpellData(item.spell)
+end
+
+-- Asks for an item's data once, so an item without a description cannot hold up the others. Returns whether it asked.
+local function RequestDataOnce(item)
 	if requested[item.id] then
 		return false
 	end
 	requested[item.id] = true
-	C_Item.RequestLoadItemDataByID(item.id)
-	C_Spell.RequestLoadSpellData(item.spell)
+	RequestData(item)
 	return true
 end
 
@@ -203,15 +207,15 @@ local function Classify(item)
 	return types, usable, #usable == 0 and problem or nil
 end
 
--- Returns a list of usable items for each type, the best first, or nil while WoW is loading data. Also returns whether
--- WoW had the data of every item.
+-- Return nil when requesting new data. On retry, rank the available items even if some data is still missing.
+-- The second result tells the caller whether it can report missing items.
 local function FindItems()
 	local lists, isLoading, isSure = {}, false, true
 	for _, item in ipairs(GetBagConsumables()) do
 		local types, usable = Classify(item)
 		isSure = isSure and types ~= nil and item.spell ~= nil
 		if not types then
-			isLoading = RequestData(item) or isLoading
+			isLoading = RequestDataOnce(item) or isLoading
 		end
 		for _, itemType in ipairs(usable or {}) do
 			local name = (itemType == "energy" or itemType == "rage") and "power" or itemType
@@ -270,8 +274,7 @@ function ns.PrintConsumables()
 		local result = #names > 0 and table.concat(names, ", ") or "not recognized"
 		if not types then
 			-- Not noted as requested, because the next fill must still wait for it.
-			C_Item.RequestLoadItemDataByID(item.id)
-			C_Spell.RequestLoadSpellData(item.spell)
+			RequestData(item)
 			result = "still loading, try again soon"
 		elseif not item.spell then
 			result = "not recognized, WoW gives no effect for it"

@@ -98,12 +98,13 @@ local function OpenList(dropdown)
 	list:SetPoint("TOPLEFT", dropdown, "BOTTOMLEFT", 0, -2)
 	list:SetWidth(dropdown:GetWidth())
 	list:SetHeight(#dropdown.choices * LIST_ROW_HEIGHT + 2 * LIST_PADDING)
+	local value = dropdown.GetValue()
 	local current = items[1]
 	for index, item in ipairs(items) do
 		local choice = dropdown.choices[index]
 		item:SetShown(choice ~= nil)
 		if choice then
-			local isCurrent = choice[1] == dropdown.GetValue()
+			local isCurrent = choice[1] == value
 			item.value = choice[1]
 			item:SetNormalFontObject(isCurrent and "GameFontNormal" or "GameFontHighlight")
 			item:SetText(choice[2])
@@ -140,13 +141,17 @@ function ns.UpdateTooltip()
 	end
 end
 
--- Puts a control in the row that starts at the given height.
-local function PlaceControl(control, x, top, title, tooltip)
-	control:SetPoint("LEFT", content, "TOPLEFT", x, -top - ROW_HEIGHT / 2)
+local function RegisterControl(control, title, tooltip)
 	control.title, control.tooltip = title, tooltip
 	control:SetScript("OnEnter", ShowTooltip)
 	control:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	table.insert(controls, control)
+end
+
+-- Puts a control in the row that starts at the given height.
+local function PlaceControl(control, x, top, title, tooltip)
+	control:SetPoint("LEFT", content, "TOPLEFT", x, -top - ROW_HEIGHT / 2)
+	RegisterControl(control, title, tooltip)
 end
 
 local function AddControl(control, title, tooltip)
@@ -323,10 +328,7 @@ local function AddEditButton(tooltip)
 	button:SetEnabled(IsGamepadMode()) -- WoW reloads the interface when the mode changes
 	button:SetMotionScriptsWhileDisabled(true)
 	button:SetScript("PreClick", function() HideUIPanel(SettingsPanel) end)
-	button.title, button.tooltip = EDIT_TEXT, tooltip
-	button:SetScript("OnEnter", ShowTooltip)
-	button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-	table.insert(controls, button)
+	RegisterControl(button, EDIT_TEXT, tooltip)
 	local top = -height - ROW_HEIGHT / 2
 	local function Attach()
 		button:SetParent(content)
