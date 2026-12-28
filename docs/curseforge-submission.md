@@ -2,7 +2,7 @@
 
 What to enter for Gamepad Auto Bars on [CurseForge](https://authors.curseforge.com), in the order of its forms. [Wago Addons](#wago-addons) uses the same text.
 
-The description and changelog are for version 0.0.3. Version 0.0.2 doesn't have [these changes](#changelog), so paste the description when you upload the new file.
+The description and changelog are for version 0.0.4.
 
 ## Project
 
@@ -71,26 +71,20 @@ This add-on is not affiliated with Blizzard Entertainment.
 
 Download the archive from the GitHub release, or run `make package` to build it.
 
-| Field        | Value                                      |
-| ------------ | ------------------------------------------ |
-| File         | `GamepadAutoBars-<version>.zip`            |
-| Display name | `GamepadAutoBars-<version>`                |
-| Release type | Release                                    |
-| Game version | WoW Forever 1.60.1 and 1.60.2              |
-| Changelog    | [Copy from below](#changelog), as Markdown |
+| Field        | Value                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| File         | `GamepadAutoBars-<version>.zip`                                                                  |
+| Display name | `GamepadAutoBars-<version>`                                                                      |
+| Release type | Release                                                                                          |
+| Game version | WoW Forever 1.60.1 and 1.60.2, which are `Interface` 16001 and 16002 in the add-on's `.toc` file |
+| Changelog    | [Copy from below](#changelog), as Markdown                                                       |
 
 ### Changelog
 
-Changes in 0.0.3:
+Changes in 0.0.4:
 
 ```markdown
-- Choose what each D-pad button shows, such as potions or combat items, and what replaces it when you run out
-- Consumables are chosen by item level, and only if your class and level can use them
-- The usual healing and mana potions, Healthstones and bandages work in every language
-- In the options, each automatic row shows what it holds. The first row set to "Consumables" can also list missing items
-- `/gab consumables` lists how the add-on reads each item in your bags
-- "If empty" is now "None" for every row by default. Your own choices don't change
-- The Steam Controller controls moved to a separate add-on, [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion)
+- Lists WoW Forever 1.60.2 as a supported version, next to 1.60.1
 ```
 
 ## Wago Addons
