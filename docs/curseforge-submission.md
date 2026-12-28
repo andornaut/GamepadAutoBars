@@ -65,7 +65,7 @@ The usual healing and mana potions, Healthstones and bandages work in every lang
 
 ## More
 
-If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion). Each add-on also works on its own.
+If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion).
 
 The [source and the full guide](https://github.com/andornaut/GamepadAutoBars) are on GitHub, where you can also report problems.
 
