@@ -212,7 +212,7 @@ local function AssertDefaults(game, texts)
 	end
 end
 
--- Every saved option as text by its path, without the two that enable a part of the addon and the record of macros.
+-- Every saved option as text by its path, without the two that enable a part of the add-on and the record of macros.
 local function GetSaved(value, path, saved)
 	if type(value) ~= "table" then
 		saved[path] = tostring(value)
@@ -392,7 +392,7 @@ end
 function tests.the_slash_command_and_the_addon_menu_open_the_options()
 	for name, getOpen in pairs({
 		["slash command"] = function() return SlashCmdList.GAMEPADAUTOBARS end,
-		["addon menu"] = function() return GamepadAutoBars_OpenOptions end,
+		["add-on menu"] = function() return GamepadAutoBars_OpenOptions end,
 	}) do
 		local game = wow.new()
 		game.login()

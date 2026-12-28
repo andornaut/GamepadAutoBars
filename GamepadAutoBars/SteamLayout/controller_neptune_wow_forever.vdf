@@ -2,7 +2,7 @@
 {
 	"version"		"3"
 	"title"		"WoW Forever"
-	"description"		"For the Gamepad Auto Bars addon. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4, R4, L5, R5 and holding View or Menu: set in the addon's options."
+	"description"		"For the Gamepad Auto Bars add-on. Right pad: mouse, tap or press selects, twice uses. Left pad: swipe zooms. L4, R4, L5, R5 and holding View or Menu: set in the add-on's options."
 	"controller_type"		"controller_neptune"
 	"group"
 	{

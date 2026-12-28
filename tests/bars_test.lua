@@ -267,11 +267,11 @@ end
 function tests.commands_update_their_macros_unless_edited()
 	local OLD, MINE, QUESTION_MARK, OURS = 1, 2, 134400, "ours"
 	for name, case in pairs({
-		-- The macro, what the addon last gave it, and the icon and text to expect.
+		-- The macro, what the add-on last gave it, and the icon and text to expect.
 		["from an older version"] = { { OLD, "/old" }, { OLD, "/old" }, { OURS, "/assist" } },
 		["with an edited text"] = { { OLD, "/mine" }, { OLD, "/old" }, { OLD, "/mine" } },
 		["with an edited icon"] = { { MINE, "/old" }, { OLD, "/old" }, { MINE, "/old" } },
-		["that the addon did not make"] = { { OLD, "/old" }, nil, { OLD, "/old" } },
+		["that the add-on did not make"] = { { OLD, "/old" }, nil, { OLD, "/old" } },
 		["with the number of an earlier start"] = { { -50, "/assist" }, { -60, "/assist" }, { OURS, "/assist" } },
 		["with a question mark"] = { { QUESTION_MARK, "/assist" }, { -60, "/assist" }, { OURS, "/assist" } },
 		["without a record, as on another computer"] = { { -50, "/assist" }, nil, { OURS, "/assist" } },
@@ -337,7 +337,7 @@ function tests.options_say_that_consumables_need_english_only_in_other_languages
 	end
 end
 
--- WoW cuts off longer names, and the addon would then not find its own macro.
+-- WoW cuts off longer names, and the add-on would then not find its own macro.
 function tests.command_names_fit_in_a_macro_name()
 	local ns = wow.new().login()
 	for _, choices in ipairs({ ns.COMMANDS, ns.PET_COMMANDS }) do
@@ -918,7 +918,7 @@ function tests.a_picture_dropped_on_a_gamepad_button_goes_back_when_the_editor_c
 		click(game, "1_1")
 		drop(game, wow.GAMEPAD_SLOT + LAYERS.LT + A - 1)
 		game.cursor = nil
-		-- Combat starts before the addon has reacted.
+		-- Combat starts before the add-on has reacted.
 		game.inCombat = true
 		game.runTimers()
 		game.inCombat = false

@@ -4,17 +4,17 @@ What to enter on [CurseForge](https://authors.curseforge.com) and [Wago Addons](
 
 ## Project
 
-| Field                 | Value                                                             |
-| --------------------- | ----------------------------------------------------------------- |
-| Name                  | Gamepad Auto Bars                                                 |
-| Logo                  | [`media/logo.png`](../media/logo.png), 400x400                    |
-| Main category         | Action Bars                                                       |
-| Additional categories | HUDs, Miscellaneous, if available                                 |
-| License               | MIT                                                               |
-| Source                | `https://github.com/andornaut/GamepadAutoBars`                    |
-| Issues                | `https://github.com/andornaut/GamepadAutoBars/issues`             |
-| Description           | [`addon-page.md`](./addon-page.md) without its title, as Markdown |
-| Screenshots           | The files in [`screenshots`](../screenshots)                      |
+| Field                 | Value                                                               |
+| --------------------- | ------------------------------------------------------------------- |
+| Name                  | Gamepad Auto Bars                                                   |
+| Logo                  | [`media/logo.png`](../media/logo.png), 400x400                      |
+| Main category         | Action Bars                                                         |
+| Additional categories | HUDs, Miscellaneous, if available                                   |
+| License               | MIT                                                                 |
+| Source                | `https://github.com/andornaut/GamepadAutoBars`                      |
+| Issues                | `https://github.com/andornaut/GamepadAutoBars/issues`               |
+| Description           | [`add-on-page.md`](./add-on-page.md) without its title, as Markdown |
+| Screenshots           | The files in [`screenshots`](../screenshots)                        |
 
 Summary:
 
@@ -26,13 +26,13 @@ Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW For
 
 Run `make package` to build the archive, or download it from the GitHub release.
 
-| Field        | Value                                                                     |
-| ------------ | ------------------------------------------------------------------------- |
-| File         | `dist/GamepadAutoBars-<version>.zip`                                      |
-| Display name | `GamepadAutoBars-<version>`                                               |
-| Release type | Release on CurseForge, Stable on Wago                                     |
-| Game version | WoW Forever 1.60.1, which is `Interface` 16001 in the addon's `.toc` file |
-| Changelog    | "First release." for the first release, then the GitHub release notes     |
+| Field        | Value                                                                      |
+| ------------ | -------------------------------------------------------------------------- |
+| File         | `dist/GamepadAutoBars-<version>.zip`                                       |
+| Display name | `GamepadAutoBars-<version>`                                                |
+| Release type | Release on CurseForge, Stable on Wago                                      |
+| Game version | WoW Forever 1.60.1, which is `Interface` 16001 in the add-on's `.toc` file |
+| Changelog    | "First release." for the first release, then the GitHub release notes      |
 
 Mention any changes to the Steam layout in the changelog because players copy the file themselves.
 

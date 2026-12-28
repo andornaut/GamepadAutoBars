@@ -10,7 +10,7 @@ Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW For
 - Lets you choose what goes on each group of four buttons
 - Shows your action bars while WoW's gamepad bar editor is open. If you move an action in the editor, it moves on your action bar too
 
-Install the addon and turn on Gamepad (Alpha) mode in WoW's options. Hold RT, LT or both to see your actions. Enter `/gab` to open the options.
+Install the add-on and turn on Gamepad (Alpha) mode in WoW's options. Hold RT, LT or both to see your actions. Enter `/gab` to open the options.
 
 Only consumables with English descriptions work. If you play in another language, some or all consumables may be missing from your gamepad bars.
 
@@ -47,6 +47,6 @@ SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
 
 If an update changes the Steam layout, the changelog will say so. Copy the file again when that happens.
 
-This addon is not affiliated with Blizzard Entertainment or Valve.
+This add-on is not affiliated with Blizzard Entertainment or Valve.
 
 The [source and the full guide](https://github.com/andornaut/GamepadAutoBars) are on GitHub, where you can also report problems.

@@ -1,4 +1,4 @@
--- The options, opened with /gab or from WoW's addon menu. Loads last: the other files set the defaults it shows.
+-- The options, opened with /gab or from WoW's add-on menu. Loads last: the other files set the defaults it shows.
 local _, ns = ...
 local category
 
@@ -10,7 +10,7 @@ local function AddOptions()
 	local function AreAutoBarsOn() return db.autoBars end
 
 	ns.AddHeading("Gamepad bars")
-	ns.AddText("Choose what goes on the four buttons in each row. The addon keeps them up to date.")
+	ns.AddText("Choose what goes on the four buttons in each row. The add-on keeps them up to date.")
 	AddCheckbox("autoBars", "Enable automatic gamepad bars", function()
 		ns.ScheduleUpdate()
 		ns.UpdateRows()
@@ -67,7 +67,7 @@ local function AddOptions()
 
 	ns.AddHeading("Steam Controller")
 	ns.AddText("These options only work with the WoW Forever layout in Steam. To install it:\n\n"
-		.. "1. Copy the file in this addon's SteamLayout folder into Steam's controller_base/templates folder\n"
+		.. "1. Copy the file in this add-on's SteamLayout folder into Steam's controller_base/templates folder\n"
 		.. "2. Restart Steam\n"
 		.. "3. Choose the \"WoW Forever\" template in Steam's controller settings\n"
 		.. "4. Tick \"Enable Steam layout\"\n\n"
@@ -108,5 +108,5 @@ frame:SetScript("OnEvent", function()
 	AddOptions()
 	SLASH_GAMEPADAUTOBARS1 = "/gab"
 	SlashCmdList.GAMEPADAUTOBARS = ns.OpenOptions
-	GamepadAutoBars_OpenOptions = ns.OpenOptions -- Named in the .toc for the addon menu
+	GamepadAutoBars_OpenOptions = ns.OpenOptions -- Named in the .toc for the add-on menu
 end)

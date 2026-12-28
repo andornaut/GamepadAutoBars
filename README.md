@@ -37,7 +37,7 @@ Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check that i
 
 If you have a Steam Controller, also [set up its layout](#set-up-the-steam-layout).
 
-To update, replace the addon folder and restart WoW.
+To update, replace the add-on folder and restart WoW.
 
 ## Usage
 
@@ -54,14 +54,14 @@ Each row in the options sets the [source](#sources) for four buttons. Here are t
 | <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class abilities, then Action Bar 3                             |
 | <kbd>LT</kbd> + <kbd>RT</kbd> + D-pad                                                  | Action Bar 4                                                   |
 
-The addon fills <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> in that order. On the D-pad, it goes up, right, down, left. It skips empty buttons on your action bars, so only the order matters.
+The add-on fills <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> in that order. On the D-pad, it goes up, right, down, left. It skips empty buttons on your action bars, so only the order matters.
 
 If two rows have the same choice, the lower row continues where the upper row stops. For "Commands" and "Pet commands", each row shows the same four commands in the same places.
 
 "Fill with" sets the source of a row, and "If empty" sets a second one for any buttons left empty:
 
 - "If empty" defaults to "None" except for <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>
-- The addon fills all rows from "Fill with" first. "If empty" only uses actions that no row got from "Fill with", so choosing the same source in both columns adds nothing
+- The add-on fills all rows from "Fill with" first. "If empty" only uses actions that no row got from "Fill with", so choosing the same source in both columns adds nothing
 - An action won't appear on two buttons unless it's on two action bars
 - If you set "Fill with" to "Consumables" and run out of potions, the button can show an action from "If empty" instead
 
@@ -80,17 +80,17 @@ When you close the editor, your action bars take the order of your gamepad bars:
 - An action you move to another row goes to that row's action bar
 - An action you remove also comes off its action bar
 
-Only rows filled from an action bar keep changes you make on the gamepad bars. The addon undoes your changes and tells you in chat if you:
+Only rows filled from an action bar keep changes you make on the gamepad bars. The add-on undoes your changes and tells you in chat if you:
 
 - Move an action from an action bar to a row set to "Consumables", "Trade skills" or "Commands"
 - Move an action to a full action bar
 - Close the editor while you're still moving an action
 
-If you drop an icon on a gamepad button that the addon fills, it goes back to its action bar, also with a chat message.
+If you drop an icon on a gamepad button that the add-on fills, it goes back to its action bar, also with a chat message.
 
 ## Configuration
 
-Open the options with `/gab` or from the addon menu by the minimap. The options apply to every character on your account. At the bottom, "Edit the gamepad bars" opens WoW's gamepad bar editor and "Reset to defaults" resets everything on the page.
+Open the options with `/gab` or from the add-on menu by the minimap. The options apply to every character on your account. At the bottom, "Edit the gamepad bars" opens WoW's gamepad bar editor and "Reset to defaults" resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
@@ -126,13 +126,13 @@ By default, the buttons show Party 1, Assist, Self and Last Target, in that orde
 
 Commands and pet commands are general macros, named like Assist and Pet Attack:
 
-- When a row or a Steam Controller button uses a command, the addon creates the macro if it's missing and keeps it up to date
-- If you edit a macro, the addon leaves it alone
+- When a row or a Steam Controller button uses a command, the add-on creates the macro if it's missing and keeps it up to date
+- If you edit a macro, the add-on leaves it alone
 - You can delete a macro once nothing uses it. If it's still in use, it comes back with its original icon and text
 
 "Skip trade skills on bars" and "Skip items on bars" are on by default. Both apply to every row filled from an action bar.
 
-Turn off "Enable automatic gamepad bars" to revert your gamepad bars to how they were before the addon filled them. Buttons that were empty then are empty again. Rows set to "Leave as it is" don't change.
+Turn off "Enable automatic gamepad bars" to revert your gamepad bars to how they were before the add-on filled them. Buttons that were empty then are empty again. Rows set to "Leave as it is" don't change.
 
 The gamepad bars can't change in combat, so changes take effect when it ends.
 
@@ -151,13 +151,13 @@ Use "1st choice" through "4th choice" to choose which kinds of items get buttons
 
 If an item's usual direction is taken, it can go on any free direction. If there aren't enough buttons, mana potions come first, then healing potions, Healthstones and other potions. Drink comes before food.
 
-Choose "None" to skip a choice. The addon only uses the kinds you choose. Other consumables, like fireworks, never get a button.
+Choose "None" to skip a choice. The add-on only uses the kinds you choose. Other consumables, like fireworks, never get a button.
 
-The addon recognizes items by their English descriptions. If you play in another language, some or all of the buttons for "Consumables" may stay empty.
+The add-on recognizes items by their English descriptions. If you play in another language, some or all of the buttons for "Consumables" may stay empty.
 
 ## Steam Controller
 
-Steam Controller support is optional and off by default. You need a 2026 Steam Controller and the WoW Forever layout in Steam. The addon can't install the layout or check that you're using it. Without it, these options do nothing.
+Steam Controller support is optional and off by default. You need a 2026 Steam Controller and the WoW Forever layout in Steam. The add-on can't install the layout or check that you're using it. Without it, these options do nothing.
 
 ### Set up the Steam layout
 
@@ -217,7 +217,7 @@ Switching gamepad mode takes you from Gamepad (Alpha) mode to WoW's mouse and ke
 
 In mouse and keyboard mode, you can rearrange your action bars where you normally see them. Your gamepad bars update to match.
 
-Set the pad controls, haptics, sensitivity and tap timing in Steam. An addon can't change them. By default, you feel a light click only when you press a pad. A faster swipe moves the pointer farther. The pointer and zoom stop when your finger stops.
+Set the pad controls, haptics, sensitivity and tap timing in Steam. An add-on can't change them. By default, you feel a light click only when you press a pad. A faster swipe moves the pointer farther. The pointer and zoom stop when your finger stops.
 
 With "Enable Steam layout" on in gamepad mode, a left click in the game world only selects, even if WoW's "Interact on Left Click" is on. Only dragging with the right mouse button turns the camera. Clicks work as usual on windows and buttons.
 
@@ -231,7 +231,7 @@ With "Enable Steam layout" on in gamepad mode, a left click in the game world on
 | Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>, then <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> |
 | Hold <kbd>Menu</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd>                                                      |
 
-While "Enable Steam layout" is on, the addon uses these keys instead of anything you bound to them.
+While "Enable Steam layout" is on, the add-on uses these keys instead of anything you bound to them.
 
 ## Developing
 
@@ -246,14 +246,14 @@ make package  # build dist/GamepadAutoBars-<version>.zip (requires zip)
 
 `npm install` adds a commit hook that formats the staged files with Prettier.
 
-The [tests](./tests) run the addon against a [stand-in for WoW's API](./tests/wow.lua). After changing or adding Lua files in the AddOns folder, enter `/reload` in WoW. Restart WoW after adding a new image.
+The [tests](./tests) run the add-on against a [stand-in for WoW's API](./tests/wow.lua). After changing or adding Lua files in the AddOns folder, enter `/reload` in WoW. Restart WoW after adding a new image.
 
-The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 TGA version. When WoW shrinks a larger image, it skips pixels, which makes the icon look noisy in the addon list:
+The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 TGA version. When WoW shrinks a larger image, it skips pixels, which makes the icon look noisy in the add-on list:
 
 ```bash
 rsvg-convert -w 1024 media/icon.svg \
   | convert - -resize 64x64 -alpha set -orient TopLeft -depth 8 -compress none GamepadAutoBars/Icon.tga
-rsvg-convert -w 400 media/icon.svg -o media/logo.png # For the addon sites
+rsvg-convert -w 400 media/icon.svg -o media/logo.png # For the add-on sites
 ```
 
 The command icons are drawn in [`media/commands`](./media/commands) and converted the same way into [`GamepadAutoBars/Commands`](./GamepadAutoBars/Commands). Pet commands use the icons from WoW's pet bar.
@@ -272,6 +272,6 @@ Each upload needs a repository variable and a secret. The workflow skips the upl
 - CurseForge uses `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`
 - Wago Addons uses `WAGO_PROJECT_ID` and `WAGO_TOKEN`
 
-[docs/publishing.md](./docs/publishing.md) lists what to enter on both sites, including for manual uploads. Both sites use the text from [docs/addon-page.md](./docs/addon-page.md). After editing it, paste the updated text into both pages.
+[docs/publishing.md](./docs/publishing.md) lists what to enter on both sites, including for manual uploads. Both sites use the text from [docs/add-on-page.md](./docs/add-on-page.md). After editing it, paste the updated text into both pages.
 
-This addon is not affiliated with Blizzard Entertainment or Valve.
+This add-on is not affiliated with Blizzard Entertainment or Valve.

@@ -1,10 +1,10 @@
--- A stand-in for the parts of WoW's API that the addon uses. new() returns a fresh game.
+-- A stand-in for the parts of WoW's API that the add-on uses. new() returns a fresh game.
 local GAMEPAD_SLOT = 181 -- WoW stores the gamepad's actions after those of every other bar.
 local STANCE_SLOT = 401
 
 local function noop() end
 
--- An object that accepts any method call. WoW's methods start with a capital, unlike the addon's own fields.
+-- An object that accepts any method call. WoW's methods start with a capital, unlike the add-on's own fields.
 local function Widget()
 	local widget = { regions = {} }
 	function widget.SetScript(self, name, handler) rawset(self, name, handler) end
@@ -86,7 +86,7 @@ local function AddControls(game, frames, timers, editor)
 		return false
 	end
 
-	-- Logs in and lets the addon settle.
+	-- Logs in and lets the add-on settle.
 	function game.login()
 		local ns = {}
 		for line in io.lines("GamepadAutoBars/GamepadAutoBars.toc") do
@@ -276,7 +276,7 @@ local function GetBars(game)
 			end
 		end,
 		strtrim = function(text) return (text:gsub("^%s+", ""):gsub("%s+$", "")) end,
-		-- Pictures of addons have numbers below zero, and none before WoW restarts.
+		-- Pictures of add-ons have numbers below zero, and none before WoW restarts.
 		GetFileIDFromPath = function(path)
 			if game.fileIDs[path] == nil then
 				game.fileCount = game.fileCount + 1

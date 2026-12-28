@@ -57,7 +57,7 @@ local isMoving -- Whether an action is being moved between the pictures of the a
 local held -- The action that was last taken from a picture, and the slot that it left
 local reported = {}
 
--- Every chat message goes through this, so that all name the addon.
+-- Every chat message goes through this, so that all name the add-on.
 function ns.Say(text)
 	print("Gamepad Auto Bars: " .. text)
 end
@@ -469,7 +469,7 @@ frame:SetScript("OnEvent", function(_, event, slot)
 			end
 		end
 		db.sources, db.fallbacks = db.sources or {}, db.fallbacks or {}
-		db.macros = db.macros or {} -- What the addon last gave each macro it made
+		db.macros = db.macros or {} -- What the add-on last gave each macro it made
 		for _, group in ipairs(ns.GROUPS) do
 			db.sources[group.id] = db.sources[group.id] or group.default
 			db.fallbacks[group.id] = db.fallbacks[group.id] or group.fallback or "NONE"

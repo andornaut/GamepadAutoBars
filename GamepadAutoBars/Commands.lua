@@ -43,13 +43,13 @@ local function GetWanted(command)
 	return { icon = GetFileIDFromPath(command.icon) or QUESTION_MARK, text = command.text }
 end
 
--- WoW numbers the pictures of addons below zero, and not the same way each time it starts. Such a number, or none, is
+-- WoW numbers the pictures of add-ons below zero, and not the same way each time it starts. Such a number, or none, is
 -- not an icon that the user chose.
 local function IsPictureLost(icon)
 	return not icon or icon <= 0 or icon == QUESTION_MARK
 end
 
--- Brings an existing macro up to date, unless it differs from what the addon last gave it: then the user edited it.
+-- Brings an existing macro up to date, unless it differs from what the add-on last gave it: then the user edited it.
 local function Refresh(command)
 	local made, wanted = GamepadAutoBarsDB.macros, GetWanted(command)
 	local last = made[command.name] or { text = command.text } -- Another computer has no record of it

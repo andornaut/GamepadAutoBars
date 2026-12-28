@@ -1,5 +1,5 @@
 -- Draws the options page and its dropdowns. WoW's own dropdowns are not used: in gamepad mode, highlighting or opening
--- one that an addon made switches WoW's gamepad bindings, and WoW then blocks its own later actions.
+-- one that an add-on made switches WoW's gamepad bindings, and WoW then blocks its own later actions.
 local _, ns = ...
 
 local LABEL_X, CONTROL_X, CONTROL_WIDTH = 37, 270, 230
@@ -24,7 +24,7 @@ scroll:SetScrollChild(content)
 local controls, items = {}, {}
 local section, height = nil, 0
 
--- WoW lets addons direct its gamepad cursor through SmartNavigation, but not in combat.
+-- WoW lets add-ons direct its gamepad cursor through SmartNavigation, but not in combat.
 local function CanMoveCursor()
 	return ns.IsGamepadMode() and not InCombatLockdown()
 end
@@ -277,8 +277,8 @@ local function ResetAll()
 	end
 end
 
--- Opens WoW's gamepad bar editor. WoW would block the editor's actions if the addon's own code opened it, so the button
--- is one of WoW's secure ones. Those also protect the window they are in, so it leaves the page during combat.
+-- Opens WoW's gamepad bar editor. WoW would block the editor's actions if the add-on's own code opened it, so the
+-- button is one of WoW's secure ones. Those also protect the window they are in, so it leaves the page during combat.
 local function AddEditButton(tooltip)
 	local button = CreateFrame("Button", nil, content, "SecureActionButtonTemplate, UIPanelButtonTemplate")
 	button:SetSize(EDIT_WIDTH, 25)
