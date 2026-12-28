@@ -28,7 +28,7 @@ cp -r GamepadAutoBars/GamepadAutoBars "/path/to/World of Warcraft/_forever_/Inte
 
 Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>. By default, it uses the first action on Action Bar 1 or your current form or stance bar, skipping items and trade skills.
 
-If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion).
+If you have a 2026 Steam Controller, use this add-on together with [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion). This one fills your gamepad bars. The other one lets you choose what the back buttons do and switches Steam and WoW between gamepad mode and mouse and keyboard mode at the same time. Each also works on its own.
 
 To update, replace the add-on folder and restart WoW.
 
