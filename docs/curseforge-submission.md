@@ -2,7 +2,7 @@
 
 What to enter for Gamepad Auto Bars on [CurseForge](https://authors.curseforge.com), in the order of its forms. [Wago Addons](#wago-addons) uses the same text.
 
-The description and changelog are for the next version. Version 0.0.2 doesn't have [these changes](#changelog), so paste the description when you upload the next file.
+The description and changelog are for version 0.0.3. Version 0.0.2 doesn't have [these changes](#changelog), so paste the description when you upload the new file.
 
 ## Project
 
@@ -81,7 +81,7 @@ Download the archive from the GitHub release, or run `make package` to build it.
 
 ### Changelog
 
-Changes since 0.0.2:
+Changes in 0.0.3:
 
 ```markdown
 - Choose what each D-pad button shows, such as potions or combat items, and what replaces it when you run out
