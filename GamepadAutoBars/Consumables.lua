@@ -2,8 +2,8 @@
 local _, ns = ...
 
 ns.CONSUMABLE_KINDS = {
-	{ "POTIONS", "Potions (health, mana, energy)" },
-	{ "BANDAGES", "Bandages" },
+	{ "POTIONS", "Potions (health, mana)" },
+	{ "BANDAGES", "Combat items and bandages" }, -- Was only bandages, and saved options keep the name
 	{ "FOOD", "Food and drink" },
 	{ "BUFFS", "Scrolls and elixirs" },
 	{ "NONE", "None" },
@@ -18,47 +18,84 @@ local TYPES = {
 	POTIONS = {
 		{ name = "manaPotion", directions = { RIGHT } },
 		{ name = "healthPotion", directions = { LEFT } },
-		{ name = "healthstone", directions = { LEFT, UP } },
-		{ name = "combatPotion", directions = { UP, DOWN } },
 	},
-	BANDAGES = { { name = "bandage", directions = { LEFT, UP } } },
+	BANDAGES = {
+		{ name = "healthstone", directions = { LEFT, UP } },
+		{ name = "power", directions = { UP, DOWN } },
+		{ name = "bandage", directions = { LEFT, UP } },
+		{ name = "effect", directions = { UP, DOWN } },
+	},
 	FOOD = { { name = "drink", directions = { DOWN } }, { name = "food", directions = { UP } } },
 }
 
+local SUBCLASSES = Enum.ItemConsumableSubclass
+local BUFFS = { [SUBCLASSES.Elixir] = true, [SUBCLASSES.Flasksphials] = true, [SUBCLASSES.Scroll] = true }
+-- The classes that can use a type. Any class can use a type that is not here.
+local USERS = {
+	manaPotion = { DRUID = true, HUNTER = true, MAGE = true, PALADIN = true, PRIEST = true, SHAMAN = true,
+		WARLOCK = true },
+	energy = { DRUID = true, ROGUE = true },
+	rage = { DRUID = true, WARRIOR = true },
+}
+USERS.drink = USERS.manaPotion
+-- WoW must also say that the character can use these. Bandages need First Aid, and some others are for one class.
+local CHECKED = { bandage = true, energy = true, rage = true, effect = true, buff = true }
+-- What neither WoW's item types nor its words for health and mana can tell. The numbers are item IDs.
+local HEALTHSTONES = {}
+for _, id in ipairs({ 5509, 5510, 5511, 5512, 9421, 19004, 19005, 19006, 19007, 19008, 19009, 19010, 19011, 19012,
+	19013 }) do
+	HEALTHSTONES[id] = true
+end
+local SLEEP_POTIONS = { [12190] = true, [20002] = true } -- They restore health and mana, but only while you sleep
+
 local requested = {}
+
+-- Finds one of WoW's own words, such as MANA, in a description in the same language. Not inside a longer word, so
+-- "rage" is not in "average".
+local function HasWord(text, word)
+	return (" " .. text .. " "):find("%A" .. word:lower() .. "%A") ~= nil
+end
 
 -- Scrolls, elixirs and the like last for minutes or hours. Food, heals and combat effects last for seconds.
 local function IsBuff(text)
 	return text:find("%d+ min") ~= nil or text:find("%d+ hour") ~= nil
 end
 
--- Energy and rage help some classes as mana does others.
-local function IsPower(text)
-	return text:find("%f[%a]energy%f[%A]") ~= nil or text:find("%f[%a]rage%f[%A]") ~= nil
-end
-
--- Whether it helps in a fight, at once or for seconds.
-local function IsCombatPotion(text)
-	return not text:find("seated") and (IsPower(text) or not IsBuff(text) and text:find("%d+ sec") ~= nil)
-end
-
--- Returns the types of a consumable that have a place of their own on the D-pad.
-local function GetTypes(subclass, text)
-	if subclass == Enum.ItemConsumableSubclass.Bandage then
+-- Returns the types of a consumable: those with a place of their own on the D-pad, "energy", "rage", "effect" for what
+-- else helps in a fight, or "buff".
+local function GetTypes(item, text)
+	local isPotion = item.subclass == SUBCLASSES.Potion
+	local isFood = item.subclass == SUBCLASSES.Fooddrink or text:find("seated")
+	if item.subclass == SUBCLASSES.Bandage then
 		return { "bandage" }
+	elseif HEALTHSTONES[item.id] then
+		return { "healthstone" }
 	end
 	local types = {}
-	if text:find("restores") then
-		local isSeated = text:find("seated")
-		if text:find("health") or text:find("life") then
-			local isPotion = subclass == Enum.ItemConsumableSubclass.Potion
-			table.insert(types, isSeated and "food" or isPotion and "healthPotion" or "healthstone")
+	local restores = text:find("restores")
+	if not GetLocale():find("^en") then
+		restores = isFood or isPotion and not SLEEP_POTIONS[item.id] and not IsBuff(text)
+	end
+	if restores then
+		if HasWord(text, HEALTH) or text:find("life") and not text:find("cost of") then
+			table.insert(types, isFood and "food" or isPotion and "healthPotion" or "healthstone")
 		end
-		if text:find("mana") then
-			table.insert(types, isSeated and "drink" or "manaPotion")
+		if HasWord(text, MANA) then
+			table.insert(types, isFood and "drink" or "manaPotion")
 		end
 	end
-	return types
+	if #types > 0 then
+		return types
+	elseif not isFood and HasWord(text, ENERGY) then
+		return { "energy" }
+	elseif not isFood and HasWord(text, RAGE) then
+		return { "rage" }
+	elseif IsBuff(text) then
+		return { "buff" }
+	elseif not isFood and text:find("%d+ sec") then
+		return { "effect" }
+	end
+	return { BUFFS[item.subclass] and "buff" or isPotion and "effect" or nil }
 end
 
 -- Returns each consumable in the bags once.
@@ -89,18 +126,8 @@ local function RequestData(item)
 	return true
 end
 
-local function KeepBest(best, itemType, id, amount)
-	local isUsable = itemType ~= "bandage" or C_Item.IsUsableItem(id)
-	if isUsable and (not best[itemType] or amount > best[itemType].amount) then
-		best[itemType] = { id = id, amount = amount }
-	end
-end
-
--- Does not depend on the order of the bags, so sorting them moves nothing on the D-pad.
+-- The highest tier comes first. Does not depend on the order of the bags, so sorting them moves nothing on the D-pad.
 local function IsBefore(a, b)
-	if a.isPower ~= b.isPower then
-		return a.isPower
-	end
 	if a.level ~= b.level then
 		return a.level > b.level
 	end
@@ -109,22 +136,24 @@ end
 
 -- Returns the best item of each type and a list of scrolls and elixirs, or nil while WoW is loading data.
 local function FindItems()
-	local best, potions, buffs, isLoading = {}, {}, {}, false
+	local best, buffs, isLoading = {}, {}, false
+	local _, class = UnitClass("player")
 	for _, item in ipairs(GetBagConsumables()) do
-		local minLevel = select(5, C_Item.GetItemInfo(item.id))
+		local _, _, _, level, minLevel = C_Item.GetItemInfo(item.id)
 		local text = (C_Spell.GetSpellDescription(item.spell) or ""):lower()
 		if not minLevel or text == "" then
 			isLoading = RequestData(item) or isLoading
 		elseif minLevel <= UnitLevel("player") then
-			local types = GetTypes(item.subclass, text)
-			local amount = tonumber((text:gsub(",", ""):match("%d+"))) or 0
-			for _, itemType in ipairs(types) do
-				KeepBest(best, itemType, item.id, amount)
-			end
-			if #types == 0 and C_Item.IsUsableItem(item.id) then
-				local list = IsCombatPotion(text) and potions or IsBuff(text) and buffs
-				if list then
-					table.insert(list, { id = item.id, level = minLevel, isPower = IsPower(text) })
+			item.level = level
+			for _, itemType in ipairs(GetTypes(item, text)) do
+				local canUse = not USERS[itemType] or USERS[itemType][class]
+				if canUse and CHECKED[itemType] then
+					canUse = C_Item.IsUsableItem(item.id)
+				end
+				if canUse and itemType == "buff" then
+					table.insert(buffs, item)
+				elseif canUse and (not best[itemType] or IsBefore(item, best[itemType])) then
+					best[itemType] = item
 				end
 			end
 		end
@@ -132,9 +161,11 @@ local function FindItems()
 	if isLoading then
 		return nil
 	end
-	table.sort(potions, IsBefore)
 	table.sort(buffs, IsBefore)
-	best.combatPotion = potions[1] -- Only one, to leave room for bandages and food
+	best.power = best.energy
+	if best.rage and (not best.energy or IsBefore(best.rage, best.energy)) then
+		best.power = best.rage
+	end
 	return best, buffs
 end
 

@@ -340,12 +340,12 @@ function tests.commands_stay_at_their_places()
 	equal(group(game, "LT", DPAD), "macro:Follow - macro:Self macro:Last Target")
 end
 
-function tests.options_say_that_consumables_need_english_only_in_other_languages()
+function tests.options_say_only_in_other_languages_that_items_may_be_missing()
 	for locale, expected in pairs({ enUS = false, enGB = false, deDE = true }) do
 		local game = wow.new()
 		game.locale = locale
 		game.login()
-		equal(game.hasText("Only items with English descriptions"), expected)
+		equal(game.hasText("may not recognize every item"), expected)
 	end
 end
 
@@ -1018,28 +1018,35 @@ function tests.changes_without_the_editor_never_reach_the_normal_bars()
 	equal(group(game, "RT", LETTERS), "11 12 - -")
 end
 
+-- id = { subclass, spell description, minimum level, item level }
 local ITEMS = {
-	[118] = { 1, "Restores 70 to 90 health.", 5 },
-	[929] = { 1, "Restores 280 to 360 health.", 12 },
-	[3928] = { 1, "Restores 1,050 to 1,750 health.", 45 },
-	[2455] = { 1, "Restores 140 to 180 mana.", 5 },
-	[1251] = { 7, "Heals 66 damage over 6 sec.", 0 },
-	[5512] = { 0, "Instantly restores 100 life.", 1 },
-	[4540] = { 5, "Restores 61 health over 18 sec. Must remain seated while eating.", 1 },
-	[159] = { 5, "Restores 151 mana over 18 sec. Must remain seated while drinking.", 1 },
-	[9] = { 2, "Increases maximum health by 50 for 60 min.", 1 },
-	[3012] = { 4, "Increases the target's Agility by 5 for 30 min.", 10 },
-	[7] = { 8, "Throws a snowball.", 1 },
-	[8] = { 4, "Increases Stamina by 4 for 30 min.", 1 },
-	[2459] = { 1, "Increases run speed by 50% for 15 sec.", 5 },
-	[5634] = { 1, "Makes you immune to stun effects for the next 30 sec.", 10 },
-	[7676] = { 0, "Instantly restores 100 energy.", 5 },
-	[5] = { 0, "Improves your average luck.", 1 },
+	[118] = { 1, "Restores 70 to 90 health.", 1, 5 },
+	[929] = { 1, "Restores 280 to 360 health.", 12, 22 },
+	[3928] = { 1, "Restores 1,050 to 1,750 health.", 45, 55 },
+	[4596] = { 1, "Restores 999 health.", 5, 15 }, -- A misleading amount
+	[2455] = { 1, "Restores 140 to 180 mana.", 5, 15 },
+	[2456] = { 1, "Restores 90 to 150 mana and 90 to 150 health.", 5, 15 },
+	[20520] = { 0, "Restores 900 to 1500 mana at the cost of 600 to 1000 life.", 1, 55 },
+	[1251] = { 7, "Heals 66 damage over 6 sec.", 0, 5 },
+	[2581] = { 7, "Heals 114 damage over 6 sec.", 0, 10 },
+	[5512] = { 0, "Instantly restores 100 life.", 1, 10 },
+	[4540] = { 5, "Restores 61 health over 18 sec. Must remain seated while eating.", 1, 5 },
+	[4541] = { 5, "Restores 61 health over 18 sec. Must remain seated while eating.", 1, 5 },
+	[159] = { 5, "Restores 151 mana over 18 sec. Must remain seated while drinking.", 1, 5 },
+	[9] = { 2, "Increases maximum health by 50 for 60 min.", 1, 5 },
+	[3012] = { 4, "Increases the target's Agility by 5 for 30 min.", 10, 20 },
+	[7] = { 8, "Throws a snowball.", 1, 1 },
+	[8] = { 4, "Increases Stamina by 4 for 30 min.", 1, 15 },
+	[2459] = { 1, "Increases run speed by 50% for 15 sec.", 5, 15 },
+	[5634] = { 1, "Makes you immune to stun effects for the next 30 sec.", 10, 30 },
+	[7676] = { 0, "Instantly restores 100 energy.", 5, 15 },
+	[5631] = { 1, "Increases Rage by 20 to 40.", 4, 14 },
+	[5] = { 0, "Improves your average luck.", 1, 1 },
 }
 
-local function consumables(level, bags, choices)
+local function consumables(level, bags, choices, class)
 	local game = wow.new()
-	game.items, game.bags, game.level = ITEMS, bags, level
+	game.items, game.bags, game.level, game.class = ITEMS, bags, level, class or "SHAMAN"
 	put(game, BAR1, 11)
 	game.login()
 	for option, label in pairs(choices or {}) do
@@ -1060,7 +1067,7 @@ function tests.dpad_prefers_mana_to_health_and_drink_to_food()
 		return { buffs[1], buffs[2], buffs[3], ... }
 	end
 	equal(consumables(14, WithBuffs(4540, 159), order):match("%S+$"), "159")
-	order["Consumables: 2nd choice"] = "Potions (health, mana, energy)"
+	order["Consumables: 2nd choice"] = "Potions (health, mana)"
 	equal(consumables(14, WithBuffs(929, 2455), order):match("%S+$"), "2455")
 end
 
@@ -1069,22 +1076,70 @@ function tests.dpad_prefers_a_bandage_to_food()
 	equal(consumables(14, { 1251, 2455, 4540, 159 }), "4540 2455 159 1251")
 end
 
-function tests.dpad_skips_items_above_the_level_and_weaker_potions()
+function tests.dpad_skips_items_above_the_level()
 	equal(consumables(5, { 118, 929 }), "- - - 118")
-	equal(consumables(60, { 118, 3928, 1251, 5512, 4540 }), "5512 1251 4540 3928")
 	equal(consumables(14, {}), "- - - -")
+end
+
+function tests.dpad_ranks_by_item_level_then_by_id_in_any_bag_order()
+	equal(consumables(14, { 929, 4596, 118 }), "- - - 929")
+	equal(consumables(14, { 118, 4596, 929 }), "- - - 929")
+	equal(consumables(14, { 2581, 1251 }), "- - - 2581")
+	equal(consumables(14, { 4540, 4541 }), "4541 - - -")
+	equal(consumables(14, { 4541, 4540 }), "4541 - - -")
 end
 
 function tests.dpad_fills_what_is_left_with_scrolls_and_elixirs_only()
 	equal(consumables(14, { 7, 3012, 929 }), "3012 - - 929")
 end
 
-function tests.dpad_counts_what_helps_in_a_fight_as_potions()
-	-- Energy comes before other effects, whatever their level. Only one goes before bandages, food and drink.
-	equal(consumables(14, { 2459, 5634, 7676, 929, 2455 }), "7676 2455 - 929")
-	equal(consumables(14, { 2459, 929, 2455, 1251, 4540 }), "2459 2455 1251 929")
-	equal(consumables(14, { 2459, 5634 }), "5634 - - -")
-	equal(consumables(14, { 5 }), "- - - -")
+function tests.dpad_shows_one_of_each_combat_item_in_order()
+	-- Healthstone, energy or rage, bandage, then the best other effect
+	equal(consumables(14, { 2459, 5634, 7676, 1251, 5512 }, nil, "ROGUE"), "7676 1251 5634 5512")
+	equal(consumables(14, { 2459, 7676, 1251, 5512, 929 }, nil, "ROGUE"), "5512 1251 7676 929")
+	equal(consumables(14, { 2459, 929, 2455, 1251, 4540 }), "1251 2455 2459 929")
+	equal(consumables(14, { 2459, 5634, 5 }), "5634 - - -")
+end
+
+function tests.dpad_shows_only_what_helps_the_class()
+	local bags = { 2455, 159, 7676, 5631 }
+	equal(consumables(14, bags), "- 2455 159 -")
+	equal(consumables(14, bags, nil, "WARRIOR"), "5631 - - -")
+	equal(consumables(14, bags, nil, "ROGUE"), "7676 - - -")
+	equal(consumables(14, bags, nil, "DRUID"), "7676 2455 159 -")
+	equal(consumables(14, { 2456 }, nil, "WARRIOR"), "- - - 2456")
+end
+
+function tests.dpad_does_not_take_a_rune_that_costs_health_for_a_healthstone()
+	equal(consumables(14, { 20520, 5512 }), "- 20520 - 5512")
+end
+
+function tests.dpad_works_without_english()
+	local game = wow.new()
+	game.locale, game.level = "deDE", 60
+	game.items = {
+		[118] = { 1, "Stellt 70 bis 90 Punkt(e) Gesundheit wieder her.", 1, 5 },
+		[2455] = { 1, "Stellt 140 bis 180 Punkt(e) Mana wieder her.", 5, 15 },
+		[12190] = { 1, "Ihr schlaft 12 Sek. lang und erhaltet 1200 Gesundheit und 1200 Mana.", 35, 45 },
+		[4540] = { 5, "Stellt im Verlauf von 18 Sek. 61.2 Punkt(e) Gesundheit wieder her.", 1, 5 },
+		[159] = { 5, "Stellt im Verlauf von 18 Sek. 151.2 Punkt(e) Mana wieder her.", 1, 5 },
+		[5512] = { 0, "Stellt sofort 100 Leben wieder her.", 1, 10 },
+		[1251] = { 7, "Heilt 66 Schaden.", 0, 5 },
+		[3012] = { 4, "Beweglichkeit des Ziels um 5 erh\195\182ht.", 10, 20 },
+		[7] = { 8, "Wirft einen Schneeball.", 1, 1 },
+	}
+	local function Fill(...)
+		game.bags = { ... }
+		game.fire("BAG_UPDATE_DELAYED")
+		game.runTimers()
+		return (group(game, "none", DPAD):gsub("item:", ""))
+	end
+	HEALTH = "Gesundheit"
+	put(game, BAR1, 11)
+	game.login()
+	equal(Fill(118, 2455, 4540, 159), "4540 2455 159 118")
+	equal(Fill(118, 2455, 5512, 12190), "5512 2455 12190 118")
+	equal(Fill(1251, 3012, 7), "3012 - - 1251")
 end
 
 function tests.dpad_waits_for_the_description_of_a_new_item()
@@ -1104,6 +1159,16 @@ function tests.dpad_follows_the_chosen_order_of_groups()
 	equal(consumables(14, bags, { ["Consumables: 2nd choice"] = "Food and drink" }), "4540 2455 159 929")
 	-- The 1st choice becomes scrolls and elixirs, so nothing chooses potions.
 	equal(consumables(14, bags, { ["Consumables: 1st choice"] = "Scrolls and elixirs" }), "3012 4540 159 1251")
+end
+
+function tests.dpad_keeps_an_order_saved_before_combat_items()
+	local game = wow.new()
+	GamepadAutoBarsDB = { consumableOrder = { "BUFFS", "BANDAGES", "NONE", "POTIONS" } }
+	game.items, game.bags = ITEMS, { 929, 1251, 5512, 4540, 3012 }
+	game.level = 14
+	put(game, BAR1, 11)
+	game.login()
+	equal(group(game, "none", DPAD), "item:3012 item:1251 item:929 item:5512")
 end
 
 return tests

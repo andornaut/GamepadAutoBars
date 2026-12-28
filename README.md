@@ -11,7 +11,7 @@ Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW For
 
 - Fills WoW's own [gamepad bars](#gamepad-bars) from your action bars, in order and without gaps
 - Shows [class abilities](#sources) like totems, forms, stances and auras without taking up space on an action bar
-- Shows your [trade skills](#sources) and the best [potions, bandages, food and drink](#consumables) in your bags
+- Shows your [trade skills](#sources) and the best [potions, combat items, food and drink](#consumables) in your bags
 - Lets you [choose](#configuration) what goes on each group of four buttons
 - Moves an action on your action bar when you move it in WoW's [gamepad bar editor](#gamepad-bar-editor). Nothing else changes your action bars
 
@@ -94,7 +94,7 @@ Open the options with `/gab` or from the add-on menu by the minimap. The options
 | Action Bar 1 to 8 | The actions on that action bar, even if WoW doesn't show it                                                                                               |
 | Class abilities   | The totem you picked in each of WoW's totem menus, or your forms, stances or auras                                                                        |
 | Trade skills      | Skills you use in the world, like Fishing, then profession windows. Skills you can't use right now come last, like Fishing without a fishing pole in hand |
-| Consumables       | [Potions, bandages, food, drink, scrolls and elixirs](#consumables)                                                                                       |
+| Consumables       | [Potions, combat items, bandages, food, drink, scrolls and elixirs](#consumables)                                                                         |
 | Commands          | Commands for targeting, following and attacking, listed below                                                                                             |
 | Pet commands      | Attack, Follow, Passive, Stay, Defensive and Assist. Only hunters and warlocks can use them                                                               |
 | None              | Empty buttons                                                                                                                                             |
@@ -133,20 +133,40 @@ The gamepad bars can't change in combat, so changes take effect when it ends.
 
 Use "1st choice" through "4th choice" to choose which kinds of items get buttons first. Here are the defaults:
 
-| Choice | Kind                | Contents                                                                                                                      | D-pad                |
-| ------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| 1st    | Potions             | Best mana potion and best healing potion                                                                                      | Right and left       |
-|        |                     | Healthstone                                                                                                                   | Left, or up if taken |
-|        |                     | Best item that gives energy or rage, like Thistle Tea. If you have none, an item with a short effect, like a Swiftness Potion | Up, or down if taken |
-| 2nd    | Bandages            | Best bandage                                                                                                                  | Left, or up if taken |
-| 3rd    | Food and drink      | Best drink and best food                                                                                                      | Down and up          |
-| 4th    | Scrolls and elixirs | Items with effects that last for minutes                                                                                      | Any free direction   |
+| Choice | Kind                      | Contents, most important first                          | D-pad                |
+| ------ | ------------------------- | ------------------------------------------------------- | -------------------- |
+| 1st    | Potions                   | Mana potion                                             | Right                |
+|        |                           | Healing potion                                          | Left                 |
+| 2nd    | Combat items and bandages | Healthstone                                             | Left, or up if taken |
+|        |                           | Item that gives energy or rage, like Thistle Tea        | Up, or down if taken |
+|        |                           | Bandage                                                 | Left, or up if taken |
+|        |                           | Item with another short effect, like a Swiftness Potion | Up, or down if taken |
+| 3rd    | Food and drink            | Drink                                                   | Down                 |
+|        |                           | Food                                                    | Up                   |
+| 4th    | Scrolls and elixirs       | Items with effects that last for minutes                | Any free direction   |
 
-If an item's usual direction is taken, it can go on any free direction. If there aren't enough buttons, mana potions come first, then healing potions, Healthstones and other potions. Drink comes before food.
+If an item's usual direction is taken, it can go on any free direction. A later choice only gets the buttons that earlier choices leave free. If there aren't enough buttons for a whole choice, the last items in its list go without.
+
+Each line of the table shows one item, the best one in your bags. Scrolls and elixirs can fill several buttons, best first. The add-on picks the best item like this:
+
+| Step | Rule                                                   |
+| ---- | ------------------------------------------------------ |
+| 1    | Skip items that need a higher level than yours         |
+| 2    | Skip items your class can't use, as listed below       |
+| 3    | Take the item with the highest item level              |
+| 4    | If two are equal, take the one with the higher item ID |
+
+| Items                  | Classes                        |
+| ---------------------- | ------------------------------ |
+| Mana potions and drink | All except warriors and rogues |
+| Items that give energy | Rogues and druids              |
+| Items that give rage   | Warriors and druids            |
+
+The add-on also skips bandages, scrolls, elixirs and items with a short effect that WoW says you can't use, such as a bandage that needs more First Aid. The order of your bags doesn't matter.
 
 Choose "None" to skip a choice. The add-on only uses the kinds you choose. Other consumables, like fireworks, never get a button.
 
-The add-on recognizes items by their English descriptions. If you play in another language, some or all of the buttons for "Consumables" may stay empty.
+The add-on recognizes items by WoW's item types and descriptions. This works best in English. In other languages, it should find most potions, bandages, food, drink, scrolls, elixirs and Healthstones, but some items may be missing or get a different button. That's most likely in languages that change the endings of words, like Russian.
 
 ## Developing
 

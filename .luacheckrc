@@ -7,16 +7,16 @@ files["GamepadAutoBars"] = {
 	read_globals = {
 		"Constants", "C_ActionBar", "C_CVar", "C_Container", "C_GamepadUI", "C_InputInterfaceStyle", "C_Item", "C_Spell", "C_SpellBook",
 		"C_Timer", "ClearCursor", "CreateFrame", "CreateMacro", "EditMacro",
-		"CreateAnchor", "Enum", "GameTooltip", "GamepadActionBarBindingUtil",
+		"CreateAnchor", "ENERGY", "Enum", "GameTooltip", "GamepadActionBarBindingUtil",
 		"GamepadActionBarEditFrame", "GamepadActionBarEditFrameEnterEditMode", "GetActionInfo", "GetActionText", "GetCursorInfo", "GetFileIDFromPath", "GetLocale",
 		"GetMacroIndexByName", "GetMacroInfo", "GetNumMacros", "GetNumShapeshiftForms", "GetProfessionInfo", "GetProfessions", "GetShapeshiftFormInfo",
-		"HasMultiCastActionBar", "HideUIPanel", "InCombatLockdown", "NUM_BAG_SLOTS", "PickupAction",
-		"PickupMacro", "PlaceAction", "strtrim",
+		"HEALTH", "HasMultiCastActionBar", "HideUIPanel", "InCombatLockdown", "MANA", "NUM_BAG_SLOTS", "PickupAction",
+		"PickupMacro", "PlaceAction", "RAGE", "strtrim",
 		"Settings", "SettingsPanel", "SmartNavigation", "SmartNavigation_MarkFrameIgnored",
 		"SmartNavigation_SetCustomCursorAnchorPointForFrame", "UIParent", "UnitClass", "UnitLevel", "hooksecurefunc",
 	},
 }
 files["tests"] = {
-	globals = { "GamepadAutoBarsCharDB", "GamepadAutoBarsDB", "GamepadAutoBars_OpenOptions" },
+	globals = { "HEALTH", "GamepadAutoBarsCharDB", "GamepadAutoBarsDB", "GamepadAutoBars_OpenOptions" },
 	read_globals = { "C_Timer", "GamepadActionBarEditFrameEnterEditMode", "GetMacroInfo", "SettingsPanel", "SlashCmdList" },
 }

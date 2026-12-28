@@ -20,7 +20,7 @@ end
 
 local function ChangeOneOfEach(game)
 	game.choose("LT + A, X, Y, B", "Action Bar 3")
-	game.choose("Consumables: 1st choice", "Bandages")
+	game.choose("Consumables: 1st choice", "Combat items and bandages")
 	assert(GamepadAutoBarsDB.sources.ltLetters == "BAR3")
 	assert(GamepadAutoBarsDB.consumableOrder[1] == "BANDAGES")
 end

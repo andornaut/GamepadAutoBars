@@ -38,12 +38,12 @@ local function AddOptions()
 	ns.AddHeading("Consumables")
 	ns.AddText("Rows set to \"Consumables\" show the best items in your bags, starting with your 1st choice.")
 	if not GetLocale():find("^en") then
-		ns.AddText("Only items with English descriptions work, so some buttons may stay empty.")
+		ns.AddText("The add-on may not recognize every item in your language, so some buttons may stay empty.")
 	end
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
 			ns.ScheduleUpdate,
-			"Potions include Healthstones and items that give you energy, rage or a short boost in combat.", AreAutoBarsOn)
+			"Combat items are Healthstones and items that give you energy, rage or a short boost in combat.", AreAutoBarsOn)
 	end
 
 	local function AddPlaces(heading, text, choices, chosen, defaults)

@@ -195,6 +195,7 @@ local function GetInterface(game, frames, timers, editor)
 		InCombatLockdown = function() return game.inCombat end,
 		UnitLevel = function() return game.level end,
 		GetLocale = function() return game.locale end,
+		HEALTH = "Health", MANA = "Mana", ENERGY = "Energy", RAGE = "Rage",
 		UIParent = Widget(),
 		GamepadActionBarEditFrame = editor,
 		GamepadActionBarEditFrameEnterEditMode = Widget(),
@@ -205,7 +206,7 @@ local function GetInterface(game, frames, timers, editor)
 			GamepadStanceBarOverride = { Page1RightBar = 3 },
 			InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 },
 			ItemClass = { Consumable = 0 },
-			ItemConsumableSubclass = { Potion = 1, Bandage = 7 },
+			ItemConsumableSubclass = { Potion = 1, Elixir = 2, Flasksphials = 3, Scroll = 4, Fooddrink = 5, Bandage = 7 },
 			SpellBookItemType = { Flyout = 4 },
 			SpellBookSpellBank = { Player = 0 },
 		},
@@ -348,7 +349,7 @@ local function GetItems(game)
 			GetContainerNumSlots = function() return 20 end,
 			GetContainerItemID = function(_, slot) return game.bags[slot] end,
 		},
-		-- game.items[id] = { subclass, spell description, minimum level }
+		-- game.items[id] = { subclass, spell description, minimum level, item level }
 		C_Item = {
 			GetItemInfoInstant = function(id)
 				if game.items[id] then
@@ -360,7 +361,7 @@ local function GetItems(game)
 					return "spell", id
 				end
 			end,
-			GetItemInfo = function(id) return "name", "link", 1, 1, game.items[id][3] end,
+			GetItemInfo = function(id) return "name", "link", 1, game.items[id][4], game.items[id][3] end,
 			IsUsableItem = function() return true end,
 			RequestLoadItemDataByID = function(id) game.items[id] = game.items[id] or game.unloadedItems[id] end,
 			PickupItem = function(id) game.cursor = game.items[id] and { "item", id } end,
