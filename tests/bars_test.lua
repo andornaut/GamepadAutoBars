@@ -1076,15 +1076,17 @@ function tests.dpad_prefers_a_bandage_to_food()
 	equal(consumables(14, { 1251, 2455, 4540, 159 }), "4540 2455 159 1251")
 end
 
-function tests.dpad_puts_items_with_a_restriction_last()
+function tests.dpad_puts_restricted_items_after_the_best_of_every_kind()
 	local function Fill(bags, choices)
 		return consumables(60, bags, choices)
 	end
 	ITEMS[999010] = { 1, "Restores 21 mana and 32 health. This item cannot be used outside of Skywall.", 1, 70 }
 	ITEMS[17348] = { 1, "???", 45, 55 }
 	ITEMS[20243] = { 7, "Heals 2000 damage over 8 sec. Usable only inside Arathi Basin.", 45, 55 }
-	-- Even the weaker potion and the scroll come before them.
-	equal(Fill({ 999010, 118, 929, 2455, 3012 }), "3012 2455 118 929")
+	-- The scroll comes before them, but the weaker potion after them.
+	equal(Fill({ 999010, 118, 929, 2455, 3012 }), "3012 2455 999010 929")
+	equal(Fill({ 999010, 118, 929, 2455, 3012, 8 }), "3012 2455 8 929")
+	equal(Fill({ 999010, 118, 929, 4596 }), "4596 999010 118 929")
 	equal(Fill({ 17348, 118, 1251, 20243, 2455 }), "1251 2455 17348 118")
 	-- They fill what would stay empty, but only for a chosen kind.
 	equal(Fill({ 999010, 929 }), "- 999010 - 929")

@@ -89,7 +89,7 @@ end
 
 -- Whether an item has a restriction that the add-on does not check, such as a place or a kind of target.
 local function IsRestricted(id, text)
-	return RESTRICTED[id] or HasWord(text, "only") or text:find("cannot be used") ~= nil
+	return RESTRICTED[id] == true or HasWord(text, "only") or text:find("cannot be used") ~= nil
 		or text:find("can't be used") ~= nil or text:find("not usable") ~= nil
 end
 
@@ -266,7 +266,7 @@ function ns.PrintConsumables()
 		elseif problem then
 			result = result .. " · skipped, " .. problem
 		elseif item.isRestricted then
-			result = result .. " · used last, only works in some situations"
+			result = result .. " · used after the others, only works in some situations"
 		end
 		local name, link = C_Item.GetItemInfo(item.id)
 		print(("%d %s · %s (%d) · %s"):format(item.id, link or name or "?", item.subclassName or "?", item.subclass, result))
@@ -281,7 +281,7 @@ function ns.GetConsumables()
 		return nil
 	end
 	local actions, used, free = {}, {}, 4
-	local canBeRestricted = false
+	local wantsRestricted
 	local function Place(item, directions)
 		for _, direction in ipairs(directions) do
 			if not actions[direction] and not used[item.id] then
@@ -293,7 +293,7 @@ function ns.GetConsumables()
 	end
 	local function GetNext(name)
 		for _, item in ipairs(lists[name] or {}) do
-			if not used[item.id] and (canBeRestricted or not item.isRestricted) then
+			if not used[item.id] and item.isRestricted == wantsRestricted then
 				return item
 			end
 		end
@@ -320,10 +320,7 @@ function ns.GetConsumables()
 			buff = GetNext("buff")
 		end
 	end
-	-- Every kind gets its best items before any kind gets its next best. Restricted items come last.
-	local isDone
-	repeat
-		local before = free
+	local function PlaceKinds()
 		local seen = {}
 		for _, kind in ipairs(GamepadAutoBarsDB.consumableOrder) do
 			if not seen[kind] then
@@ -331,9 +328,16 @@ function ns.GetConsumables()
 				PlaceKind(kind)
 			end
 		end
-		isDone = free == 0 or free == before and canBeRestricted
-		canBeRestricted = canBeRestricted or free == before
-	until isDone
+	end
+	-- Every kind gets its best items, then its best restricted items, before any kind gets its next best.
+	local before
+	repeat
+		before = free
+		for _, isRestricted in ipairs({ false, true }) do
+			wantsRestricted = isRestricted
+			PlaceKinds()
+		end
+	until free == 0 or free == before
 	for _, direction in ipairs(anywhere) do
 		actions[direction] = actions[direction] or {}
 	end
