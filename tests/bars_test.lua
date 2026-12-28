@@ -1082,11 +1082,21 @@ function tests.dpad_skips_items_above_the_level()
 end
 
 function tests.dpad_ranks_by_item_level_then_by_id_in_any_bag_order()
-	equal(consumables(14, { 929, 4596, 118 }), "- - - 929")
-	equal(consumables(14, { 118, 4596, 929 }), "- - - 929")
-	equal(consumables(14, { 2581, 1251 }), "- - - 2581")
-	equal(consumables(14, { 4540, 4541 }), "4541 - - -")
-	equal(consumables(14, { 4541, 4540 }), "4541 - - -")
+	equal(consumables(14, { 929, 4596, 118 }), "4596 118 - 929")
+	equal(consumables(14, { 118, 4596, 929 }), "4596 118 - 929")
+	equal(consumables(14, { 2581, 1251 }), "1251 - - 2581")
+	equal(consumables(14, { 4540, 4541 }), "4541 4540 - -")
+	equal(consumables(14, { 4541, 4540 }), "4541 4540 - -")
+end
+
+function tests.dpad_fills_empty_buttons_with_the_next_best()
+	-- Every choice gets its best items first, so the food comes before the weaker potions.
+	equal(consumables(14, { 118, 4596, 929, 4540 }), "4540 4596 118 929")
+	equal(consumables(14, { 118, 929, 2455, 4540, 159 }), "4540 2455 159 929")
+	-- Then it starts again from the 1st choice.
+	equal(consumables(14, { 118, 929, 1251, 2581 }), "2581 118 1251 929")
+	local onlyFood = { ["Consumables: 1st choice"] = "None", ["Consumables: 2nd choice"] = "None" }
+	equal(consumables(14, { 118, 929, 4540, 4541 }, onlyFood), "4541 4540 - -")
 end
 
 function tests.dpad_fills_what_is_left_with_scrolls_and_elixirs_only()
@@ -1098,7 +1108,7 @@ function tests.dpad_shows_one_of_each_combat_item_in_order()
 	equal(consumables(14, { 2459, 5634, 7676, 1251, 5512 }, nil, "ROGUE"), "7676 1251 5634 5512")
 	equal(consumables(14, { 2459, 7676, 1251, 5512, 929 }, nil, "ROGUE"), "5512 1251 7676 929")
 	equal(consumables(14, { 2459, 929, 2455, 1251, 4540 }), "1251 2455 2459 929")
-	equal(consumables(14, { 2459, 5634, 5 }), "5634 - - -")
+	equal(consumables(14, { 2459, 5634, 5 }), "5634 - 2459 -")
 end
 
 function tests.dpad_shows_only_what_helps_the_class()
@@ -1106,7 +1116,7 @@ function tests.dpad_shows_only_what_helps_the_class()
 	equal(consumables(14, bags), "- 2455 159 -")
 	equal(consumables(14, bags, nil, "WARRIOR"), "5631 - - -")
 	equal(consumables(14, bags, nil, "ROGUE"), "7676 - - -")
-	equal(consumables(14, bags, nil, "DRUID"), "7676 2455 159 -")
+	equal(consumables(14, bags, nil, "DRUID"), "7676 2455 159 5631")
 	equal(consumables(14, { 2456 }, nil, "WARRIOR"), "- - - 2456")
 end
 
@@ -1141,7 +1151,7 @@ function tests.dpad_goes_by_the_words_of_an_unknown_potion()
 	game.items = { [118] = ITEMS[118], [999001] = { 1, "Restores 5 health.", 1, 70 } }
 	put(game, BAR1, 11)
 	game.login()
-	equal(group(game, "none", DPAD), "- - - item:999001")
+	equal(group(game, "none", DPAD), "item:118 - - item:999001")
 end
 
 function tests.dpad_works_without_english()
@@ -1196,7 +1206,7 @@ function tests.dpad_gets_nothing_more_from_a_repeated_choice()
 		})
 	end
 	for label, expected in pairs({
-		["Potions (health, mana)"] = "- 2456 - 929",
+		["Potions (health, mana)"] = "2455 2456 118 929",
 		["Scrolls and elixirs"] = "3012 9 - -",
 	}) do
 		equal(Choose(label, label, "None", "None"), expected)

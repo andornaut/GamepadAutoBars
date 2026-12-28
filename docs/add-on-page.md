@@ -21,7 +21,7 @@ The D-pad shows consumables in this order by default. You can change the order i
 | 3rd    | Drink, food                                                               |
 | 4th    | Scrolls and elixirs                                                       |
 
-If you carry several items of the same kind, you see the one with the highest item level that you can use.
+If you carry several items of the same kind, such as healing potions, the one with the highest item level that you can use comes first. The others fill any buttons that are still empty.
 
 The usual healing and mana potions, Healthstones and bandages work in every language. Other consumables work best in English. If you play in another language, some of them, such as food and drink, may be missing from your gamepad bars.
 

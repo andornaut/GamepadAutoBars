@@ -147,7 +147,7 @@ Use "1st choice" through "4th choice" to choose which kinds of items get buttons
 
 If an item's usual direction is taken, it can go on any free direction. A later choice only gets the buttons that earlier choices leave free. If there aren't enough buttons for a whole choice, the last items in its list go without.
 
-Each line of the table shows one item, the best one in your bags. Scrolls and elixirs can fill several buttons, best first. The add-on picks the best item like this:
+Each line of the table first gets one item, the best one in your bags. Scrolls and elixirs can fill several buttons, best first. If buttons are still empty, the add-on starts again from your 1st choice with the next best items, such as a second healing potion. Buttons stay empty only when you have no more items of the kinds you chose. The add-on picks the best item like this:
 
 | Step | Rule                                                   |
 | ---- | ------------------------------------------------------ |
