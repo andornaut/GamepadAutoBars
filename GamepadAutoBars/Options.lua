@@ -29,7 +29,7 @@ local function AddOptions()
 				.. "totems, forms, stances or auras. Choose \"Leave as it is\" to set up the buttons yourself in WoW's "
 				.. "gamepad bar editor.",
 		}, {
-			choices = ns.FALLBACKS, db = db.fallbacks, default = group.fallback or "NONE",
+			choices = ns.FALLBACKS, db = db.fallbacks, default = "NONE",
 			isUsable = function() return db.autoBars and db.sources[group.id] ~= "MANUAL" end,
 			tooltip = "What goes on any buttons that \"Fill with\" leaves empty.",
 		})

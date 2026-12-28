@@ -11,16 +11,14 @@ ns.BUTTONS_PER_BAR = 12
 -- First action slot of each normal bar. Bars that WoW does not show work too.
 local BARS = { BAR1 = 1, BAR2 = 61, BAR3 = 49, BAR4 = 25, BAR5 = 37, BAR6 = 145, BAR7 = 157, BAR8 = 169 }
 
--- Groups with the same source share it in this order: the first takes four abilities, the next the following four. A
--- fallback is None unless named here.
+-- Groups with the same source share it in this order: the first takes four abilities, the next the following four.
 ns.GROUPS = {
 	{ id = "dpad", name = "D-pad", first = 0, positions = DPAD, default = "CONSUMABLES" },
 	{ id = "rtLetters", name = "RT + A, X, Y, B", first = 16, positions = LETTERS, default = "BAR1", isStanceBar = true },
 	{ id = "rtDpad", name = "RT + D-pad", first = 16, positions = DPAD, default = "BAR1", isStanceBar = true },
 	{ id = "ltLetters", name = "LT + A, X, Y, B", first = 8, positions = LETTERS, default = "BAR2" },
 	{ id = "ltDpad", name = "LT + D-pad", first = 8, positions = DPAD, default = "COMMANDS" },
-	{ id = "bothLetters", name = "LT + RT + A, X, Y, B", first = 24, positions = LETTERS, default = "CLASS",
-		fallback = "BAR3" },
+	{ id = "bothLetters", name = "LT + RT + A, X, Y, B", first = 24, positions = LETTERS, default = "CLASS" },
 	{ id = "bothDpad", name = "LT + RT + D-pad", first = 24, positions = DPAD, default = "BAR4" },
 }
 ns.SOURCES = {
@@ -472,7 +470,7 @@ frame:SetScript("OnEvent", function(_, event, slot)
 		db.macros = db.macros or {} -- What the add-on last gave each macro it made
 		for _, group in ipairs(ns.GROUPS) do
 			db.sources[group.id] = db.sources[group.id] or group.default
-			db.fallbacks[group.id] = db.fallbacks[group.id] or group.fallback or "NONE"
+			db.fallbacks[group.id] = db.fallbacks[group.id] or "NONE"
 		end
 		db.consumableOrder = db.consumableOrder or { unpack(ns.DEFAULT_CONSUMABLE_ORDER) }
 		db.commands = db.commands or { unpack(ns.DEFAULT_COMMANDS) }

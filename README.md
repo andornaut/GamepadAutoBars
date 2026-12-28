@@ -44,7 +44,7 @@ Each row in the options sets the [source](#sources) for four buttons. Here are t
 | <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>, then D-pad     | Action Bar 1. A form or stance uses its own action bar instead |
 | <kbd>LT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>                 | Action Bar 2                                                   |
 | <kbd>LT</kbd> + D-pad                                                                  | Commands                                                       |
-| <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class abilities, then Action Bar 3                             |
+| <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> | Class abilities                                                |
 | <kbd>LT</kbd> + <kbd>RT</kbd> + D-pad                                                  | Action Bar 4                                                   |
 
 The add-on fills <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> in that order. On the D-pad, it goes up, right, down, left. It skips empty buttons on your action bars, so only the order matters.
@@ -53,7 +53,7 @@ If two rows have the same choice, the lower row continues where the upper row st
 
 "Fill with" sets the source of a row, and "If empty" sets a second one for any buttons left empty:
 
-- "If empty" defaults to "None" except for <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd>
+- "If empty" is "None" for every row by default
 - The add-on fills all rows from "Fill with" first. "If empty" only uses actions that no row got from "Fill with", so choosing the same source in both columns adds nothing
 - An action won't appear on two buttons unless it's on two action bars
 - If you set "Fill with" to "Consumables" and run out of potions, the button can show an action from "If empty" instead

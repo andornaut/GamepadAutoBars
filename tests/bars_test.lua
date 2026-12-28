@@ -110,8 +110,19 @@ function tests.ignores_its_own_changes()
 	equal(group(game, "RT", LETTERS), "11 - - -")
 end
 
-function tests.totems_keep_their_buttons_and_bar_3_fills_the_rest()
+function tests.rows_have_no_fallback_by_default()
 	local game = wow.new()
+	put(game, BAR3, 50, 51)
+	game.login()
+	equal(group(game, "both", LETTERS), "- - - -")
+	for _, fallback in pairs(GamepadAutoBarsDB.fallbacks) do
+		equal(fallback, "NONE")
+	end
+end
+
+function tests.totems_keep_their_buttons_and_a_fallback_fills_the_rest()
+	local game = wow.new()
+	GamepadAutoBarsDB = { fallbacks = { bothLetters = "BAR3" } }
 	game.hasTotems = true
 	put(game, TOTEMS, 3599, 8154, false, 36)
 	put(game, BAR3, 8154, 50, 51)
@@ -184,6 +195,7 @@ end
 
 function tests.forms_come_before_travel_form()
 	local game = wow.new()
+	GamepadAutoBarsDB = { fallbacks = { bothLetters = "BAR3" } }
 	game.forms = { 5487, 783, 768 }
 	put(game, BAR3, 50, 51)
 	game.login()
@@ -623,6 +635,7 @@ end
 
 function tests.editor_reorders_the_bar_behind_class_abilities()
 	local game = wow.new()
+	GamepadAutoBarsDB = { fallbacks = { bothLetters = "BAR3" } }
 	game.hasTotems = true
 	put(game, TOTEMS, 71, 72)
 	put(game, BAR3, 71, 31, 32)
@@ -769,7 +782,7 @@ end
 
 function tests.editor_pictures_follow_each_change()
 	local game = wow.new()
-	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" } }
+	GamepadAutoBarsDB = { sources = { ltDpad = "BAR2" }, fallbacks = { bothLetters = "BAR3" } }
 	game.hasTotems = true
 	put(game, TOTEMS, 71)
 	put(game, BAR1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10) -- Two more than the gamepad shows
