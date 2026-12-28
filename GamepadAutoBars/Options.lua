@@ -1,4 +1,5 @@
--- The options, opened with /gab or from WoW's add-on menu. Loads last: the other files set the defaults it shows.
+-- The options and the /gab command. The options open with /gab or from WoW's add-on menu. Loads last: the other files
+-- set the defaults that the options show.
 local _, ns = ...
 local category
 
@@ -23,7 +24,7 @@ local function AddOptions()
 		"Skips items like potions and food when filling a row from an action bar.", AreAutoBarsOn)
 	ns.AddColumnNames("Fill with", "If empty")
 	for _, group in ipairs(ns.GROUPS) do
-		ns.AddDropdownPair(group.name, group.id, UpdateAll, {
+		ns.AddDropdownPair(group.name, group.id, UpdateAll, function() return ns.GetGroupStatus(group.id) end, {
 			choices = ns.SOURCES, db = db.sources, default = group.default, isUsable = AreAutoBarsOn,
 			tooltip = "If two rows have the same choice, the lower row continues where the upper row stops. Class abilities are "
 				.. "totems, forms, stances or auras. Choose \"Leave as it is\" to set up the buttons yourself in WoW's "
@@ -83,6 +84,12 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function()
 	AddOptions()
 	SLASH_GAMEPADAUTOBARS1 = "/gab"
-	SlashCmdList.GAMEPADAUTOBARS = OpenOptions
+	SlashCmdList.GAMEPADAUTOBARS = function(text)
+		if strtrim(text):lower() == "consumables" then
+			ns.PrintConsumables()
+		else
+			OpenOptions()
+		end
+	end
 	GamepadAutoBars_OpenOptions = OpenOptions -- Named in the .toc for the add-on menu
 end)

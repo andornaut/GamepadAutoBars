@@ -28,6 +28,20 @@ local TYPES = {
 	FOOD = { { name = "drink", directions = { DOWN } }, { name = "food", directions = { UP } } },
 }
 
+-- What each type is called, and its kind.
+local NAMES = {
+	manaPotion = { "mana potion", "Potions" },
+	healthPotion = { "healing potion", "Potions" },
+	healthstone = { "Healthstone", "Combat items and bandages" },
+	energy = { "item that gives energy", "Combat items and bandages" },
+	rage = { "item that gives rage", "Combat items and bandages" },
+	bandage = { "bandage", "Combat items and bandages" },
+	effect = { "item with a short effect", "Combat items and bandages" },
+	drink = { "drink", "Food and drink" },
+	food = { "food", "Food and drink" },
+	buff = { "scroll or elixir", "Scrolls and elixirs" },
+}
+
 local SUBCLASSES = Enum.ItemConsumableSubclass
 local BUFFS = { [SUBCLASSES.Elixir] = true, [SUBCLASSES.Flasksphials] = true, [SUBCLASSES.Scroll] = true }
 -- The classes that can use a type. Any class can use a type that is not here.
@@ -99,17 +113,17 @@ local function GetTypes(item, text)
 	return { BUFFS[item.subclass] and "buff" or isPotion and "effect" or nil }
 end
 
--- Returns each consumable in the bags once.
+-- Returns each consumable in the bags once. WoW names no spell for some.
 local function GetBagConsumables()
 	local items, seen = {}, {}
 	for bag = 0, NUM_BAG_SLOTS do
 		for slot = 1, C_Container.GetContainerNumSlots(bag) do
 			local id = C_Container.GetContainerItemID(bag, slot)
-			local class, subclass = select(6, C_Item.GetItemInfoInstant(id or 0))
+			local _, _, subclassName, _, _, class, subclass = C_Item.GetItemInfoInstant(id or 0)
 			local _, spell = C_Item.GetItemSpell(id or 0)
-			if class == Enum.ItemClass.Consumable and spell and not seen[id] then
+			if class == Enum.ItemClass.Consumable and not seen[id] then
 				seen[id] = true
-				table.insert(items, { id = id, subclass = subclass, spell = spell })
+				table.insert(items, { id = id, subclass = subclass, subclassName = subclassName, spell = spell })
 			end
 		end
 	end
@@ -135,26 +149,54 @@ local function IsBefore(a, b)
 	return a.id > b.id
 end
 
--- Returns a list of usable items for each type, the best first, or nil while WoW is loading data.
+local function CanClassUse(itemType)
+	return not USERS[itemType] or USERS[itemType][select(2, UnitClass("player"))] == true
+end
+
+-- Returns the types that an item was recognized as, those that the character can use, and why there are none of the
+-- latter. Returns nil while WoW has no data for the item.
+local function Classify(item)
+	if not item.spell then
+		return {}, {}
+	end
+	local _, _, _, level, minLevel = C_Item.GetItemInfo(item.id)
+	local types = KNOWN[item.id] or item.subclass == SUBCLASSES.Bandage and { "bandage" }
+	local text = not types and (C_Spell.GetSpellDescription(item.spell) or ""):lower()
+	if not minLevel or text == "" then
+		return nil
+	end
+	item.level = level
+	types = types or GetTypes(item, text)
+	if minLevel > UnitLevel("player") then
+		return types, {}, "needs level " .. minLevel
+	end
+	local usable, problem = {}, nil
+	for _, itemType in ipairs(types) do
+		if not CanClassUse(itemType) then
+			problem = "not for your class"
+		elseif CHECKED[itemType] and not C_Item.IsUsableItem(item.id) then
+			problem = "WoW says you can't use it"
+		else
+			table.insert(usable, itemType)
+		end
+	end
+	return types, usable, #usable == 0 and problem or nil
+end
+
+-- Returns a list of usable items for each type, the best first, or nil while WoW is loading data. Also returns whether
+-- WoW had the data of every item.
 local function FindItems()
-	local lists, isLoading = {}, false
-	local _, class = UnitClass("player")
+	local lists, isLoading, isSure = {}, false, true
 	for _, item in ipairs(GetBagConsumables()) do
-		local _, _, _, level, minLevel = C_Item.GetItemInfo(item.id)
-		local types = KNOWN[item.id] or item.subclass == SUBCLASSES.Bandage and { "bandage" }
-		local text = not types and (C_Spell.GetSpellDescription(item.spell) or ""):lower()
-		if not minLevel or text == "" then
+		local types, usable = Classify(item)
+		isSure = isSure and types ~= nil and item.spell ~= nil
+		if not types then
 			isLoading = RequestData(item) or isLoading
-		elseif minLevel <= UnitLevel("player") then
-			item.level = level
-			for _, itemType in ipairs(types or GetTypes(item, text)) do
-				local canUse = not USERS[itemType] or USERS[itemType][class]
-				if canUse and (not CHECKED[itemType] or C_Item.IsUsableItem(item.id)) then
-					local name = (itemType == "energy" or itemType == "rage") and "power" or itemType
-					lists[name] = lists[name] or {}
-					table.insert(lists[name], item)
-				end
-			end
+		end
+		for _, itemType in ipairs(usable or {}) do
+			local name = (itemType == "energy" or itemType == "rage") and "power" or itemType
+			lists[name] = lists[name] or {}
+			table.insert(lists[name], item)
 		end
 	end
 	if isLoading then
@@ -163,12 +205,63 @@ local function FindItems()
 	for _, list in pairs(lists) do
 		table.sort(list, IsBefore)
 	end
-	return lists
+	return lists, isSure
 end
 
--- Returns the actions for D-pad up, right, down and left.
+-- Names what the chosen kinds could show but the bags lack, or returns nil if they lack nothing.
+local function DescribeMissing(lists)
+	local missing, seen = {}, {}
+	for _, kind in ipairs(GamepadAutoBarsDB.consumableOrder) do
+		for _, itemType in ipairs(not seen[kind] and TYPES[kind] or {}) do
+			local name = itemType.name
+			-- Energy, rage and short effects come from too many different items to name one to look for.
+			if not lists[name] and name ~= "power" and name ~= "effect" and CanClassUse(name) then
+				table.insert(missing, NAMES[name][1])
+			end
+		end
+		if kind == "BUFFS" and not seen[kind] and not lists.buff then
+			table.insert(missing, "scroll")
+			table.insert(missing, "elixir")
+		end
+		seen[kind] = true
+	end
+	local last = table.remove(missing)
+	if last then
+		local others = table.concat(missing, ", ")
+		return ("Found no usable %s in your bags."):format(others ~= "" and others .. " or " .. last or last)
+	end
+end
+
+-- Prints how the add-on reads each consumable in the bags, by item ID.
+function ns.PrintConsumables()
+	local items = GetBagConsumables()
+	table.sort(items, function(a, b) return a.id < b.id end)
+	ns.Say(#items > 0 and "these consumables are in your bags." or "there are no consumables in your bags.")
+	for _, item in ipairs(items) do
+		local types, _, problem = Classify(item)
+		local names = {}
+		for _, itemType in ipairs(types or {}) do
+			table.insert(names, ("%s (%s)"):format(unpack(NAMES[itemType])))
+		end
+		local result = #names > 0 and table.concat(names, ", ") or "not recognized"
+		if not types then
+			-- Not noted as requested, because the next fill must still wait for it.
+			C_Item.RequestLoadItemDataByID(item.id)
+			C_Spell.RequestLoadSpellData(item.spell)
+			result = "still loading, try again soon"
+		elseif not item.spell then
+			result = "not recognized, WoW gives no effect for it"
+		elseif problem then
+			result = result .. " · skipped, " .. problem
+		end
+		local name, link = C_Item.GetItemInfo(item.id)
+		print(("%d %s · %s (%d) · %s"):format(item.id, link or name or "?", item.subclassName or "?", item.subclass, result))
+	end
+end
+
+-- Returns the actions for D-pad up, right, down and left, and what the bags lack if that is certain.
 function ns.GetConsumables()
-	local lists = FindItems()
+	local lists, isSure = FindItems()
 	if not lists then
 		C_Timer.After(2, ns.ScheduleUpdate)
 		return nil
@@ -225,5 +318,5 @@ function ns.GetConsumables()
 	for _, direction in ipairs(anywhere) do
 		actions[direction] = actions[direction] or {}
 	end
-	return actions
+	return actions, isSure and DescribeMissing(lists) or nil
 end

@@ -83,9 +83,18 @@ If you drop an icon on a gamepad button that the add-on fills, it goes back to i
 
 ## Configuration
 
-Open the options with `/gab` or from the add-on menu by the minimap. The options apply to every character on your account. At the bottom, "Edit the gamepad bars" opens WoW's gamepad bar editor and "Reset to defaults" resets everything on the page.
+Open the options with `/gab` or from the add-on menu by the minimap. [`/gab consumables`](#consumables) lists the consumables in your bags instead. The options apply to every character on your account. At the bottom, "Edit the gamepad bars" opens WoW's gamepad bar editor and "Reset to defaults" resets everything on the page.
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
+
+When the gamepad cursor or the mouse is on a row under "Gamepad bars", the text beside it shows what the add-on put on its buttons, such as:
+
+- "2 consumables · 2 from Action Bar 2" when "If empty" filled two buttons
+- "2 consumables · 2 empty slots" when nothing did
+- "4 still loading" while WoW loads the items or macros
+- "1 not allowed by WoW" when WoW refused an action
+
+If the first row set to "Consumables" isn't full of them, the text also names what's missing, such as "Found no usable bandage in your bags." It leaves this out if WoW has no data for one of your items. The text updates when your bags or the options change.
 
 ### Sources
 
@@ -167,6 +176,15 @@ The add-on also skips bandages, scrolls, elixirs and items with a short effect t
 Choose "None" to skip a choice. Choosing the same kind again adds nothing. The add-on only uses the kinds you choose. Other consumables, like fireworks, never get a button.
 
 In every language, the add-on recognizes the usual healing, mana and rejuvenation potions, Healthstones and bandages. It recognizes other items by their type and description, which works best in English. In other languages, some of these may be missing or get a different button, such as food, drink and items that give energy or rage. That's most likely in languages that change the endings of words, like Russian.
+
+To see how the add-on reads your items, enter `/gab consumables`. It lists each consumable in your bags in chat, sorted by item ID, with its type in WoW and what the add-on recognized it as:
+
+```text
+118 [Minor Healing Potion] · Potion (1) · healing potion (Potions)
+1710 [Greater Healing Potion] · Potion (1) · healing potion (Potions) · skipped, needs level 21
+```
+
+An item can also be "not recognized" or "still loading". Besides its level, an item can be skipped because it's "not for your class" or because "WoW says you can't use it".
 
 ## Developing
 

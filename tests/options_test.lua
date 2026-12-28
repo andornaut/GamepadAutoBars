@@ -230,4 +230,148 @@ function tests.the_slash_command_and_the_addon_menu_open_the_options()
 	end
 end
 
+local ITEMS = {
+	[118] = { 1, "Restores 70 to 90 health.", 1, 5 },
+	[1251] = { 7, "Heals 66 damage over 6 sec.", 1, 5 },
+	[2455] = { 1, "Restores 140 to 180 mana.", 5, 15 },
+	[2456] = { 1, "Restores 90 to 150 mana and health.", 5, 15 },
+	[4540] = { 5, "Restores 61 health over 18 sec. Must remain seated while eating.", 1, 5 },
+	[7] = { 8, "Throws a snowball.", 1, 1 },
+	[3012] = { 4, "Increases the target's Agility by 5 for 30 min.", 20, 20 },
+}
+
+local function Start(bags, change)
+	local game = wow.new()
+	game.items, game.bags = ITEMS, bags
+	game.actions[1], game.actions[61], game.actions[62] = { "spell", 11 }, { "spell", 21 }, { "spell", 22 }
+	if change then
+		change(game)
+	end
+	game.login()
+	return game
+end
+
+-- The tooltip of an option without its last line, which explains the option.
+local function Hover(game, name)
+	local control = game.option(name)
+	control:OnEnter()
+	return table.concat(game.tooltip.lines, "|", 1, #game.tooltip.lines - 1)
+end
+
+local function AssertStatus(game, name, expected)
+	local status = Hover(game, name)
+	assert(status == expected, ("%s shows '%s'"):format(name, status))
+end
+
+function tests.a_row_shows_what_it_holds()
+	local game = Start({ 118, 2455 })
+	game.choose("Consumables: 3rd choice", "None")
+	AssertStatus(game, "Gamepad bars: D-pad", "2 consumables · 2 empty slots|Found no usable Healthstone, bandage, "
+		.. "scroll or elixir in your bags.")
+	AssertStatus(game, "RT + A, X, Y, B", "1 from Action Bar 1 · 3 empty slots")
+	AssertStatus(game, "LT + D-pad", "4 commands")
+	AssertStatus(game, "LT + RT + A, X, Y, B", "4 empty slots")
+	GamepadAutoBarsDB.fallbacks.dpad = "BAR3"
+	game.actions[49], game.actions[50], game.actions[51] = { "spell", 31 }, { "spell", 32 }, { "macro", "Heal" }
+	game.choose("Consumables: 2nd choice", "None")
+	for _, name in ipairs({ "Gamepad bars: D-pad", "Gamepad bars: D-pad, then" }) do
+		AssertStatus(game, name, "2 consumables · 2 from Action Bar 3|Found no usable scroll or elixir in your bags.")
+	end
+	game.choose("Gamepad bars: D-pad", "Leave as it is")
+	AssertStatus(game, "Gamepad bars: D-pad", "")
+	assert(Hover(game, "Skip items on bars") == "")
+end
+
+function tests.a_row_names_the_bar_of_a_form_and_one_empty_slot()
+	local game = Start({}, function(game)
+		game.stanceBar = 7
+		for index = 1, 3 do
+			game.actions[72 + index] = { "spell", 70 + index }
+		end
+	end)
+	AssertStatus(game, "RT + A, X, Y, B", "3 from your form or stance bar · 1 empty slot")
+end
+
+function tests.a_row_gives_a_reason_only_when_it_is_certain()
+	local function Unread(game)
+		game.items = { [118] = ITEMS[118], [999] = { 5, "", 1, 5 } }
+	end
+	AssertStatus(Start({ 118, 999 }, Unread), "Gamepad bars: D-pad", "1 consumable · 3 empty slots")
+	local function NoSpell(game)
+		game.items = { [999] = { 7, "", 1, 5, hasNoSpell = true } }
+	end
+	AssertStatus(Start({ 999 }, NoSpell), "Gamepad bars: D-pad", "4 empty slots")
+	-- A lower row with consumables is empty because the upper row took them.
+	local game = Start({ 118 })
+	game.choose("LT + D-pad", "Consumables")
+	AssertStatus(game, "LT + D-pad", "4 empty slots")
+end
+
+function tests.a_reason_leaves_out_what_the_class_cannot_use()
+	local game = Start({ 118, 4540 }, function(game) game.class = "WARRIOR" end)
+	game.choose("Consumables: 2nd choice", "None")
+	AssertStatus(game, "Gamepad bars: D-pad",
+		"2 consumables · 2 empty slots|Found no usable scroll or elixir in your bags.")
+end
+
+function tests.the_status_follows_the_bags_while_the_tooltip_shows()
+	local game = Start({ 118 })
+	game.choose("Consumables: 1st choice", "None")
+	game.choose("Consumables: 3rd choice", "None")
+	Hover(game, "Gamepad bars: D-pad")
+	game.tooltip:Show()
+	game.unloadedSpells = { [7] = true }
+	game.bags = { 1251, 7 }
+	game.fire("BAG_UPDATE_DELAYED")
+	local first = {}
+	game.tooltip.AddLine = function(self, text)
+		table.insert(self.lines, text)
+		table.insert(first, text)
+	end
+	game.runTimers()
+	assert(first[1] == "4 still loading", first[1])
+	assert(game.tooltip.lines[1] == "1 consumable · 3 empty slots", game.tooltip.lines[1])
+	assert(game.tooltip.lines[2] == "Found no usable Healthstone, scroll or elixir in your bags.")
+	game.tooltip:Hide()
+	game.tooltip.lines = {}
+	game.fire("BAG_UPDATE_DELAYED")
+	game.runTimers()
+	assert(#game.tooltip.lines == 0, "a hidden tooltip came back")
+end
+
+function tests.gab_consumables_lists_how_each_item_is_read()
+	local game = Start({ 3012, 2456, 118, 7, 2455, 1251, 999, 998 }, function(game)
+		game.class, game.items = "WARRIOR", setmetatable({
+			[998] = { 5, "", 1, 5 }, [999] = { 0, "", 1, 5, hasNoSpell = true },
+		}, { __index = ITEMS })
+	end)
+	game.unusableItems[1251] = true
+	game.printed = {}
+	local writes = game.writes
+	SlashCmdList.GAMEPADAUTOBARS(" Consumables ")
+	local expected = {
+		"Gamepad Auto Bars: these consumables are in your bags.",
+		"7 [item 7] · Subclass (8) · not recognized",
+		"118 [item 118] · Subclass (1) · healing potion (Potions)",
+		"998 [item 998] · Subclass (5) · still loading, try again soon",
+		"999 [item 999] · Subclass (0) · not recognized, WoW gives no effect for it",
+		"1251 [item 1251] · Subclass (7) · bandage (Combat items and bandages) · skipped, WoW says you can't use it",
+		"2455 [item 2455] · Subclass (1) · mana potion (Potions) · skipped, not for your class",
+		"2456 [item 2456] · Subclass (1) · healing potion (Potions), mana potion (Potions)",
+		"3012 [item 3012] · Subclass (4) · scroll or elixir (Scrolls and elixirs) · skipped, needs level 20",
+	}
+	for index = 1, math.max(#expected, #game.printed) do
+		assert(game.printed[index] == expected[index], tostring(game.printed[index]))
+	end
+	assert(game.opened == nil and game.writes == writes)
+	game.bags, game.printed = {}, {}
+	SlashCmdList.GAMEPADAUTOBARS("consumables")
+	assert(#game.printed == 1 and game.printed[1]:find("no consumables", 1, true))
+	for _, text in ipairs({ "", "potions" }) do
+		game.opened = nil
+		SlashCmdList.GAMEPADAUTOBARS(text)
+		assert(game.opened == 7, text)
+	end
+end
+
 return tests

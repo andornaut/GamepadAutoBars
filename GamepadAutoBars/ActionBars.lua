@@ -54,8 +54,9 @@ local hasEdits -- Whether the next update applies the changes made in WoW's game
 local isMoving -- Whether an action is being moved between the pictures of the action bars
 local held -- The action that was last taken from a picture, and the slot that it left
 local reported = {}
+local statuses = {} -- What each group holds, for the options
 
--- Every chat message goes through this, so that all name the add-on.
+-- Every chat message starts here, so that all name the add-on.
 function ns.Say(text)
 	print("Gamepad Auto Bars: " .. text)
 end
@@ -113,7 +114,8 @@ local function CreateReader(firstOfBar1)
 	end
 	local function Load(source)
 		if not BARS[source] then
-			local actions = LoadOther(source)
+			local actions, missing = LoadOther(source)
+			fill.missing = fill.missing or missing
 			for _, action in pairs(actions or {}) do
 				table.insert(fill.others, action)
 			end
@@ -123,7 +125,7 @@ local function CreateReader(firstOfBar1)
 		local actions, before = ReadBar(first, tradeNames)
 		fill.bars[source] = {
 			name = first == BARS[source] and "Action Bar " .. source:sub(4) or "Form or stance bar",
-			first = first, actions = actions, before = before,
+			first = first, actions = actions, before = before, isForm = first ~= BARS[source],
 		}
 		return actions
 	end
@@ -232,7 +234,8 @@ end
 local function WriteCell(cell)
 	local action = cell.action
 	local key = action.kind and action.kind .. tostring(action.macro or action.id)
-	if not WriteWithBackup(cell.slot, action, cell.group) and not reported[key] then
+	cell.isAllowed = WriteWithBackup(cell.slot, action, cell.group)
+	if not cell.isAllowed and not reported[key] then
 		reported[key] = true
 		ns.Say(("WoW does not allow one of the actions for %s on the gamepad. Its button stays empty."):format(
 			cell.group.name))
@@ -254,6 +257,16 @@ local function FillGroups(firstOfBar1, isIncluded, getSlot)
 	if isComplete then
 		table.insert(lastFills, fill)
 	end
+	for _, group in ipairs(ns.GROUPS) do
+		if isIncluded(group) and GamepadAutoBarsDB.sources[group.id] ~= "MANUAL" then
+			statuses[group.id] = { ns.GetStatus(fill, group) }
+		end
+	end
+end
+
+-- Returns what the last fill put in a group, and why it is short if that is known. Returns nothing without a fill.
+function ns.GetGroupStatus(id)
+	return unpack(statuses[id] or {})
 end
 
 -- Puts back what the gamepad bars held before the first fill, except in groups that are left as they are.
@@ -324,6 +337,7 @@ local function Update()
 	if waiting or not HasActions() then
 		return
 	end
+	statuses = {}
 	if not GamepadAutoBarsDB.autoBars then
 		lastFills, hasEdits = {}, false
 		Restore()
@@ -351,6 +365,7 @@ local function Update()
 			function(_, position) return stance + position - 1 end)
 	end
 	ns.UpdatePictures()
+	ns.UpdateTooltip()
 end
 
 -- Takes an action off a normal bar onto the cursor. The gamepad buttons that show it are cleared first: if one holds it

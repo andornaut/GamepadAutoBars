@@ -116,10 +116,25 @@ local function OpenList(dropdown)
 end
 
 local function ShowTooltip(control)
-	GameTooltip:SetOwner(control, "ANCHOR_RIGHT")
+	GameTooltip:SetOwner(control, "ANCHOR_RIGHT", control.tooltipX or 0, 0)
 	GameTooltip:SetText(control.title, 1, 1, 1)
+	if control.getStatus then
+		local status, reason = control.getStatus()
+		for _, line in ipairs({ status, reason }) do
+			GameTooltip:AddLine(line, 1, 1, 1, true)
+		end
+	end
 	GameTooltip:AddLine(control.tooltip, nil, nil, nil, true)
 	GameTooltip:Show()
+end
+
+-- Shows the new status of the row under the cursor.
+function ns.UpdateTooltip()
+	for _, control in ipairs(controls) do
+		if control.getStatus and GameTooltip:IsShown() and GameTooltip:IsOwned(control) then
+			ShowTooltip(control)
+		end
+	end
 end
 
 -- Puts a control in the row that starts at the given height.
@@ -255,13 +270,17 @@ function ns.AddColumnNames(...)
 end
 
 -- A row of two dropdowns. Each comes as a table with its choices, db, default, tooltip and isUsable, and both have the
--- same key in their db.
-function ns.AddDropdownPair(name, key, onChange, first, second)
+-- same key in their db. Their tooltips show the row's status, right of both so that they cover neither.
+function ns.AddDropdownPair(name, key, onChange, getStatus, first, second)
 	local top = height
 	local function Create(half)
-		return CreateDropdown(HALF_WIDTH, half.choices, half.db, key, half.default, onChange)
+		local dropdown = CreateDropdown(HALF_WIDTH, half.choices, half.db, key, half.default, onChange)
+		dropdown.getStatus = getStatus
+		return dropdown
 	end
-	AddRow(Create(first), name, first.tooltip, first.isUsable)
+	local left = Create(first)
+	left.tooltipX = SECOND_X - CONTROL_X
+	AddRow(left, name, first.tooltip, first.isUsable)
 	local dropdown = Create(second)
 	dropdown.isUsable = second.isUsable
 	PlaceControl(dropdown, SECOND_X, top, section .. ": " .. name .. ", then", second.tooltip)

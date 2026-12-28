@@ -308,9 +308,15 @@ local function GetOptions(game)
 		assert(game.cvars.InputDeviceInterfaceStyle == "1", "the gamepad cursor moved without gamepad mode")
 		assert(not game.inCombat, "the gamepad cursor moved in combat")
 	end
-	local window = Widget()
+	local window, tooltip = Widget(), Widget()
+	game.tooltip = tooltip
+	function tooltip.SetOwner(self, owner)
+		self.owner, self.lines = owner, {}
+	end
+	function tooltip.IsOwned(self, frame) return rawget(self, "owner") == frame end
+	function tooltip.AddLine(self, text) table.insert(self.lines, text) end
 	return {
-		GameTooltip = Widget(),
+		GameTooltip = tooltip,
 		SettingsPanel = window,
 		CreateAnchor = function(...) return { ... } end,
 		SmartNavigation = {
@@ -353,16 +359,16 @@ local function GetItems(game)
 		C_Item = {
 			GetItemInfoInstant = function(id)
 				if game.items[id] then
-					return id, "", "", "", 1, 0, game.items[id][1]
+					return id, "", "Subclass", "", 1, 0, game.items[id][1]
 				end
 			end,
 			GetItemSpell = function(id)
-				if game.items[id] then
+				if game.items[id] and not game.items[id].hasNoSpell then
 					return "spell", id
 				end
 			end,
-			GetItemInfo = function(id) return "name", "link", 1, game.items[id][4], game.items[id][3] end,
-			IsUsableItem = function() return true end,
+			GetItemInfo = function(id) return "name", "[item " .. id .. "]", 1, game.items[id][4], game.items[id][3] end,
+			IsUsableItem = function(id) return not game.unusableItems[id] end,
 			RequestLoadItemDataByID = function(id) game.items[id] = game.items[id] or game.unloadedItems[id] end,
 			PickupItem = function(id) game.cursor = game.items[id] and { "item", id } end,
 		},
@@ -418,6 +424,7 @@ function wow.new()
 	local game = {
 		macros = { { name = "Heal" } }, class = "SHAMAN", fileIDs = {}, fileCount = 0,
 		actions = {}, bags = {}, items = {}, unloadedItems = {}, unloadedSpells = {},
+		unusableItems = {},
 		spells = {}, unusable = {}, forms = {}, professions = {}, book = {},
 		cvars = { GamepadStanceBarOverride = "1", InputDeviceInterfaceStyle = "1" },
 		level = 14, locale = "enUS", time = 0, writes = 0, printed = {},
