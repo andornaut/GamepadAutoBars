@@ -14,7 +14,7 @@ Install the add-on and turn on Gamepad (Alpha) mode in WoW's options. Hold RT, L
 
 Only consumables with English descriptions work. If you play in another language, some or all consumables may be missing from your gamepad bars.
 
-If you have a 2026 Steam Controller, see the separate add-on Steam Controller Companion.
+If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion).
 
 This add-on is not affiliated with Blizzard Entertainment.
 

@@ -28,7 +28,7 @@ cp -r GamepadAutoBars/GamepadAutoBars "/path/to/World of Warcraft/_forever_/Inte
 
 Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>. It uses the first action on Action Bar 1.
 
-If you have a 2026 Steam Controller, see the separate add-on Steam Controller Companion.
+If you have a 2026 Steam Controller, see the separate add-on [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion).
 
 To update, replace the add-on folder and restart WoW.
 
