@@ -140,7 +140,7 @@ The gamepad bars can't change in combat, so changes take effect when it ends.
 
 ### Consumables
 
-Choose a kind of item for each button. By default, potions go on the left and right, and combat items on the top and bottom. Each button gets the best item of its kind in your bags. If two buttons have the same kind, the second one gets the next best item.
+Choose a kind of item for each button. By default, potions go on the left and right, and combat items on the top and bottom. Each button gets the best item of its kind in your bags. If two buttons have the same kind, the second one gets an item of another type, like a healing potion next to a mana potion.
 
 | Kind                      | Contents, most important first                                            |
 | ------------------------- | ------------------------------------------------------------------------- |
@@ -149,9 +149,11 @@ Choose a kind of item for each button. By default, potions go on the left and ri
 | Food and drink            | Drink, food                                                               |
 | Other                     | Scroll or elixir, item with another short effect, like a Swiftness Potion |
 
-If you run out of a kind, its buttons go to other kinds. "1st choice" through "4th choice" set the order. By default, that's potions, combat items, food and drink, then other items. All items of your 1st choice get buttons before any of your 2nd choice, and so on.
+If you run out of a kind, its buttons go to other kinds. "1st choice" through "4th choice" set the order. By default, that's potions, combat items, food and drink, then other items. All types of your 1st choice get buttons before any of your 2nd choice, and so on.
 
-Each kind first uses the best item of every type in its list, then the next best ones. So a mana potion comes before a second healing potion. The buttons fill in the order top, right, bottom, left, but some types prefer a button when their kind can use it:
+Each type gets only one button, for the best item. A second mana potion wouldn't help, because it shares a cooldown with the first. When you run out of the best one, the next best takes its button. Only scrolls, elixirs and items with another short effect can get several buttons.
+
+The buttons fill in the order top, right, bottom, left, but some types prefer a button when their kind can use it:
 
 | Type           | Button |
 | -------------- | ------ |

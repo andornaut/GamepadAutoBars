@@ -48,7 +48,7 @@ local function AddOptions()
 	AddPlaces("Consumables",
 		"Choose what each button shows in rows set to \"Consumables\". It gets the best item of that kind in your bags.",
 		ns.CONSUMABLE_KINDS, db.consumableButtons, ns.DEFAULT_CONSUMABLE_BUTTONS,
-		"If several buttons have the same choice, each one gets a different item. \"None\" leaves the button empty. "
+		"If several buttons have the same choice, each one gets a different type of item. \"None\" leaves the button empty. "
 			.. kinds)
 	ns.AddText("If you run out of a kind, its buttons show these kinds instead, starting with your 1st choice.")
 	if not GetLocale():find("^en") then

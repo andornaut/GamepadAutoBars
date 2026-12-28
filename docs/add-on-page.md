@@ -20,7 +20,7 @@ The D-pad shows consumables like this by default. You can change the items for e
 | Right          | Mana potion                               |
 | Top and bottom | Healthstone, energy or rage item, bandage |
 
-If you run out of these, their buttons show more potions or combat items, then food and drink, then other items such as scrolls and elixirs. You can change this order too. The add-on picks the items with the highest item level that you can use.
+If you run out of these, their buttons show other potions or combat items, then food and drink, then other items such as scrolls and elixirs. You can change this order too. You get one button per type of item, such as healing potions, with the highest item level that you can use. Scrolls, elixirs and similar items can get several.
 
 The usual healing and mana potions, Healthstones and bandages work in every language. Other consumables work best in English. If you play in another language, some of them, such as food and drink, may be missing from your gamepad bars.
 

@@ -14,11 +14,12 @@ ns.DEFAULT_CONSUMABLE_ORDER = { "POTIONS", "BANDAGES", "FOOD", "BUFFS" }
 -- D-pad directions, in the order that a kind fills them.
 local UP, RIGHT, DOWN, LEFT = 1, 2, 3, 4
 -- The types in each kind, the most important first, and the direction that a type prefers among those of its kind.
+-- Only types whose items do different things can get several buttons. Two mana potions, for example, share a cooldown.
 local TYPES = {
 	POTIONS = { { name = "manaPotion", direction = RIGHT }, { name = "healthPotion", direction = LEFT } },
 	BANDAGES = { { name = "healthstone" }, { name = "power" }, { name = "bandage" } },
 	FOOD = { { name = "drink", direction = DOWN }, { name = "food", direction = UP } },
-	BUFFS = { { name = "buff" }, { name = "effect" } },
+	BUFFS = { { name = "buff", isMany = true }, { name = "effect", isMany = true } },
 	NONE = {},
 }
 
@@ -284,14 +285,17 @@ function ns.PrintConsumables()
 	end
 end
 
--- Returns the items of a kind in the order in which they get buttons: the best of each type, then the next best of each
--- type and so on, and those with a restriction after all others.
+-- Returns the items of a kind in the order in which they get buttons: the best of each type, then the next best of the
+-- types that can have several, and those with a restriction after all others.
 local function RankItems(lists, kind)
-	local ranking, seen = {}, {}
+	local ranking, seen, hasType = {}, {}, {}
 	local function AddNext(itemType, isRestricted)
+		if hasType[itemType.name] and not itemType.isMany then
+			return
+		end
 		for _, item in ipairs(lists[itemType.name] or {}) do
 			if not seen[item.id] and item.isRestricted == isRestricted then
-				seen[item.id] = true
+				seen[item.id], hasType[itemType.name] = true, true
 				table.insert(ranking, { id = item.id, direction = itemType.direction })
 				return
 			end
