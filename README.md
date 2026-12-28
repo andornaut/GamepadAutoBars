@@ -233,6 +233,6 @@ Each upload needs a repository variable and a secret. The workflow skips the upl
 - CurseForge uses `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`
 - Wago Addons uses `WAGO_PROJECT_ID` and `WAGO_TOKEN`
 
-[docs/publishing.md](./docs/publishing.md) lists what to enter on both sites, including for manual uploads. Both sites use the text from [docs/add-on-page.md](./docs/add-on-page.md). After editing it, paste the updated text into both pages.
+[docs/curseforge-submission.md](./docs/curseforge-submission.md) has the text and values to enter on both sites, including for manual uploads. After editing the description, paste it into both pages.
 
 This add-on is not affiliated with Blizzard Entertainment.
