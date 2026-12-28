@@ -19,7 +19,7 @@ What to enter on [CurseForge](https://authors.curseforge.com) and [Wago Addons](
 Summary:
 
 ```text
-Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables. It also supports mapping actions to the back buttons of the Steam Controller (2026).
+Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables.
 ```
 
 ## File
@@ -33,8 +33,6 @@ Run `make package` to build the archive, or download it from the GitHub release.
 | Release type | Release on CurseForge, Stable on Wago                                      |
 | Game version | WoW Forever 1.60.1, which is `Interface` 16001 in the add-on's `.toc` file |
 | Changelog    | "First release." for the first release, then the GitHub release notes      |
-
-Mention any changes to the Steam layout in the changelog because players copy the file themselves.
 
 ## Automatic uploads
 

@@ -179,7 +179,6 @@ local function GetInterface(game, frames, timers, editor)
 			frame.parent, frame.shown = parent, true
 			frame.events = {}
 			frame.RegisterEvent = function(_, event) frame.events[event] = true end
-			frame.GetName = function() return name end
 			table.insert(frames, frame)
 			if name then
 				game[name] = frame
@@ -221,7 +220,7 @@ local function GetInterface(game, frames, timers, editor)
 	}
 end
 
--- Action bars, the cursor and key bindings.
+-- Action bars, the cursor and macros.
 local function GetBars(game)
 	local function Edit(slot)
 		assert(not game.inCombat, "an action bar changed in combat")
@@ -286,14 +285,6 @@ local function GetBars(game)
 		end,
 		UnitClass = function() return "", game.class end,
 		Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120 } },
-		ClearOverrideBindings = function() game.bindings = {} end,
-		SetOverrideBinding = function(_, _, key, command)
-			assert(not game.inCombat, "a binding changed in combat")
-			game.bindings[key] = command
-		end,
-		SetOverrideBindingSpell = function(_, _, key, spell) game.bindings[key] = "SPELL " .. spell end,
-		SetOverrideBindingMacro = function(_, _, key, macro) game.bindings[key] = "MACRO " .. macro end,
-		SetOverrideBindingClick = function(_, _, key, button) game.bindings[key] = "CLICK " .. button end,
 		GamepadActionBarBindingUtil = {
 			-- Units 5 to 8 are the letters without a trigger, which WoW reserves and does not store.
 			GetGamepadStorageSlotIndexFromPageAndPageUnitSlotID = function(_, unit)
@@ -377,7 +368,7 @@ local function GetItems(game)
 	}
 end
 
--- Class abilities, professions, the spell book and mounts.
+-- Class abilities, professions and the spell book.
 local function GetSpells(game)
 	return {
 		HasMultiCastActionBar = function() return game.hasTotems end,
@@ -389,7 +380,6 @@ local function GetSpells(game)
 			local name, count, offset = unpack(lines[index])
 			return name, "icon", 1, 75, count, offset
 		end,
-		IsMounted = function() return false end,
 		C_Spell = {
 			PickupSpell = function(id) game.cursor = { "spell", id } end,
 			RequestLoadSpellData = function(id) game.unloadedSpells[id] = nil end,
@@ -407,7 +397,6 @@ local function GetSpells(game)
 			GetSpellInfo = function(id) return { castTime = 0, maxRange = game.spells[id] and game.spells[id].range or 0 } end,
 		},
 		C_SpellBook = {
-			IsSpellKnown = function(id) return game.travelSpell == id end,
 			GetSpellBookItemInfo = function(index) return game.book[index] end,
 			GetNumSpellBookSkillLines = function() return 1 end,
 			GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = 3 } end,
@@ -419,12 +408,6 @@ local function GetSpells(game)
 			end,
 			PickupSpellBookItem = function() game.cursor = { "flyout", 262 } end,
 		},
-		C_MountJournal = {
-			GetMountIDs = function() return game.mounts end,
-			GetMountInfoByID = function() return nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, true end,
-			GetMountUsabilityByID = function() return game.level >= 40 end,
-			SummonByID = function() game.mounted = true end,
-		},
 	}
 end
 
@@ -434,9 +417,9 @@ function wow.new()
 	local game = {
 		macros = { { name = "Heal" } }, class = "SHAMAN", fileIDs = {}, fileCount = 0,
 		actions = {}, bags = {}, items = {}, unloadedItems = {}, unloadedSpells = {},
-		spells = {}, unusable = {}, forms = {}, professions = {}, book = {}, mounts = {},
+		spells = {}, unusable = {}, forms = {}, professions = {}, book = {},
 		cvars = { GamepadStanceBarOverride = "1", InputDeviceInterfaceStyle = "1" },
-		level = 14, locale = "enUS", time = 0, writes = 0, printed = {}, bindings = {},
+		level = 14, locale = "enUS", time = 0, writes = 0, printed = {},
 		inCombat = false, hasTotems = false, stanceBar = nil,
 	}
 	local frames, timers = {}, {}

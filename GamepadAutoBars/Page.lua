@@ -24,9 +24,13 @@ scroll:SetScrollChild(content)
 local controls, items = {}, {}
 local section, height = nil, 0
 
+local function IsGamepadMode()
+	return C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad
+end
+
 -- WoW lets add-ons direct its gamepad cursor through SmartNavigation, but not in combat.
 local function CanMoveCursor()
-	return ns.IsGamepadMode() and not InCombatLockdown()
+	return IsGamepadMode() and not InCombatLockdown()
 end
 
 -- Puts the cursor left of the control. It moves up and down between controls that line up.
@@ -82,7 +86,7 @@ local function OpenList(dropdown)
 		CloseList()
 		return
 	end
-	if ns.IsGamepadMode() and InCombatLockdown() then
+	if IsGamepadMode() and InCombatLockdown() then
 		ns.Say("the options cannot change in combat. Try again when it ends.")
 		return
 	end
@@ -287,7 +291,7 @@ local function AddEditButton(tooltip)
 	button:SetAttribute("clickbutton", GamepadActionBarEditFrameEnterEditMode)
 	button:SetAttribute("useOnKeyDown", false)
 	button:RegisterForClicks("AnyUp")
-	button:SetEnabled(ns.IsGamepadMode()) -- WoW reloads the interface when the mode changes
+	button:SetEnabled(IsGamepadMode()) -- WoW reloads the interface when the mode changes
 	button:SetMotionScriptsWhileDisabled(true)
 	button:SetScript("PreClick", function() HideUIPanel(SettingsPanel) end)
 	button.title, button.tooltip = EDIT_TEXT, tooltip

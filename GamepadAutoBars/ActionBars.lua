@@ -46,7 +46,7 @@ for _, choice in ipairs(ns.SOURCES) do
 		table.insert(ns.FALLBACKS, choice)
 	end
 end
-ns.CHECKBOX_DEFAULTS = { autoBars = true, skipTrade = true, skipItems = true, steam = false }
+ns.CHECKBOX_DEFAULTS = { autoBars = true, skipTrade = true, skipItems = true }
 local STANCE_CVAR = "GamepadStanceBarOverride"
 
 local frame = CreateFrame("Frame")

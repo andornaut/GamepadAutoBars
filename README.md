@@ -3,24 +3,17 @@
 [![Test](https://github.com/andornaut/GamepadAutoBars/actions/workflows/test.yml/badge.svg?branch=main&event=push)](https://github.com/andornaut/GamepadAutoBars/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
 
-Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables. It also supports mapping actions to the back buttons of the Steam Controller (2026).
+Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW Forever's gamepad bars from your action bars, class abilities, trade skills and consumables.
 
 [![Gamepad bars filled by Gamepad Auto Bars](./screenshots/bars.png)](./screenshots/bars.png)
 
 ## Features
-
-With any controller:
 
 - Fills WoW's own [gamepad bars](#gamepad-bars) from your action bars, in order and without gaps
 - Shows [class abilities](#sources) like totems, forms, stances and auras without taking up space on an action bar
 - Shows your [trade skills](#sources) and the best [potions, bandages, food and drink](#consumables) in your bags
 - Lets you [choose](#configuration) what goes on each group of four buttons
 - Moves an action on your action bar when you move it in WoW's [gamepad bar editor](#gamepad-bar-editor). Nothing else changes your action bars
-
-With the 2026 Steam Controller and the included [Steam layout](#steam-controller):
-
-- Use the right pad as a mouse and the left pad to zoom. On either pad, tap or press once to select and twice to use
-- Choose what the four back buttons do and what happens when you hold <kbd>View</kbd> or <kbd>Menu</kbd>
 
 ## Getting started
 
@@ -35,7 +28,7 @@ cp -r GamepadAutoBars/GamepadAutoBars "/path/to/World of Warcraft/_forever_/Inte
 
 Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>. It uses the first action on Action Bar 1.
 
-If you have a Steam Controller, also [set up its layout](#set-up-the-steam-layout).
+If you have a 2026 Steam Controller, see the separate add-on Steam Controller Companion.
 
 To update, replace the add-on folder and restart WoW.
 
@@ -126,7 +119,7 @@ By default, the buttons show Party 1, Assist, Self and Last Target, in that orde
 
 Commands and pet commands are general macros, named like Assist and Pet Attack:
 
-- When a row or a Steam Controller button uses a command, the add-on creates the macro if it's missing and keeps it up to date
+- When a row uses a command, the add-on creates the macro if it's missing and keeps it up to date
 - If you edit a macro, the add-on leaves it alone
 - You can delete a macro once nothing uses it. If it's still in use, it comes back with its original icon and text
 
@@ -154,84 +147,6 @@ If an item's usual direction is taken, it can go on any free direction. If there
 Choose "None" to skip a choice. The add-on only uses the kinds you choose. Other consumables, like fireworks, never get a button.
 
 The add-on recognizes items by their English descriptions. If you play in another language, some or all of the buttons for "Consumables" may stay empty.
-
-## Steam Controller
-
-Steam Controller support is optional and off by default. You need a 2026 Steam Controller and the WoW Forever layout in Steam. The add-on can't install the layout or check that you're using it. Without it, these options do nothing.
-
-### Set up the Steam layout
-
-1. Copy [`controller_neptune_wow_forever.vdf`](./GamepadAutoBars/SteamLayout/controller_neptune_wow_forever.vdf) into Steam's templates folder, then restart Steam:
-
-   | Platform      | Templates folder                                                                   |
-   | ------------- | ---------------------------------------------------------------------------------- |
-   | Linux         | `~/.local/share/Steam/controller_base/templates/`                                  |
-   | Linux Flatpak | `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/controller_base/templates/` |
-   | Windows       | `C:\Program Files (x86)\Steam\controller_base\templates\`                          |
-
-1. Choose the "WoW Forever" template in Steam:
-
-   | How you start WoW                      | Where to choose it                                                |
-   | -------------------------------------- | ----------------------------------------------------------------- |
-   | From Steam, as a game you added        | That game's controller settings. The layout is active only in WoW |
-   | Outside Steam, such as from Battle.net | Settings, Controller, Desktop Layout                              |
-
-1. In WoW, enter `/gab` and tick "Enable Steam layout"
-
-Press <kbd>R4</kbd> to check that the map opens. If it doesn't, choose the layout in Steam again. When an update changes the layout file, copy it again and restart Steam.
-
-On Linux, Proton can show WoW the controller twice, and WoW then sees every button past the layout. If holding View shows "No interface frame to focus", start WoW with these environment variables:
-
-```text
-SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28de/0x1302,0x28de/0x1303,0x28de/0x1304
-PROTON_DISABLE_HIDRAW=0x28DE/0x1302,0x28DE/0x1303,0x28DE/0x1304
-```
-
-WoW can also ignore the controller if you turn it on or start Steam after WoW starts. If only the pads work, start WoW with this variable too:
-
-```text
-SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=1
-```
-
-### Controls
-
-| Control                                    | Action                                                       |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| Right pad                                  | Move the mouse. Tap or press once to select and twice to use |
-| Left pad                                   | Swipe up or down to zoom. Tap or press as on the right pad   |
-| <kbd>L4</kbd>                              | Auto-run                                                     |
-| <kbd>L5</kbd>                              | Travel                                                       |
-| <kbd>R4</kbd>                              | Map                                                          |
-| <kbd>R5</kbd>                              | Bags                                                         |
-| Hold <kbd>View</kbd>                       | Switch gamepad mode on or off                                |
-| Hold <kbd>Menu</kbd>                       | Edit the gamepad bars                                        |
-| All others, and a short press of those two | WoW's usual controls                                         |
-
-You can change the back buttons and the two holds in the options. A hold can switch gamepad mode, open the gamepad bar editor or open the Gamepad Auto Bars options.
-
-Besides auto-run, Travel and WoW's windows, the back buttons can use any command or pet command listed above. That lets you use a trigger's buttons for a normal action bar instead. All of these work even when automatic gamepad bars are off.
-
-Travel picks a random favorite mount if you can ride one. Otherwise, it uses Travel Form or Ghost Wolf. If you have none of these, it does nothing.
-
-Switching gamepad mode takes you from Gamepad (Alpha) mode to WoW's mouse and keyboard mode or back again. You can't switch in combat. When a notice names the new mode, you can let go of the button. WoW reloads its interface each time, which takes a few seconds.
-
-In mouse and keyboard mode, you can rearrange your action bars where you normally see them. Your gamepad bars update to match.
-
-Set the pad controls, haptics, sensitivity and tap timing in Steam. An add-on can't change them. By default, you feel a light click only when you press a pad. A faster swipe moves the pointer farther. The pointer and zoom stop when your finger stops.
-
-With "Enable Steam layout" on in gamepad mode, a left click in the game world only selects, even if WoW's "Interact on Left Click" is on. Only dragging with the right mouse button turns the camera. Clicks work as usual on windows and buttons.
-
-### Keys sent by the layout
-
-| Control                                     | Key                                                                                                  |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Either pad, on press                        | <kbd>Ctrl</kbd>+<kbd>F11</kbd>                                                                       |
-| <kbd>L4</kbd>                               | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd>                                                      |
-| <kbd>L5</kbd>, <kbd>R4</kbd>, <kbd>R5</kbd> | <kbd>Shift</kbd>+<kbd>F11</kbd>, <kbd>Ctrl</kbd>+<kbd>F12</kbd>, <kbd>Shift</kbd>+<kbd>F12</kbd>     |
-| Hold <kbd>View</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd>, then <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> |
-| Hold <kbd>Menu</kbd>                        | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd>                                                      |
-
-While "Enable Steam layout" is on, the add-on uses these keys instead of anything you bound to them.
 
 ## Developing
 
@@ -274,4 +189,4 @@ Each upload needs a repository variable and a secret. The workflow skips the upl
 
 [docs/publishing.md](./docs/publishing.md) lists what to enter on both sites, including for manual uploads. Both sites use the text from [docs/add-on-page.md](./docs/add-on-page.md). After editing it, paste the updated text into both pages.
 
-This add-on is not affiliated with Blizzard Entertainment or Valve.
+This add-on is not affiliated with Blizzard Entertainment.

@@ -18,12 +18,12 @@ function ns.GetClassAbilities()
 	for index = 1, GetNumShapeshiftForms() do
 		local spell = select(4, GetShapeshiftFormInfo(index))
 		if spell == TRAVEL_FORM then
-			travel = { kind = "spell", id = spell } -- Last, because a back button has it too
+			travel = { kind = "spell", id = spell }
 		elseif spell then
 			table.insert(actions, { kind = "spell", id = spell })
 		end
 	end
-	table.insert(actions, travel)
+	table.insert(actions, travel) -- Travel Form goes after the other forms
 	return actions
 end
 

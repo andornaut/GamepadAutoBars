@@ -135,26 +135,9 @@ function ns.GetCommands()
 	return GetActions(commandsByName, GamepadAutoBarsDB.commands)
 end
 
-local function HasPetClass()
-	return PET_CLASSES[select(2, UnitClass("player"))]
-end
-
--- Whether this is the name of a command or pet command.
-function ns.IsCommand(name)
-	return (commandsByName[name] or petCommandsByName[name]) ~= nil
-end
-
--- Whether the command's macro can be used now. A class without a pet gets no macros for pet commands.
-function ns.PrepareCommand(name)
-	if petCommandsByName[name] then
-		return HasPetClass() and Prepare(petCommandsByName[name])
-	end
-	return Prepare(commandsByName[name])
-end
-
 -- Empty for a class without a pet.
 function ns.GetPetCommands()
-	if not HasPetClass() then
+	if not PET_CLASSES[select(2, UnitClass("player"))] then
 		return {}
 	end
 	return GetActions(petCommandsByName, GamepadAutoBarsDB.petCommands)
@@ -167,7 +150,6 @@ frame:SetScript("OnEvent", function()
 		areMacrosLoaded = true
 		if isWaiting then
 			ns.ScheduleUpdate()
-			ns.ApplyController()
 		end
 	end)
 end)
