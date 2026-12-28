@@ -36,32 +36,37 @@ local function AddOptions()
 		})
 	end
 
-	ns.AddHeading("Consumables")
-	ns.AddText("Rows set to \"Consumables\" show the best items in your bags, starting with your 1st choice.")
+	local function AddPlaces(heading, text, choices, chosen, defaults, tooltip)
+		ns.AddHeading(heading)
+		ns.AddText(text)
+		for place, name in ipairs({ "Top", "Right", "Bottom", "Left" }) do
+			ns.AddDropdown(name, choices, chosen, place, defaults[place], ns.ScheduleUpdate, tooltip, AreAutoBarsOn)
+		end
+	end
+	local kinds = "Combat items are Healthstones and items that give you energy or rage. \"Other\" means scrolls, elixirs "
+		.. "and items with another short effect."
+	AddPlaces("Consumables",
+		"Choose what each button shows in rows set to \"Consumables\". It gets the best item of that kind in your bags.",
+		ns.CONSUMABLE_KINDS, db.consumableButtons, ns.DEFAULT_CONSUMABLE_BUTTONS,
+		"If several buttons have the same choice, each one gets a different item. \"None\" leaves the button empty. "
+			.. kinds)
+	ns.AddText("If you run out of a kind, its buttons show these kinds instead, starting with your 1st choice.")
 	if not GetLocale():find("^en") then
 		ns.AddText("The add-on may not recognize every item in your language, so some buttons may stay empty.")
 	end
 	for index, name in ipairs({ "1st choice", "2nd choice", "3rd choice", "4th choice" }) do
 		ns.AddDropdown(name, ns.CONSUMABLE_KINDS, db.consumableOrder, index, ns.DEFAULT_CONSUMABLE_ORDER[index],
-			ns.ScheduleUpdate,
-			"Combat items are Healthstones and items that give you energy, rage or a short boost in combat.", AreAutoBarsOn)
+			ns.ScheduleUpdate, kinds, AreAutoBarsOn)
 	end
 
-	local function AddPlaces(heading, text, choices, chosen, defaults)
-		ns.AddHeading(heading)
-		ns.AddText(text)
-		for place, name in ipairs({ "Top", "Right", "Bottom", "Left" }) do
-			ns.AddDropdown(name, choices, chosen, place, defaults[place], ns.ScheduleUpdate,
-				"Choose a command for this direction on the D-pad or the matching A, X, Y or B button.", AreAutoBarsOn)
-		end
-	end
+	local commandTooltip = "Choose a command for this direction on the D-pad or the matching A, X, Y or B button."
 	AddPlaces("Commands",
 		"Choose the four commands for rows set to \"Commands\". You can edit their macros in WoW's macro window.",
-		ns.COMMANDS, db.commands, ns.DEFAULT_COMMANDS)
+		ns.COMMANDS, db.commands, ns.DEFAULT_COMMANDS, commandTooltip)
 	-- Shown to every class, because the options are for the whole account.
 	AddPlaces("Pet commands",
 		"Choose the four commands for rows set to \"Pet commands\". Only hunters and warlocks can use them.",
-		ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS)
+		ns.PET_COMMANDS, db.petCommands, ns.DEFAULT_PET_COMMANDS, commandTooltip)
 	ns.UpdateRows()
 
 	ns.AddButtons("Opens WoW's gamepad bar editor. You need to be in gamepad mode and out of combat.",

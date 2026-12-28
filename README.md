@@ -140,23 +140,27 @@ The gamepad bars can't change in combat, so changes take effect when it ends.
 
 ### Consumables
 
-Use "1st choice" through "4th choice" to choose which kinds of items get buttons first. Here are the defaults:
+Choose a kind of item for each button. By default, potions go on the left and right, and combat items on the top and bottom. Each button gets the best item of its kind in your bags. If two buttons have the same kind, the second one gets the next best item.
 
-| Choice | Kind                      | Contents, most important first                          | D-pad                |
-| ------ | ------------------------- | ------------------------------------------------------- | -------------------- |
-| 1st    | Potions                   | Mana potion                                             | Right                |
-|        |                           | Healing potion                                          | Left                 |
-| 2nd    | Combat items and bandages | Healthstone                                             | Left, or up if taken |
-|        |                           | Item that gives energy or rage, like Thistle Tea        | Up, or down if taken |
-|        |                           | Bandage                                                 | Left, or up if taken |
-|        |                           | Item with another short effect, like a Swiftness Potion | Up, or down if taken |
-| 3rd    | Food and drink            | Drink                                                   | Down                 |
-|        |                           | Food                                                    | Up                   |
-| 4th    | Scrolls and elixirs       | Items with effects that last for minutes                | Any free direction   |
+| Kind                      | Contents, most important first                                            |
+| ------------------------- | ------------------------------------------------------------------------- |
+| Potions                   | Mana potion, healing potion                                               |
+| Combat items and bandages | Healthstone, item that gives energy or rage, like Thistle Tea, bandage    |
+| Food and drink            | Drink, food                                                               |
+| Other                     | Scroll or elixir, item with another short effect, like a Swiftness Potion |
 
-If an item's usual direction is taken, it can go on any free direction. A later choice only gets the buttons that earlier choices leave free. If there aren't enough buttons for a whole choice, the last items in its list go without.
+If you run out of a kind, its buttons go to other kinds. "1st choice" through "4th choice" set the order. By default, that's potions, combat items, food and drink, then other items. All items of your 1st choice get buttons before any of your 2nd choice, and so on.
 
-Each line of the table first gets one item, the best one in your bags. Scrolls and elixirs can fill several buttons, best first. If buttons are still empty, the add-on starts again from your 1st choice with the next best items, such as a second healing potion. Buttons stay empty only when you have no more items of the kinds you chose. The add-on picks the best item like this:
+Each kind first uses the best item of every type in its list, then the next best ones. So a mana potion comes before a second healing potion. The buttons fill in the order top, right, bottom, left, but some types prefer a button when their kind can use it:
+
+| Type           | Button |
+| -------------- | ------ |
+| Mana potion    | Right  |
+| Healing potion | Left   |
+| Drink          | Bottom |
+| Food           | Top    |
+
+The add-on picks the best item of a type like this:
 
 | Step | Rule                                                   |
 | ---- | ------------------------------------------------------ |
@@ -173,9 +177,9 @@ Each line of the table first gets one item, the best one in your bags. Scrolls a
 
 The add-on also skips bandages, scrolls, elixirs and items with a short effect that WoW says you can't use, such as a bandage that needs more First Aid. The order of your bags doesn't matter.
 
-Items that only work in some situations come after the best items of all your choices, but before the next best ones. These are items for one region, for battlegrounds or for one kind of target, for example. The add-on doesn't check your situation. The add-on finds most of them by their English description, so in other languages some may come earlier.
+Items that only work in some situations come last in their kind, such as those for one region, for battlegrounds or for one kind of target. Potions like that count as "Other". The add-on doesn't check your situation. It finds most of these items by their English description, so in other languages some may come earlier.
 
-Choose "None" to skip a choice. Choosing the same kind again adds nothing. The add-on only uses the kinds you choose. Other consumables, like fireworks, never get a button.
+A button set to "None" stays empty, unless "If empty" fills it. A choice set to "None" is skipped, and choosing the same kind again adds nothing. Other consumables, like fireworks, never get a button.
 
 In every language, the add-on recognizes the usual healing, mana and rejuvenation potions, Healthstones and bandages. It recognizes other items by their type and description, which works best in English. In other languages, some of these may be missing or get a different button, such as food, drink and items that give energy or rage. That's most likely in languages that change the endings of words, like Russian.
 

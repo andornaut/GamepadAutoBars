@@ -12,16 +12,15 @@ Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW For
 
 Install the add-on and turn on Gamepad (Alpha) mode in WoW's options. Hold RT, LT or both to see your actions. Enter `/gab` to open the options.
 
-The D-pad shows consumables in this order by default. You can change the order in the options.
+The D-pad shows consumables like this by default. You can change the items for each button in the options.
 
-| Choice | Items                                                                     |
-| ------ | ------------------------------------------------------------------------- |
-| 1st    | Mana potion, healing potion                                               |
-| 2nd    | Healthstone, energy or rage item, bandage, item with another short effect |
-| 3rd    | Drink, food                                                               |
-| 4th    | Scrolls and elixirs                                                       |
+| Button         | Items                                     |
+| -------------- | ----------------------------------------- |
+| Left           | Healing potion                            |
+| Right          | Mana potion                               |
+| Top and bottom | Healthstone, energy or rage item, bandage |
 
-If you carry several items of the same kind, such as healing potions, the one with the highest item level that you can use comes first. If buttons are still empty, items that only work in some situations come next, such as those for one region. Then come the others of the same kind.
+If you run out of these, their buttons show more potions or combat items, then food and drink, then other items such as scrolls and elixirs. You can change this order too. The add-on picks the items with the highest item level that you can use.
 
 The usual healing and mana potions, Healthstones and bandages work in every language. Other consumables work best in English. If you play in another language, some of them, such as food and drink, may be missing from your gamepad bars.
 

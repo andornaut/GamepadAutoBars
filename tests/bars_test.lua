@@ -1056,41 +1056,70 @@ local function consumables(level, bags, choices, class)
 end
 
 -- Results list D-pad up, right, down and left.
-function tests.dpad_puts_potions_at_the_sides_food_on_top_and_drink_below()
-	equal(consumables(14, { 118, 929, 2455, 4540, 159, 9 }), "4540 2455 159 929")
+function tests.dpad_puts_potions_at_the_sides_and_combat_items_on_top_and_below()
+	equal(consumables(14, { 118, 929, 2455, 1251, 5512, 4540, 159, 9 }), "5512 2455 1251 929")
+	-- Healing stays on the left and mana on the right when the other runs out.
+	equal(consumables(14, { 929, 1251, 5512 }), "5512 - 1251 929")
+	equal(consumables(14, { 2455, 1251, 5512 }), "5512 2455 1251 -")
 end
 
-function tests.dpad_prefers_mana_to_health_and_drink_to_food()
-	-- Three scrolls and elixirs leave only the left direction.
-	local buffs, order = { 3012, 9, 8 }, { ["Consumables: 1st choice"] = "Scrolls and elixirs" }
-	local function WithBuffs(...)
-		return { buffs[1], buffs[2], buffs[3], ... }
+function tests.dpad_gives_each_button_the_best_item_of_its_kind()
+	local bags = { 118, 929, 2455, 1251, 4540, 159, 3012, 8 }
+	local function Choose(top, right, bottom, left)
+		return consumables(14, bags, {
+			["Consumables: Top"] = top, ["Consumables: Right"] = right, ["Consumables: Bottom"] = bottom,
+			["Consumables: Left"] = left,
+		})
 	end
-	equal(consumables(14, WithBuffs(4540, 159), order):match("%S+$"), "159")
-	order["Consumables: 2nd choice"] = "Potions (health, mana)"
-	equal(consumables(14, WithBuffs(929, 2455), order):match("%S+$"), "2455")
+	local potions, food, buffs = "Potions (health, mana)", "Food and drink", "Other"
+	-- One button prefers mana to health and drink to food.
+	equal(Choose(potions, food, buffs, "None"), "2455 159 3012 -")
+	equal(Choose(food, food, food, food), "4540 2455 159 929")
+	equal(Choose(potions, potions, potions, potions), "118 2455 1251 929")
+	equal(Choose(buffs, buffs, buffs, buffs), "3012 8 2455 929")
 end
 
-function tests.dpad_prefers_a_bandage_to_food()
-	equal(consumables(14, { 929, 1251, 2455, 4540, 159 }), "1251 2455 159 929")
-	equal(consumables(14, { 1251, 2455, 4540, 159 }), "4540 2455 159 1251")
+function tests.dpad_leaves_a_button_set_to_none_empty()
+	local bags = { 118, 929, 2455, 1251, 2581, 4540 }
+	equal(consumables(14, bags, { ["Consumables: Top"] = "None" }), "- 2455 2581 929")
+	local none = {}
+	for _, place in ipairs({ "Top", "Right", "Bottom", "Left" }) do
+		none["Consumables: " .. place] = "None"
+	end
+	equal(consumables(14, bags, none), "- - - -")
 end
 
-function tests.dpad_puts_restricted_items_after_the_best_of_every_kind()
+function tests.dpad_fills_the_buttons_of_a_missing_kind_by_priority()
+	-- No combat items, so the weaker potion comes first, then drink and food.
+	equal(consumables(14, { 118, 929, 2455, 4540, 159 }), "118 2455 159 929")
+	equal(consumables(14, { 929, 2455, 4540, 159 }), "4540 2455 159 929")
+	-- No potions, so the next best combat items come first.
+	equal(consumables(14, { 5512, 1251, 2581, 159 }), "5512 1251 2581 159")
+	local bags = { 929, 2455, 4540, 159, 3012 }
+	equal(consumables(14, bags, { ["Consumables: 1st choice"] = "Other" }), "3012 2455 159 929")
+	local none = {}
+	for _, choice in ipairs({ "1st", "2nd", "3rd", "4th" }) do
+		none["Consumables: " .. choice .. " choice"] = "None"
+	end
+	equal(consumables(14, bags, none), "- 2455 - 929")
+end
+
+function tests.dpad_ranks_restricted_items_last_in_their_kind()
 	local function Fill(bags, choices)
 		return consumables(60, bags, choices)
 	end
 	ITEMS[999010] = { 1, "Restores 21 mana and 32 health. This item cannot be used outside of Skywall.", 1, 70 }
 	ITEMS[17348] = { 1, "???", 45, 55 }
 	ITEMS[20243] = { 7, "Heals 2000 damage over 8 sec. Usable only inside Arathi Basin.", 45, 55 }
-	-- The scroll comes before them, but the weaker potion after them.
-	equal(Fill({ 999010, 118, 929, 2455, 3012 }), "3012 2455 999010 929")
-	equal(Fill({ 999010, 118, 929, 2455, 3012, 8 }), "3012 2455 8 929")
-	equal(Fill({ 999010, 118, 929, 4596 }), "4596 999010 118 929")
-	equal(Fill({ 17348, 118, 1251, 20243, 2455 }), "1251 2455 17348 118")
-	-- They fill what would stay empty, but only for a chosen kind.
-	equal(Fill({ 999010, 929 }), "- 999010 - 929")
-	equal(Fill({ 20243 }, { ["Consumables: 2nd choice"] = "None" }), "- - - -")
+	-- Restricted potions are other items, so the weaker potion comes first by default.
+	equal(Fill({ 999010, 118, 929, 2455, 3012 }), "118 2455 3012 929")
+	local other = { ["Consumables: Top"] = "Other", ["Consumables: Bottom"] = "Other" }
+	equal(Fill({ 999010, 929, 2455, 3012 }, other), "3012 2455 999010 929")
+	equal(Fill({ 17348, 929, 2455, 3012, 2459 }, other), "3012 2455 2459 929")
+	-- A restricted bandage stays a combat item.
+	equal(Fill({ 20243, 929, 2455, 1251 }), "1251 2455 20243 929")
+	equal(Fill({ 999010, 929 }), "999010 - - 929")
+	equal(Fill({ 999010, 929 }, { ["Consumables: 4th choice"] = "None" }), "- - - 929")
 	ITEMS[999010], ITEMS[17348], ITEMS[20243] = nil, nil, nil
 	for _, restriction in ipairs({ "Only works outdoors.", "Can only be used on undead.", "Cannot be used while swimming.",
 		"Can't be used in raids.", "Not usable in dungeons." }) do
@@ -1106,21 +1135,12 @@ function tests.dpad_skips_items_above_the_level()
 end
 
 function tests.dpad_ranks_by_item_level_then_by_id_in_any_bag_order()
-	equal(consumables(14, { 929, 4596, 118 }), "4596 118 - 929")
-	equal(consumables(14, { 118, 4596, 929 }), "4596 118 - 929")
-	equal(consumables(14, { 2581, 1251 }), "1251 - - 2581")
-	equal(consumables(14, { 4540, 4541 }), "4541 4540 - -")
-	equal(consumables(14, { 4541, 4540 }), "4541 4540 - -")
-end
-
-function tests.dpad_fills_empty_buttons_with_the_next_best()
-	-- Every choice gets its best items first, so the food comes before the weaker potions.
-	equal(consumables(14, { 118, 4596, 929, 4540 }), "4540 4596 118 929")
-	equal(consumables(14, { 118, 929, 2455, 4540, 159 }), "4540 2455 159 929")
-	-- Then it starts again from the 1st choice.
-	equal(consumables(14, { 118, 929, 1251, 2581 }), "2581 118 1251 929")
-	local onlyFood = { ["Consumables: 1st choice"] = "None", ["Consumables: 2nd choice"] = "None" }
-	equal(consumables(14, { 118, 929, 4540, 4541 }, onlyFood), "4541 4540 - -")
+	equal(consumables(14, { 929, 4596, 118 }), "118 4596 - 929")
+	equal(consumables(14, { 118, 4596, 929 }), "118 4596 - 929")
+	equal(consumables(14, { 1251, 2581 }), "2581 - 1251 -")
+	local food = { ["Consumables: Top"] = "Food and drink" }
+	equal(consumables(14, { 4540, 4541 }, food):match("%S+"), "4541")
+	equal(consumables(14, { 4541, 4540 }, food):match("%S+"), "4541")
 end
 
 function tests.dpad_fills_what_is_left_with_scrolls_and_elixirs_only()
@@ -1128,11 +1148,11 @@ function tests.dpad_fills_what_is_left_with_scrolls_and_elixirs_only()
 end
 
 function tests.dpad_shows_one_of_each_combat_item_in_order()
-	-- Healthstone, energy or rage, bandage, then the best other effect
-	equal(consumables(14, { 2459, 5634, 7676, 1251, 5512 }, nil, "ROGUE"), "7676 1251 5634 5512")
+	-- Healthstone, energy or rage, then bandage. Items with a short effect are other items.
+	equal(consumables(14, { 2459, 5634, 7676, 1251, 5512 }, nil, "ROGUE"), "5512 1251 7676 5634")
 	equal(consumables(14, { 2459, 7676, 1251, 5512, 929 }, nil, "ROGUE"), "5512 1251 7676 929")
-	equal(consumables(14, { 2459, 929, 2455, 1251, 4540 }), "1251 2455 2459 929")
-	equal(consumables(14, { 2459, 5634, 5 }), "5634 - 2459 -")
+	equal(consumables(14, { 2459, 929, 2455, 1251, 4540 }), "1251 2455 4540 929")
+	equal(consumables(14, { 2459, 5634, 5 }), "5634 2459 - -")
 end
 
 function tests.dpad_shows_only_what_helps_the_class()
@@ -1140,12 +1160,12 @@ function tests.dpad_shows_only_what_helps_the_class()
 	equal(consumables(14, bags), "- 2455 159 -")
 	equal(consumables(14, bags, nil, "WARRIOR"), "5631 - - -")
 	equal(consumables(14, bags, nil, "ROGUE"), "7676 - - -")
-	equal(consumables(14, bags, nil, "DRUID"), "7676 2455 159 5631")
+	equal(consumables(14, bags, nil, "DRUID"), "7676 2455 5631 159")
 	equal(consumables(14, { 2456 }, nil, "WARRIOR"), "- - - 2456")
 end
 
 function tests.dpad_does_not_take_a_rune_that_costs_health_for_a_healthstone()
-	equal(consumables(14, { 20520, 5512 }), "- 20520 - 5512")
+	equal(consumables(14, { 20520, 5512 }), "5512 20520 - -")
 end
 
 function tests.dpad_knows_core_items_without_reading_them()
@@ -1154,8 +1174,8 @@ function tests.dpad_knows_core_items_without_reading_them()
 		[13446] = { 1, 55, "- - - 13446" },
 		[13444] = { 1, 59, "- 13444 - -" },
 		[18253] = { 1, 60, "- 18253 - -" },
-		[9421] = { 0, 58, "- - - 9421" },
-		[14530] = { 7, 58, "- - - 14530" },
+		[9421] = { 0, 58, "9421 - - -" },
+		[14530] = { 7, 58, "14530 - - -" },
 	}
 	for _, description in ipairs({ "???", "" }) do
 		for id, item in pairs(core) do
@@ -1175,7 +1195,7 @@ function tests.dpad_goes_by_the_words_of_an_unknown_potion()
 	game.items = { [118] = ITEMS[118], [999001] = { 1, "Restores 5 health.", 1, 70 } }
 	put(game, BAR1, 11)
 	game.login()
-	equal(group(game, "none", DPAD), "item:118 - - item:999001")
+	equal(group(game, "none", DPAD), "- item:118 - item:999001")
 end
 
 function tests.dpad_works_without_english()
@@ -1203,7 +1223,7 @@ function tests.dpad_works_without_english()
 	game.login()
 	equal(Fill(999001, 999002, 4540, 159), "4540 999002 159 999001")
 	equal(Fill(999001, 999002, 5512, 12190), "5512 999002 12190 999001")
-	equal(Fill(1251, 3012, 7), "3012 - - 1251")
+	equal(Fill(1251, 3012, 7), "1251 3012 - -")
 end
 
 function tests.dpad_waits_for_the_description_of_a_new_item()
@@ -1218,34 +1238,20 @@ function tests.dpad_waits_for_the_description_of_a_new_item()
 	equal(group(game, "none", DPAD), "item:4540 - - -")
 end
 
-function tests.dpad_gets_nothing_more_from_a_repeated_choice()
-	local bags = { 118, 929, 2455, 2456, 5512, 5631, 1251, 2581, 2459, 5634, 4540, 4541, 159, 3012, 9 }
+function tests.dpad_gets_nothing_more_from_a_repeated_priority()
+	local bags = { 118, 929, 2455, 2456, 4540, 4541, 159, 3012, 9 }
 	local function Choose(...)
 		local first, second, third, fourth = ...
 		return consumables(14, bags, {
-			["Consumables: 1st choice"] = first,
-			["Consumables: 2nd choice"] = second,
-			["Consumables: 3rd choice"] = third,
-			["Consumables: 4th choice"] = fourth,
+			["Consumables: 1st choice"] = first, ["Consumables: 2nd choice"] = second,
+			["Consumables: 3rd choice"] = third, ["Consumables: 4th choice"] = fourth,
 		})
 	end
-	for label, expected in pairs({
-		["Potions (health, mana)"] = "2455 2456 118 929",
-		["Scrolls and elixirs"] = "3012 9 - -",
-	}) do
+	for _, label in ipairs({ "Potions (health, mana)", "Other", "Food and drink" }) do
+		local expected = Choose(label, "None", "None", "None")
 		equal(Choose(label, label, "None", "None"), expected)
-		equal(Choose(label, "None", "None", "None"), expected)
 		equal(Choose("None", label, "None", "None"), expected)
 	end
-	equal(Choose("None", "None", "None", "None"), "- - - -")
-end
-
-function tests.dpad_follows_the_chosen_order_of_groups()
-	local bags = { 929, 1251, 2455, 4540, 159, 3012 }
-	-- The 2nd choice becomes food and drink, so nothing chooses bandages.
-	equal(consumables(14, bags, { ["Consumables: 2nd choice"] = "Food and drink" }), "4540 2455 159 929")
-	-- The 1st choice becomes scrolls and elixirs, so nothing chooses potions.
-	equal(consumables(14, bags, { ["Consumables: 1st choice"] = "Scrolls and elixirs" }), "3012 4540 159 1251")
 end
 
 function tests.dpad_keeps_an_order_saved_before_combat_items()
@@ -1255,7 +1261,7 @@ function tests.dpad_keeps_an_order_saved_before_combat_items()
 	game.level = 14
 	put(game, BAR1, 11)
 	game.login()
-	equal(group(game, "none", DPAD), "item:3012 item:1251 item:929 item:5512")
+	equal(group(game, "none", DPAD), "item:5512 item:3012 item:1251 item:929")
 end
 
 return tests

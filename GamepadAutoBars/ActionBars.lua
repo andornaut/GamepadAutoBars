@@ -487,6 +487,7 @@ frame:SetScript("OnEvent", function(_, event, slot)
 			db.sources[group.id] = db.sources[group.id] or group.default
 			db.fallbacks[group.id] = db.fallbacks[group.id] or "NONE"
 		end
+		db.consumableButtons = db.consumableButtons or { unpack(ns.DEFAULT_CONSUMABLE_BUTTONS) }
 		db.consumableOrder = db.consumableOrder or { unpack(ns.DEFAULT_CONSUMABLE_ORDER) }
 		db.commands = db.commands or { unpack(ns.DEFAULT_COMMANDS) }
 		db.petCommands = db.petCommands or { unpack(ns.DEFAULT_PET_COMMANDS) }

@@ -21,6 +21,7 @@ end
 local function ChangeOneOfEach(game)
 	game.choose("LT + A, X, Y, B", "Action Bar 3")
 	game.choose("Consumables: 1st choice", "Combat items and bandages")
+	game.choose("Consumables: Top", "Food and drink")
 	assert(GamepadAutoBarsDB.sources.ltLetters == "BAR3")
 	assert(GamepadAutoBarsDB.consumableOrder[1] == "BANDAGES")
 end
@@ -37,6 +38,7 @@ local function AssertDefaults(game, texts)
 	game.runTimers()
 	assert(GamepadAutoBarsDB.sources.ltLetters == "BAR2")
 	assert(GamepadAutoBarsDB.consumableOrder[1] == "POTIONS")
+	assert(table.concat(GamepadAutoBarsDB.consumableButtons, " ") == "BANDAGES POTIONS BANDAGES POTIONS")
 	assert(GamepadAutoBarsDB.autoBars == true)
 	for title, text in pairs(GetTexts(game)) do
 		assert(texts[title] == text, title .. " shows " .. text)
@@ -275,7 +277,8 @@ function tests.a_row_shows_what_it_holds()
 	game.actions[49], game.actions[50], game.actions[51] = { "spell", 31 }, { "spell", 32 }, { "macro", "Heal" }
 	game.choose("Consumables: 2nd choice", "None")
 	for _, name in ipairs({ "Gamepad bars: D-pad", "Gamepad bars: D-pad, then" }) do
-		AssertStatus(game, name, "2 consumables · 2 from Action Bar 3|Found no usable scroll or elixir in your bags.")
+		AssertStatus(game, name, "2 consumables · 2 from Action Bar 3|Found no usable Healthstone, bandage, "
+			.. "scroll or elixir in your bags.")
 	end
 	game.choose("Gamepad bars: D-pad", "Leave as it is")
 	AssertStatus(game, "Gamepad bars: D-pad", "")
@@ -311,7 +314,14 @@ function tests.a_reason_leaves_out_what_the_class_cannot_use()
 	local game = Start({ 118, 4540 }, function(game) game.class = "WARRIOR" end)
 	game.choose("Consumables: 2nd choice", "None")
 	AssertStatus(game, "Gamepad bars: D-pad",
-		"2 consumables · 2 empty slots|Found no usable scroll or elixir in your bags.")
+		"2 consumables · 2 empty slots|Found no usable Healthstone, bandage, scroll or elixir in your bags.")
+end
+
+function tests.buttons_set_to_none_need_no_reason()
+	local game = Start({ 118, 2455 })
+	game.choose("Consumables: Top", "None")
+	game.choose("Consumables: Bottom", "None")
+	AssertStatus(game, "Gamepad bars: D-pad", "2 consumables · 2 empty slots")
 end
 
 function tests.the_status_follows_the_bags_while_the_tooltip_shows()
@@ -331,7 +341,8 @@ function tests.the_status_follows_the_bags_while_the_tooltip_shows()
 	game.runTimers()
 	assert(first[1] == "4 still loading", first[1])
 	assert(game.tooltip.lines[1] == "1 consumable · 3 empty slots", game.tooltip.lines[1])
-	assert(game.tooltip.lines[2] == "Found no usable Healthstone, scroll or elixir in your bags.")
+	assert(game.tooltip.lines[2] == "Found no usable Healthstone, mana potion, healing potion, "
+		.. "scroll or elixir in your bags.")
 	game.tooltip:Hide()
 	game.tooltip.lines = {}
 	game.fire("BAG_UPDATE_DELAYED")
@@ -358,7 +369,7 @@ function tests.gab_consumables_lists_how_each_item_is_read()
 		"1251 [item 1251] · Subclass (7) · bandage (Combat items and bandages) · skipped, WoW says you can't use it",
 		"2455 [item 2455] · Subclass (1) · mana potion (Potions) · skipped, not for your class",
 		"2456 [item 2456] · Subclass (1) · healing potion (Potions), mana potion (Potions)",
-		"3012 [item 3012] · Subclass (4) · scroll or elixir (Scrolls and elixirs) · skipped, needs level 20",
+		"3012 [item 3012] · Subclass (4) · scroll or elixir (Other) · skipped, needs level 20",
 	}
 	for index = 1, math.max(#expected, #game.printed) do
 		assert(game.printed[index] == expected[index], tostring(game.printed[index]))

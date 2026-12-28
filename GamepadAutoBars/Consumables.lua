@@ -1,31 +1,25 @@
--- Picks up to four consumables, in the order of kinds that the options name.
+-- Picks up to four consumables. The options name a kind for each button, and an order of kinds for buttons left empty.
 local _, ns = ...
 
 ns.CONSUMABLE_KINDS = {
 	{ "POTIONS", "Potions (health, mana)" },
 	{ "BANDAGES", "Combat items and bandages" }, -- Was only bandages, and saved options keep the name
 	{ "FOOD", "Food and drink" },
-	{ "BUFFS", "Scrolls and elixirs" },
+	{ "BUFFS", "Other" }, -- Was only scrolls and elixirs
 	{ "NONE", "None" },
 }
+ns.DEFAULT_CONSUMABLE_BUTTONS = { "BANDAGES", "POTIONS", "BANDAGES", "POTIONS" } -- Top, right, bottom and left
 ns.DEFAULT_CONSUMABLE_ORDER = { "POTIONS", "BANDAGES", "FOOD", "BUFFS" }
 
--- D-pad directions, in the order that kinds fill them.
+-- D-pad directions, in the order that a kind fills them.
 local UP, RIGHT, DOWN, LEFT = 1, 2, 3, 4
--- The types in each kind and the directions that suit them, the most important type first. Any free direction takes
--- what does not fit there.
+-- The types in each kind, the most important first, and the direction that a type prefers among those of its kind.
 local TYPES = {
-	POTIONS = {
-		{ name = "manaPotion", directions = { RIGHT } },
-		{ name = "healthPotion", directions = { LEFT } },
-	},
-	BANDAGES = {
-		{ name = "healthstone", directions = { LEFT, UP } },
-		{ name = "power", directions = { UP, DOWN } },
-		{ name = "bandage", directions = { LEFT, UP } },
-		{ name = "effect", directions = { UP, DOWN } },
-	},
-	FOOD = { { name = "drink", directions = { DOWN } }, { name = "food", directions = { UP } } },
+	POTIONS = { { name = "manaPotion", direction = RIGHT }, { name = "healthPotion", direction = LEFT } },
+	BANDAGES = { { name = "healthstone" }, { name = "power" }, { name = "bandage" } },
+	FOOD = { { name = "drink", direction = DOWN }, { name = "food", direction = UP } },
+	BUFFS = { { name = "buff" }, { name = "effect" } },
+	NONE = {},
 }
 
 -- What each type is called, and its kind.
@@ -36,10 +30,10 @@ local NAMES = {
 	energy = { "item that gives energy", "Combat items and bandages" },
 	rage = { "item that gives rage", "Combat items and bandages" },
 	bandage = { "bandage", "Combat items and bandages" },
-	effect = { "item with a short effect", "Combat items and bandages" },
+	effect = { "item with a short effect", "Other" },
 	drink = { "drink", "Food and drink" },
 	food = { "food", "Food and drink" },
-	buff = { "scroll or elixir", "Scrolls and elixirs" },
+	buff = { "scroll or elixir", "Other" },
 }
 
 local SUBCLASSES = Enum.ItemConsumableSubclass
@@ -165,6 +159,16 @@ local function CanClassUse(itemType)
 	return not USERS[itemType] or USERS[itemType][select(2, UnitClass("player"))] == true
 end
 
+-- Potions with a restriction count as other items, so that they do not take the place of potions that always work.
+local function MoveRestricted(types)
+	for _, itemType in ipairs(types) do
+		if itemType == "manaPotion" or itemType == "healthPotion" then
+			return { "effect" }
+		end
+	end
+	return types
+end
+
 -- Returns the types that an item was recognized as, those that the character can use, and why there are none of the
 -- latter. Returns nil while WoW has no data for the item.
 local function Classify(item)
@@ -191,6 +195,9 @@ local function Classify(item)
 		else
 			table.insert(usable, itemType)
 		end
+	end
+	if item.isRestricted then
+		types, usable = MoveRestricted(types), MoveRestricted(usable)
 	end
 	return types, usable, #usable == 0 and problem or nil
 end
@@ -223,19 +230,23 @@ end
 -- Names what the chosen kinds could show but the bags lack, or returns nil if they lack nothing.
 local function DescribeMissing(lists)
 	local missing, seen = {}, {}
-	for _, kind in ipairs(GamepadAutoBarsDB.consumableOrder) do
+	local function AddKind(kind)
 		for _, itemType in ipairs(not seen[kind] and TYPES[kind] or {}) do
 			local name = itemType.name
+			if name == "buff" and not lists.buff then
+				table.insert(missing, "scroll")
+				table.insert(missing, "elixir")
 			-- Energy, rage and short effects come from too many different items to name one to look for.
-			if not lists[name] and name ~= "power" and name ~= "effect" and CanClassUse(name) then
+			elseif not lists[name] and name ~= "power" and name ~= "effect" and CanClassUse(name) then
 				table.insert(missing, NAMES[name][1])
 			end
 		end
-		if kind == "BUFFS" and not seen[kind] and not lists.buff then
-			table.insert(missing, "scroll")
-			table.insert(missing, "elixir")
-		end
 		seen[kind] = true
+	end
+	for _, kinds in ipairs({ GamepadAutoBarsDB.consumableButtons, GamepadAutoBarsDB.consumableOrder }) do
+		for _, kind in ipairs(kinds) do
+			AddKind(kind)
+		end
 	end
 	local last = table.remove(missing)
 	if last then
@@ -266,11 +277,36 @@ function ns.PrintConsumables()
 		elseif problem then
 			result = result .. " · skipped, " .. problem
 		elseif item.isRestricted then
-			result = result .. " · used after the others, only works in some situations"
+			result = result .. " · ranked last in its kind, only works in some situations"
 		end
 		local name, link = C_Item.GetItemInfo(item.id)
 		print(("%d %s · %s (%d) · %s"):format(item.id, link or name or "?", item.subclassName or "?", item.subclass, result))
 	end
+end
+
+-- Returns the items of a kind in the order in which they get buttons: the best of each type, then the next best of each
+-- type and so on, and those with a restriction after all others.
+local function RankItems(lists, kind)
+	local ranking, seen = {}, {}
+	local function AddNext(itemType, isRestricted)
+		for _, item in ipairs(lists[itemType.name] or {}) do
+			if not seen[item.id] and item.isRestricted == isRestricted then
+				seen[item.id] = true
+				table.insert(ranking, { id = item.id, direction = itemType.direction })
+				return
+			end
+		end
+	end
+	for _, isRestricted in ipairs({ false, true }) do
+		local before
+		repeat
+			before = #ranking
+			for _, itemType in ipairs(TYPES[kind]) do
+				AddNext(itemType, isRestricted)
+			end
+		until #ranking == before
+	end
+	return ranking
 end
 
 -- Returns the actions for D-pad up, right, down and left, and what the bags lack if that is certain.
@@ -280,66 +316,46 @@ function ns.GetConsumables()
 		C_Timer.After(2, ns.ScheduleUpdate)
 		return nil
 	end
-	local actions, used, free = {}, {}, 4
-	local wantsRestricted
-	local function Place(item, directions)
-		for _, direction in ipairs(directions) do
-			if not actions[direction] and not used[item.id] then
-				used[item.id] = true
-				actions[direction] = { kind = "item", id = item.id }
-				free = free - 1
+	local buttons = GamepadAutoBarsDB.consumableButtons
+	local actions, used = {}, {}
+	-- Puts the best unused items of a kind on the empty buttons that isIncluded accepts.
+	local function Fill(kind, isIncluded)
+		local free, isFree, chosen = {}, {}, {}
+		for direction = UP, LEFT do
+			if not actions[direction] and isIncluded(buttons[direction]) then
+				table.insert(free, direction)
+				isFree[direction] = true
 			end
 		end
-	end
-	local function GetNext(name)
-		for _, item in ipairs(lists[name] or {}) do
-			if not used[item.id] and item.isRestricted == wantsRestricted then
-				return item
+		for _, entry in ipairs(RankItems(lists, kind)) do
+			if #chosen < #free and not used[entry.id] then
+				used[entry.id] = true
+				table.insert(chosen, entry)
 			end
 		end
-	end
-	local anywhere = { UP, RIGHT, DOWN, LEFT }
-	-- Places the next item of each type in a kind. When there are too few free directions, the last types go without.
-	local function PlaceKind(kind)
-		local present = {}
-		for _, itemType in ipairs(TYPES[kind] or {}) do
-			local item = GetNext(itemType.name)
-			if item and #present < free then
-				table.insert(present, { item = item, directions = itemType.directions })
+		local others = {}
+		for _, entry in ipairs(chosen) do
+			local action = { kind = "item", id = entry.id }
+			if isFree[entry.direction] and not actions[entry.direction] then
+				actions[entry.direction] = action
+			else
+				table.insert(others, action)
 			end
 		end
-		for _, entry in ipairs(present) do
-			Place(entry.item, entry.directions)
-		end
-		for _, entry in ipairs(present) do
-			Place(entry.item, anywhere)
-		end
-		local buff = kind == "BUFFS" and GetNext("buff")
-		while buff and free > 0 do
-			Place(buff, anywhere)
-			buff = GetNext("buff")
+		for _, direction in ipairs(free) do
+			actions[direction] = actions[direction] or table.remove(others, 1)
 		end
 	end
-	local function PlaceKinds()
-		local seen = {}
-		for _, kind in ipairs(GamepadAutoBarsDB.consumableOrder) do
-			if not seen[kind] then
-				seen[kind] = true
-				PlaceKind(kind)
-			end
-		end
+	for direction = UP, LEFT do
+		Fill(buttons[direction], function(kind) return kind == buttons[direction] end)
 	end
-	-- Every kind gets its best items, then its best restricted items, before any kind gets its next best.
-	local before
-	repeat
-		before = free
-		for _, isRestricted in ipairs({ false, true }) do
-			wantsRestricted = isRestricted
-			PlaceKinds()
-		end
-	until free == 0 or free == before
-	for _, direction in ipairs(anywhere) do
+	for _, kind in ipairs(GamepadAutoBarsDB.consumableOrder) do
+		Fill(kind, function(buttonKind) return buttonKind ~= "NONE" end)
+	end
+	local isShort = false
+	for direction = UP, LEFT do
+		isShort = isShort or not actions[direction] and buttons[direction] ~= "NONE"
 		actions[direction] = actions[direction] or {}
 	end
-	return actions, isSure and DescribeMissing(lists) or nil
+	return actions, isShort and isSure and DescribeMissing(lists) or nil
 end
