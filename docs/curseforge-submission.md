@@ -71,13 +71,13 @@ This add-on is not affiliated with Blizzard Entertainment.
 
 Download the archive from the GitHub release, or run `make package` to build it.
 
-| Field        | Value                                                                      |
-| ------------ | -------------------------------------------------------------------------- |
-| File         | `GamepadAutoBars-<version>.zip`                                            |
-| Display name | `GamepadAutoBars-<version>`                                                |
-| Release type | Release                                                                    |
-| Game version | WoW Forever 1.60.1, which is `Interface` 16001 in the add-on's `.toc` file |
-| Changelog    | [Copy from below](#changelog), as Markdown                                 |
+| Field        | Value                                      |
+| ------------ | ------------------------------------------ |
+| File         | `GamepadAutoBars-<version>.zip`            |
+| Display name | `GamepadAutoBars-<version>`                |
+| Release type | Release                                    |
+| Game version | WoW Forever 1.60.1 and 1.60.2              |
+| Changelog    | [Copy from below](#changelog), as Markdown |
 
 ### Changelog
 
