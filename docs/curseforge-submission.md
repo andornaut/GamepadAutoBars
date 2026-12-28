@@ -2,7 +2,7 @@
 
 What to enter for Gamepad Auto Bars on [CurseForge](https://authors.curseforge.com), in the order of its forms. [Wago Addons](#wago-addons) uses the same text.
 
-The description and changelog are for version 0.0.4.
+The description is for version 0.0.4.
 
 ## Project
 
@@ -77,15 +77,7 @@ Download the archive from the GitHub release, or run `make package` to build it.
 | Display name | `GamepadAutoBars-<version>`                                                                      |
 | Release type | Release                                                                                          |
 | Game version | WoW Forever 1.60.1 and 1.60.2, which are `Interface` 16001 and 16002 in the add-on's `.toc` file |
-| Changelog    | [Copy from below](#changelog), as Markdown                                                       |
-
-### Changelog
-
-Changes in 0.0.4:
-
-```markdown
-- Lists WoW Forever 1.60.2 as a supported version, next to 1.60.1
-```
+| Changelog    | Copy the notes of the GitHub release, as Markdown                                                |
 
 ## Wago Addons
 
@@ -94,3 +86,5 @@ Enter the same values on [Wago Addons](https://addons.wago.io/developers), excep
 ## Automatic uploads
 
 The release workflow can upload each new version to both sites. For each site, set the project ID and API key as described under [Releasing](../README.md#releasing). Without the ID, the workflow skips that site and you need to upload the file by hand. It uses the GitHub release notes as the changelog, and it doesn't change the summary, description or images.
+
+The repository also has a `.pkgmeta` file for CurseForge's Automatic Packaging, which isn't in use.
