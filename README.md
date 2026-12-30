@@ -13,7 +13,7 @@ Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW For
 - Shows [class abilities](#sources) like totems, forms, stances and auras without taking up space on an action bar
 - Shows your [trade skills](#sources) and the best [potions, combat items, food and drink](#consumables) in your bags
 - Lets you [choose](#configuration) what goes on each group of four buttons
-- Moves an action on your action bar when you move it in WoW's [gamepad bar editor](#gamepad-bar-editor). Nothing else changes your action bars
+- Updates your action bars when you move or remove actions in WoW's [gamepad bar editor](#gamepad-bar-editor). Nothing else changes your action bars
 
 ## Getting started
 
@@ -26,11 +26,11 @@ git clone https://github.com/andornaut/GamepadAutoBars.git
 cp -r GamepadAutoBars/GamepadAutoBars "/path/to/World of Warcraft/_forever_/Interface/AddOns/"
 ```
 
-Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check that it works, press <kbd>RT</kbd> + <kbd>A</kbd>. By default, it uses the first action on Action Bar 1 or your current form or stance bar, skipping items and trade skills.
-
-If you have a 2026 Steam Controller, use this add-on together with [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion). This one fills your gamepad bars. The other one lets you choose what the back buttons do and switches Steam and WoW between gamepad mode and mouse and keyboard mode at the same time. Each also works on its own.
+Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check the default setup, try <kbd>RT</kbd> + <kbd>A</kbd>. It uses the first action on Action Bar 1 or your current form or stance bar, skipping items and trade skills.
 
 To update, replace the add-on folder and restart WoW.
+
+If you have a 2026 Steam Controller, [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion) lets you choose what the back buttons do. It also switches Steam and WoW between gamepad mode and mouse and keyboard mode at the same time. You can use either add-on on its own.
 
 ## Usage
 
@@ -49,69 +49,69 @@ Each row in the options sets the [source](#sources) for four buttons. Here are t
 
 The add-on fills <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> in that order. On the D-pad, it goes up, right, down, left. It skips empty buttons on your action bars, so only the order matters.
 
-If two rows have the same "Fill with" source, the lower row continues where the upper row stops. "Consumables" supplies at most four items, so only the first such row gets them. "Commands" and "Pet commands" repeat in the same places on each row.
+Choose a source under "Fill with". If two rows use the same source, the lower row continues where the upper one stops. "Consumables" supplies up to four items, so only the first such row gets them. "Commands" and "Pet commands" repeat in the same places on each row.
 
-"Fill with" sets the source of a row, and "If empty" sets a second one for any buttons left empty:
+Under "If empty", choose a second source for any buttons left empty. The default is "None" for every row.
 
-- "If empty" is "None" for every row by default
-- The add-on fills all rows from "Fill with" first. Choosing the same source in both columns adds nothing
+- The add-on fills all rows from "Fill with" before it uses "If empty". Choosing the same source in both columns adds nothing
 - "If empty" skips actions already shown unless both copies come from action bars
-- "Leave as it is" turns off "If empty" for that row and keeps your choice for later
-- If you run out of potions, "Consumables" tries the other kinds you chose before "If empty" fills any remaining gaps
+- "Leave as it is" turns off "If empty" for that row but saves your choice for later
 
 ### Gamepad bar editor
 
-When "Enable automatic gamepad bars" is on, WoW's gamepad bar editor shows Action Bars 1 to 8 across the top of the screen, even the ones WoW doesn't show. It also shows the action bar for your form or stance. The icons update as you make changes. A dim icon means no gamepad button shows that action.
+With "Enable automatic gamepad bars" on, WoW's gamepad bar editor shows Action Bars 1 to 8 across the top of the screen, including hidden bars. If your gamepad buttons use a form or stance bar, you'll see that bar too. The icons update as you make changes. A dim icon means no gamepad button shows that action.
 
-You can edit your action bars here too, and your gamepad bars update right away:
+Edits to the action bars at the top update your gamepad bars right away:
 
 - To move an action, drag its icon to another button with the mouse, or click the icon and then the other button
 - To remove an action, drop it outside the action bars
 
-When you close the editor, your action bars take the order of your gamepad bars:
+When you close the editor, your action bars match the new order on your gamepad bars. This works even if you chose the action bar under "If empty".
 
-- An action you move to an empty button goes next to the others, and the gap it left closes
-- An action you move to another row goes to that row's action bar
-- An action you remove also comes off its action bar
+- If you move an action to an empty button, it goes next to the others. The gap closes on the gamepad bar
+- If you move an action to a row that uses a different action bar, it moves to that bar
+- If you remove an action, it comes off its action bar too
 
-On automatic rows, you can rearrange actions from an action bar even when it's the "If empty" source. The add-on undoes your changes and tells you in chat if you do any of the following.
+The add-on undoes the edit and tells you why in chat if you do any of the following:
 
 - Move an action from an action bar to an automatic row with no action bar in either column
 - Move a spell to another bar where it would be lost because it also counts as a class ability
-- Move an action to a full action bar
+- Add an action to a full action bar without making room for it
 - Close the editor while you're still moving an action
 
-If you drop an icon on a gamepad button that the add-on fills, it goes back to its action bar, also with a chat message.
+If you drop an icon from the top of the screen onto a gamepad button the add-on fills, it goes back to its action bar. You'll see a message in chat.
 
 ## Configuration
 
-Outside combat, open the options with `/gab` or from the add-on menu by the minimap. [`/gab consumables`](#consumables) lists the consumables in your bags instead. The options apply to every character on your account.
+Outside combat, type `/gab` or open the options from the add-on menu by the minimap. Your choices apply to every character on your account.
 
-In gamepad mode, use "Edit the gamepad bars" at the bottom of the page to open WoW's editor outside combat. To reset every option on the page, choose "Reset to defaults", then "Press again to reset".
+In gamepad mode, choose "Edit the gamepad bars" at the bottom of the page to open WoW's editor outside combat. To reset all options, choose "Reset to defaults", then "Press again to reset".
 
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
-When the gamepad cursor or the mouse is on a row under "Gamepad bars", the text beside it shows what the add-on put on its buttons, such as:
+Point to either dropdown in a row under "Gamepad bars" with the mouse or gamepad cursor. The text beside the row shows what's on its buttons. For example:
 
 - "2 consumables · 2 from Action Bar 2" when "If empty" filled two buttons
-- "2 consumables · 2 empty slots" when nothing did
+- "2 consumables · 2 empty slots" when two buttons stayed empty
 - "4 still loading" while WoW loads the items or macros
 - "1 not allowed by WoW" when WoW refused an action
 
-If the first row set to "Consumables" has too few items, the text can also name missing items, such as "Found no usable bandage in your bags." It leaves this out if WoW has no data for one of your items. The text updates when your bags or the options change.
+If the first row set to "Consumables" has too few items, you may see a message like "Found no usable bandage in your bags." The add-on skips this message if WoW hasn't loaded all the item data. The text updates when your bags or options change.
+
+Type [`/gab consumables`](#consumables) to see which items the add-on found in your bags.
 
 ### Sources
 
-| Source            | Contents                                                                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Action Bar 1 to 8 | The actions on that action bar, even if WoW doesn't show it                                                                                               |
-| Class abilities   | The totem you picked in each of WoW's totem menus, or your forms, stances or auras                                                                        |
-| Trade skills      | Skills you use in the world, like Fishing, then profession windows. Skills you can't use right now come last, like Fishing without a fishing pole in hand |
-| Consumables       | [Potions, combat items, bandages, food, drink, scrolls and elixirs](#consumables)                                                                         |
-| Commands          | Commands for targeting, following and attacking, listed below                                                                                             |
-| Pet commands      | Attack, Follow, Passive, Stay, Defensive and Assist. Only hunters and warlocks can use them                                                               |
-| None              | Empty buttons                                                                                                                                             |
-| Leave as it is    | Whatever you put on the buttons in WoW's gamepad bar editor                                                                                               |
+| Source            | Contents                                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Action Bar 1 to 8 | The actions on that action bar, even if WoW doesn't show it                                                                                        |
+| Class abilities   | The totem you picked in each of WoW's totem menus, or your forms, stances or auras                                                                 |
+| Trade skills      | Skills you use in the world, then profession windows, then other skills. Unavailable skills come last, like Fishing without a fishing pole in hand |
+| Consumables       | [Potions, combat items, bandages, food, drink, scrolls and elixirs](#consumables)                                                                  |
+| Commands          | Commands for targeting, following and attacking, listed below                                                                                      |
+| Pet commands      | Attack, Follow, Passive, Stay, Defensive and Assist. Any character can set them up, but only hunters and warlocks can use them                     |
+| None              | Empty buttons                                                                                                                                      |
+| Leave as it is    | Whatever you put on the buttons in WoW's gamepad bar editor                                                                                        |
 
 | In the options           | On the button  | Effect                                                       |
 | ------------------------ | -------------- | ------------------------------------------------------------ |
@@ -126,26 +126,33 @@ If the first row set to "Consumables" has too few items, the text can also name 
 | Target previous enemy    | Previous Enemy | Selects the previous enemy                                   |
 | Target self              | Self           | Selects you                                                  |
 
-On the letter buttons, "Top" sets the command on Y, "Right" on B, "Bottom" on A and "Left" on X. "None" leaves the button empty unless "If empty" fills it.
+Here are the default commands for each button:
 
-By default, the buttons show Party 1, Assist, Self and Last Target, in that order. For "Pet commands", they show Follow, Assist, Stay and Attack. Any character can set up pet commands, but only hunters and warlocks see them on their buttons.
+| In the options | Letter button | Commands    | Pet commands |
+| -------------- | ------------- | ----------- | ------------ |
+| Top            | Y             | Party 1     | Pet Follow   |
+| Right          | B             | Assist      | Pet Assist   |
+| Bottom         | A             | Self        | Pet Stay     |
+| Left           | X             | Last Target | Pet Attack   |
 
-Commands and pet commands are general macros, named like Assist and Pet Attack:
+"None" leaves the button empty unless "If empty" fills it.
+
+Commands and pet commands use general macros with the names shown on the buttons:
 
 - When a row uses a command, the add-on creates the macro if it's missing and keeps it up to date
 - If your general macro list is full, free a slot and enter `/reload` to create a missing command
 - If you edit a macro, the add-on leaves it alone
-- You can delete a macro once nothing uses it. If it's still in use, it comes back with its original icon and text
+- You can delete a macro once no row uses it. Otherwise the add-on recreates it with its original icon and text
 
 "Skip trade skills on bars" and "Skip items on bars" are on by default. Both apply to every row filled from an action bar.
 
-Turn off "Enable automatic gamepad bars" to revert your gamepad bars to how they were before the add-on filled them. Buttons that were empty then are empty again. Rows set to "Leave as it is" don't change.
+Turn off "Enable automatic gamepad bars" to restore your original gamepad bars. This also clears buttons that were empty before. Rows set to "Leave as it is" don't change.
 
 The gamepad bars can't change in combat, so changes take effect when it ends.
 
 ### Consumables
 
-Choose a kind of item for each button. By default, potions go on the left and right, and combat items on the top and bottom. Each button gets the best item of its kind in your bags. If two buttons have the same kind, the second one gets an item of another type, like a healing potion next to a mana potion.
+Choose a kind of item for each button. By default, the left and right buttons show potions. The top and bottom buttons show combat items or bandages. If you choose the same kind twice, you can get two different types, such as a mana potion and a healing potion.
 
 | Kind                      | Contents, most important first                                            |
 | ------------------------- | ------------------------------------------------------------------------- |
@@ -154,11 +161,11 @@ Choose a kind of item for each button. By default, potions go on the left and ri
 | Food and drink            | Drink, food                                                               |
 | Other                     | Scroll or elixir, item with another short effect, like a Swiftness Potion |
 
-If you run out of a kind, its buttons go to other kinds. "1st choice" through "4th choice" set the order. By default, that's potions, combat items, food and drink, then other items. All types of your 1st choice get buttons before any of your 2nd choice, and so on.
+If you run out of a kind, the add-on tries your "1st choice" through "4th choice" before it uses "If empty". It tries every type in each kind before moving on to the next. The default order is potions, combat items and bandages, food and drink, then other items.
 
-Each type gets only one button, for the best item. A second mana potion wouldn't help, because it shares a cooldown with the first. When you run out of the best one, the next best takes its button. Only scrolls, elixirs and items with another short effect can get several buttons.
+Each type gets one button unless it's in "Other". A second mana potion wouldn't help because it shares a cooldown with the first. When you run out of the best one, the next best takes its place.
 
-The buttons fill in the order top, right, bottom, left, but some types prefer a button when their kind can use it:
+The add-on puts these items on their preferred buttons when it can. It fills the remaining buttons clockwise from the top.
 
 | Type           | Button |
 | -------------- | ------ |
@@ -167,7 +174,7 @@ The buttons fill in the order top, right, bottom, left, but some types prefer a 
 | Drink          | Bottom |
 | Food           | Top    |
 
-The add-on picks the best item of a type like this:
+Here's how the add-on chooses the best item of each type:
 
 | Step | Rule                                                   |
 | ---- | ------------------------------------------------------ |
@@ -184,24 +191,24 @@ The add-on picks the best item of a type like this:
 
 The add-on also checks whether WoW lets you use bandages, items that give energy or rage, and items in "Other". For example, it skips a bandage that needs more First Aid. The order of your bags doesn't matter.
 
-Items that only work in some situations come last in their kind, such as those for one region, for battlegrounds or for one kind of target. Potions like that count as "Other". The add-on doesn't check your situation. It finds most of these items by their English description, so in other languages some may come earlier.
+Items that work only in a particular region, in battlegrounds or on certain targets come last in their kind. The add-on counts restricted healing and mana potions as "Other". It looks for restrictions mostly in English descriptions, so it may rank these items higher in other languages. It doesn't check where you are or what you're targeting.
 
-A button set to "None" stays empty, unless "If empty" fills it. A choice set to "None" is skipped, and choosing the same kind again adds nothing. Other consumables, like fireworks, never get a button.
+A button set to "None" stays empty unless "If empty" fills it. In the list of choices, the add-on skips "None" and repeated kinds. Other consumables, like fireworks, never get a button.
 
-In every language, the add-on recognizes the usual healing, mana and rejuvenation potions, Healthstones and bandages. It recognizes other items by their type and description, which works best in English. In other languages, some of these may be missing or get a different button, such as food, drink and items that give energy or rage. That's most likely in languages that change the endings of words, like Russian.
+The add-on recognizes the usual healing, mana and rejuvenation potions, Healthstones and bandages in every language. For other items, it uses the item type and description. This works best in English. In other languages, food, drink and items that give energy or rage may be missing or on a different button. This is more likely in languages where word endings change, such as Russian.
 
-To see how the add-on reads your items, enter `/gab consumables`. It lists each consumable in your bags in chat, sorted by item ID, with its type in WoW and what the add-on recognized it as:
+In chat, `/gab consumables` lists each consumable once, in order of item ID. You'll see both WoW's item type and how the add-on classified it. For example:
 
 ```text
 118 [Minor Healing Potion] · Potion (1) · healing potion (Health and mana potions)
 1710 [Greater Healing Potion] · Potion (1) · healing potion (Health and mana potions) · skipped, needs level 21
 ```
 
-An item can also be "not recognized" or "still loading". Besides its level, an item can be skipped because it's "not for your class" or because "WoW says you can't use it".
+You may also see "not recognized" or "still loading, try again soon". Other reasons for skipping an item include "not for your class" and "WoW says you can't use it".
 
 ## Developing
 
-Requires Docker and GNU Make.
+You need Docker and GNU Make to run the tests and lint checks.
 
 ```bash
 make check    # tests and lint, in containers
@@ -212,9 +219,11 @@ make package  # build dist/GamepadAutoBars-<version>.zip and its .sha256 checksu
 
 `npm install` adds a commit hook that formats the staged files with Prettier.
 
-The [tests](./tests) run the add-on against a [stand-in for WoW's API](./tests/wow.lua). After changing or adding Lua files in the AddOns folder, enter `/reload` in WoW. Restart WoW after adding a new image.
+The [tests](./tests) run the add-on against a [stand-in for WoW's API](./tests/wow.lua).
 
-The icon is drawn in [`media/icon.svg`](./media/icon.svg). WoW reads a 64 x 64 TGA version. When WoW shrinks a larger image, it skips pixels, which makes the icon look noisy in the add-on list:
+After you add or edit Lua files in the `AddOns` folder, type `/reload` in WoW. Restart WoW to load new images.
+
+Edit the icon in [`media/icon.svg`](./media/icon.svg). WoW skips pixels when it shrinks large images, so the icon can look grainy in the add-on list. Use these commands to make a 64 × 64 TGA for WoW and a PNG for the add-on sites.
 
 ```bash
 rsvg-convert -w 1024 media/icon.svg \
@@ -226,20 +235,20 @@ The command icons are drawn in [`media/commands`](./media/commands) and converte
 
 ### Releasing
 
-Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc). Bring `main` up to date, then tag it and push the tag. Use the same semantic version prefixed by `v`. The [release workflow](.github/workflows/release.yml) fails if the versions differ.
-
-The workflow builds the archive and creates a GitHub release. It can also upload the archive to CurseForge and Wago Addons.
+Set `Version` in [GamepadAutoBars.toc](./GamepadAutoBars/GamepadAutoBars.toc) and bring `main` up to date. Tag `main` with the same semantic version prefixed by `v`, then push the tag. For example:
 
 ```bash
 git tag -a v0.0.4 -m "Release v0.0.4"
 git push origin v0.0.4
 ```
 
-Set a repository variable and a secret for each site. The workflow skips any site whose project ID is missing.
+The [release workflow](.github/workflows/release.yml) checks that the tag matches the add-on version before it builds the archive and creates a GitHub release.
+
+For automatic uploads, set a repository variable for the project ID and a secret for the API key. The workflow skips sites without a project ID.
 
 - CurseForge uses `CURSEFORGE_PROJECT_ID` and `CURSEFORGE_TOKEN`
 - Wago Addons uses `WAGO_PROJECT_ID` and `WAGO_TOKEN`
 
-[docs/curseforge-submission.md](./docs/curseforge-submission.md) has the text and values to enter on both sites, including for manual uploads. After editing the description, paste it into both pages.
+See the [submission guide](./docs/curseforge-submission.md) for the project details and manual upload settings. If you edit the description, paste the updated text into both sites.
 
 This add-on is not affiliated with Blizzard Entertainment.
