@@ -30,7 +30,7 @@ Restart WoW, then turn on Gamepad (Alpha) mode in WoW's options. To check the de
 
 To update, replace the add-on folder and restart WoW.
 
-If you have a 2026 Steam Controller, [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion) lets you choose what the back buttons do. It also switches Steam and WoW between gamepad mode and mouse and keyboard mode at the same time. You can use either add-on on its own.
+To choose what the back buttons of a 2026 Steam Controller do, use [Steam Controller Companion](https://github.com/andornaut/SteamControllerCompanion).
 
 ## Usage
 
@@ -49,24 +49,24 @@ Each row in the options sets the [source](#sources) for four buttons. Here are t
 
 The add-on fills <kbd>A</kbd>, <kbd>X</kbd>, <kbd>Y</kbd>, <kbd>B</kbd> in that order. On the D-pad, it goes up, right, down, left. It skips empty buttons on your action bars, so only the order matters.
 
-Choose a source under "Fill with". If two rows use the same source, the lower row continues where the upper one stops. "Consumables" supplies up to four items, so only the first such row gets them. "Commands" and "Pet commands" repeat in the same places on each row.
+Choose a source under **Fill with**. If two rows use the same source, the lower row continues where the upper one stops. **Consumables** supplies up to four items, so only the first such row gets them. **Commands** and **Pet commands** repeat in the same places on each row.
 
-Under "If empty", choose a second source for any buttons left empty. The default is "None" for every row.
+Under **If empty**, choose a second source for any buttons left empty. The default is **None** for every row.
 
-- The add-on fills all rows from "Fill with" before it uses "If empty". Choosing the same source in both columns adds nothing
-- "If empty" skips actions already shown unless both copies come from action bars
-- "Leave as it is" turns off "If empty" for that row but saves your choice for later
+- The add-on fills all rows from **Fill with** before it uses **If empty**. Choosing the same source in both columns adds nothing
+- **If empty** skips actions already shown unless both copies come from action bars
+- **Leave as it is** turns off **If empty** for that row but saves your choice for later
 
 ### Gamepad bar editor
 
-With "Enable automatic gamepad bars" on, WoW's gamepad bar editor shows Action Bars 1 to 8 across the top of the screen, including hidden bars. If your gamepad buttons use a form or stance bar, you'll see that bar too. The icons update as you make changes. A dim icon means no gamepad button shows that action.
+With **Enable automatic gamepad bars** on, WoW's gamepad bar editor shows Action Bars 1 to 8 across the top of the screen, including hidden bars. If your gamepad buttons use a form or stance bar, you'll see that bar too. The icons update as you make changes. A dim icon means no gamepad button shows that action.
 
 Edits to the action bars at the top update your gamepad bars right away:
 
 - To move an action, drag its icon to another button with the mouse, or click the icon and then the other button
 - To remove an action, drop it outside the action bars
 
-When you close the editor, your action bars match the new order on your gamepad bars. This works even if you chose the action bar under "If empty".
+When you close the editor, your action bars match the new order on your gamepad bars. This works even if you chose the action bar under **If empty**.
 
 - If you move an action to an empty button, it goes next to the others. The gap closes on the gamepad bar
 - If you move an action to a row that uses a different action bar, it moves to that bar
@@ -85,20 +85,22 @@ If you drop an icon from the top of the screen onto a gamepad button the add-on 
 
 Outside combat, type `/gab` or open the options from the add-on menu by the minimap. Your choices apply to every character on your account.
 
-In gamepad mode, choose "Edit the gamepad bars" at the bottom of the page to open WoW's editor outside combat. To reset all options, choose "Reset to defaults", then "Press again to reset".
-
 [![Options](./screenshots/options.png)](./screenshots/options.png)
 
-Point to either dropdown in a row under "Gamepad bars" with the mouse or gamepad cursor. The text beside the row shows what's on its buttons. For example:
+In gamepad mode, choose **Edit the gamepad bars** at the bottom of the page to open WoW's editor outside combat.
 
-- "2 consumables · 2 from Action Bar 2" when "If empty" filled two buttons
+Point to either dropdown in a row under **Gamepad bars** with the mouse or gamepad cursor. The text beside the row shows what's on its buttons. For example:
+
+- "2 consumables · 2 from Action Bar 2" when **If empty** filled two buttons
 - "2 consumables · 2 empty slots" when two buttons stayed empty
 - "4 still loading" while WoW loads the items or macros
 - "1 not allowed by WoW" when WoW refused an action
 
-If the first row set to "Consumables" has too few items, you may see a message like "Found no usable bandage in your bags." The add-on skips this message if WoW hasn't loaded all the item data. The text updates when your bags or options change.
+If the first row set to **Consumables** has too few items, you may see a message like "Found no usable bandage in your bags." The add-on skips this message if WoW hasn't loaded all the item data. The text updates when your bags or options change.
 
 Type [`/gab consumables`](#consumables) to see which items the add-on found in your bags.
+
+To reset all options, choose **Reset to defaults**, then **Press again to reset**.
 
 ### Sources
 
@@ -135,7 +137,7 @@ Here are the default commands for each button:
 | Bottom         | A             | Self        | Pet Stay     |
 | Left           | X             | Last Target | Pet Attack   |
 
-"None" leaves the button empty unless "If empty" fills it.
+**None** leaves the button empty unless **If empty** fills it.
 
 Commands and pet commands use general macros with the names shown on the buttons:
 
@@ -144,9 +146,9 @@ Commands and pet commands use general macros with the names shown on the buttons
 - If you edit a macro, the add-on leaves it alone
 - You can delete a macro once no row uses it. Otherwise the add-on recreates it with its original icon and text
 
-"Skip trade skills on bars" and "Skip items on bars" are on by default. Both apply to every row filled from an action bar.
+**Skip trade skills on bars** and **Skip items on bars** are on by default. Both apply to every row filled from an action bar.
 
-Turn off "Enable automatic gamepad bars" to put your gamepad bars back to how they were before the add-on filled them. Buttons that were empty then are empty again. Rows set to "Leave as it is" don't change.
+Turn off **Enable automatic gamepad bars** to put your gamepad bars back to how they were before the add-on filled them. Buttons that were empty then are empty again. Rows set to **Leave as it is** don't change.
 
 The gamepad bars can't change in combat, so changes take effect when it ends.
 
@@ -161,9 +163,9 @@ Choose a kind of item for each button. By default, the left and right buttons sh
 | Food and drink            | Drink, food                                                               |
 | Other                     | Scroll or elixir, item with another short effect, like a Swiftness Potion |
 
-If you run out of a kind, the add-on tries your "1st choice" through "4th choice" before it uses "If empty". It tries every type in each kind before moving on to the next. The default order is potions, combat items and bandages, food and drink, then other items.
+If you run out of a kind, the add-on tries your **1st choice** through **4th choice** before it uses **If empty**. It tries every type in each kind before moving on to the next. The default order is potions, combat items and bandages, food and drink, then other items.
 
-Each type gets one button unless it's in "Other". A second mana potion wouldn't help because it shares a cooldown with the first. When you run out of the best one, the next best takes its place.
+Each type gets one button unless it's in **Other**. A second mana potion wouldn't help because it shares a cooldown with the first. When you run out of the best one, the next best takes its place.
 
 The add-on puts these items on their preferred buttons when it can. It fills the remaining buttons clockwise from the top.
 
@@ -189,11 +191,11 @@ Here's how the add-on chooses the best item of each type:
 | Items that give energy | Rogues and druids              |
 | Items that give rage   | Warriors and druids            |
 
-The add-on also checks whether WoW lets you use bandages, items that give energy or rage, and items in "Other". For example, it skips a bandage that needs more First Aid. The order of your bags doesn't matter.
+The add-on also checks whether WoW lets you use bandages, items that give energy or rage, and items in **Other**. For example, it skips a bandage that needs more First Aid. The order of your bags doesn't matter.
 
-Items that work only in a particular region, in battlegrounds or on certain targets come last in their kind. The add-on counts restricted healing and mana potions as "Other". It looks for restrictions mostly in English descriptions, so it may rank these items higher in other languages. It doesn't check where you are or what you're targeting.
+Items that work only in a particular region, in battlegrounds or on certain targets come last in their kind. The add-on counts restricted healing and mana potions as **Other**. It looks for restrictions mostly in English descriptions, so it may rank these items higher in other languages. It doesn't check where you are or what you're targeting.
 
-A button set to "None" stays empty unless "If empty" fills it. In the list of choices, the add-on skips "None" and repeated kinds. Other consumables, like fireworks, never get a button.
+A button set to **None** stays empty unless **If empty** fills it. In the list of choices, the add-on skips **None** and repeated kinds. Other consumables, like fireworks, never get a button.
 
 The add-on recognizes the usual healing, mana and rejuvenation potions, Healthstones and bandages in every language. For other items, it uses the item type and description. This works best in English. In other languages, food, drink and items that give energy or rage may be missing or on a different button. This is more likely in languages where word endings change, such as Russian.
 

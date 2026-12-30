@@ -45,6 +45,8 @@ Gamepad Auto Bars is an add-on for World of Warcraft: Forever that fills WoW For
 
 ## Getting started
 
+You need a controller that works in WoW.
+
 Install the add-on and turn on Gamepad (Alpha) mode in WoW's options. Hold RT, LT or both to see your actions.
 
 Outside combat, type `/gab` to open the options.
