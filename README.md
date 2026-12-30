@@ -146,7 +146,7 @@ Commands and pet commands use general macros with the names shown on the buttons
 
 "Skip trade skills on bars" and "Skip items on bars" are on by default. Both apply to every row filled from an action bar.
 
-Turn off "Enable automatic gamepad bars" to restore your original gamepad bars. This also clears buttons that were empty before. Rows set to "Leave as it is" don't change.
+Turn off "Enable automatic gamepad bars" to put your gamepad bars back to how they were before the add-on filled them. Buttons that were empty then are empty again. Rows set to "Leave as it is" don't change.
 
 The gamepad bars can't change in combat, so changes take effect when it ends.
 
