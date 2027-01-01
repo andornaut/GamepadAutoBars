@@ -195,7 +195,7 @@ The add-on also checks whether WoW lets you use bandages, items that give energy
 
 Items that work only in a particular region, in battlegrounds or on certain targets come last in their kind. The add-on counts restricted healing and mana potions as **Other**. It looks for restrictions mostly in English descriptions, so it may rank these items higher in other languages. It doesn't check where you are or what you're targeting.
 
-A button set to **None** stays empty unless **If empty** fills it. In the list of choices, the add-on skips **None** and repeated kinds. Other consumables, like fireworks, never get a button.
+A button set to **None** stays empty unless **If empty** fills it. In the list of choices, the add-on skips **None** and repeated kinds. Consumables that don't fit any of these kinds, like fireworks, never get a button.
 
 The add-on recognizes the usual healing, mana and rejuvenation potions, Healthstones and bandages in every language. For other items, it uses the item type and description. This works best in English. In other languages, food, drink and items that give energy or rage may be missing or on a different button. This is more likely in languages where word endings change, such as Russian.
 
